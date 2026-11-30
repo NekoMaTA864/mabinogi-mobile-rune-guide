@@ -1651,6 +1651,16 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   font-variant-numeric: tabular-nums;
   color: var(--text);
 }
+.usage-callout-sources {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  list-style: none;
+  border-top: 1px solid var(--border-soft);
+  margin: 4px 0 0;
+  padding: 6px 0 0;
+  font-size: 12px;
+}
 .spec-banner {
   display: flex;
   flex-wrap: wrap;

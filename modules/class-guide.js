@@ -309,6 +309,16 @@ window.ClassGuide = (() => {
       usageSteps.append(el('dt', '', label), detail);
     }
     usageBox.append(el('span', 'usage-callout-label', '實戰循環'), usageSteps);
+    const sourceLinks = el('ul', 'usage-callout-sources');
+    sourceLinks.setAttribute('aria-label', '實戰攻略來源');
+    for (const source of data.skillSpec.sources) {
+      const item = el('li', '');
+      const link = el('a', '', source.label);
+      link.href = source.url;
+      item.append(link);
+      sourceLinks.append(item);
+    }
+    usageBox.append(sourceLinks);
     cSpec.append(comboRow, usageBox);
 
     // ③ 刻印重設
