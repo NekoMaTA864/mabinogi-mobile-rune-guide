@@ -332,17 +332,38 @@ window.ClassGuide = (() => {
       );
     }
 
-    // ⑤ 等級卡（S1 1～85 級配置）
+    // ⑤ 等級卡（S1 5～85 級配置）
     const cLv = el('article', 'growth-card');
     const statOrderText = data.levelCards.endgameStats.join(' ＞ ');
     const statRow = el('div', 'growth-kv');
     statRow.append(el('span', 'growth-k', '主屬性優先'), el('strong', 'growth-stat-chain', statOrderText));
     cLv.append(
       el('h3', '', '⑤ 等級卡（S1 1～85 級配置）'),
-      statRow,
-      makeTagRow('65～85 特殊卡', data.levelCards.s1Milestones, 'is-t1'),
-      el('p', 'growth-tip', data.levelCards.tip)
+      statRow
     );
+    const milestones = data.levelCards.s1Milestones || [];
+    if (milestones.length > 5) {
+      const lvBlock = el('div', 'lv-block');
+      lvBlock.append(el('span', 'growth-k', '每 5 等特殊卡（Lv.5～85）'));
+      const lvGrid = el('div', 'lv-card-grid');
+      for (const item of milestones) {
+        const m = /^(Lv\.\d+)\s+(.+)$/.exec(item);
+        const chip = el('span', 'lv-chip');
+        if (m) {
+          chip.append(el('span', 'lv-chip-lv', m[1]), el('span', 'lv-chip-name', m[2]));
+        } else {
+          chip.append(el('span', 'lv-chip-name', item));
+        }
+        lvGrid.append(chip);
+      }
+      lvBlock.append(lvGrid);
+      cLv.append(lvBlock);
+    } else {
+      cLv.append(makeTagRow('65～85 特殊卡', milestones, 'is-t1'));
+    }
+    if (data.levelCards.tip && data.levelCards.tip.trim()) {
+      cLv.append(el('p', 'growth-tip', data.levelCards.tip));
+    }
 
     // ⑥ 進階養成可選項
     const cExtra = el('article', 'growth-card');

@@ -1571,6 +1571,45 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   border: 1px solid var(--defect-border);
   color: var(--defect-text);
 }
+
+/* ⑤ 等級卡：5～85 每 5 等特殊卡緊湊格線 */
+.lv-block {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.lv-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(126px, 1fr));
+  gap: 5px;
+}
+.lv-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 7px;
+  border-radius: 5px;
+  background: var(--surface-sub);
+  border: 1px solid var(--border-soft);
+  font-size: 12px;
+  line-height: 1.3;
+  min-width: 0;
+}
+.lv-chip-lv {
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  padding: 0 5px;
+  border-radius: 3px;
+  background: var(--t1-bg);
+  color: var(--t1-text);
+  flex-shrink: 0;
+}
+.lv-chip-name {
+  font-weight: 700;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
 .usage-callout {
   margin-top: auto;
   padding: 10px 12px;
