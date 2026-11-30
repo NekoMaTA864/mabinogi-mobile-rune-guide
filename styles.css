@@ -1626,10 +1626,29 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   font-weight: 700;
   color: var(--accent);
 }
+.usage-callout-steps {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 5px 9px;
+  align-items: baseline;
+  margin: 3px 0 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.usage-callout-steps dt {
+  font-weight: 700;
+  color: var(--text);
+}
 .usage-callout-text {
   margin: 0;
-  font-size: 13.5px;
-  line-height: 1.58;
+  color: var(--muted);
+  line-break: strict;
+  text-wrap: pretty;
+}
+.usage-callout-combo {
+  display: inline-block;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
   color: var(--text);
 }
 .spec-banner {

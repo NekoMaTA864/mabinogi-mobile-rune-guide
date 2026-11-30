@@ -299,10 +299,16 @@ window.ClassGuide = (() => {
     }
     comboRow.append(comboWrap);
     const usageBox = el('div', 'usage-callout');
-    usageBox.append(
-      el('span', 'usage-callout-label', '通常怎麼使用（實戰循環）'),
-      ...data.skillSpec.usage.split('\n').map(line => el('p', 'usage-callout-text', line))
-    );
+    const usageSteps = el('dl', 'usage-callout-steps');
+    for (const line of data.skillSpec.usage.split('\n')) {
+      const [label, instruction] = line.split('｜');
+      const detail = el('dd', 'usage-callout-text');
+      for (const [index, part] of instruction.split(/(\d(?:\s*→\s*\d)+)/).entries()) {
+        detail.append(index % 2 ? el('span', 'usage-callout-combo', part) : part);
+      }
+      usageSteps.append(el('dt', '', label), detail);
+    }
+    usageBox.append(el('span', 'usage-callout-label', '實戰循環'), usageSteps);
     cSpec.append(comboRow, usageBox);
 
     // ③ 刻印重設
