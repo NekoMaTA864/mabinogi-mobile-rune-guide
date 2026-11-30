@@ -31,6 +31,93 @@ window.ClassGuide = (() => {
     return row;
   }
 
+  const GEM_ITEM_RE = /^#?(元素|強擊|連擊|干擾|生存|輔助|召喚|移動)(傷害|冷卻)(?:（([^（）]+)）)?$/;
+
+  function makeHashSpan(tagText) {
+    const { el } = app;
+    const frag = document.createDocumentFragment();
+    frag.append(el('span', 'gem-hash', '#'), document.createTextNode(tagText));
+    return frag;
+  }
+
+  function makeGemCoreRow(labelText, coreTags) {
+    const { el } = app;
+    const row = el('div', 'growth-kv');
+    row.append(el('span', 'growth-k', labelText));
+    const tags = el('div', 'tag-row');
+    for (const c of coreTags) {
+      const chip = el('span', 'gem-core-chip');
+      const tagEl = el('span', 'gem-core-tag');
+      tagEl.append(makeHashSpan(c.tag));
+      chip.append(tagEl);
+      if (c.meta) chip.append(el('span', 'gem-core-meta', c.meta));
+      tags.append(chip);
+    }
+    row.append(tags);
+    return row;
+  }
+
+  function makeGemPillRow(labelText, items, tierClass) {
+    const { el } = app;
+    const row = el('div', 'growth-kv');
+    row.append(el('span', 'growth-k', labelText));
+    const tags = el('div', 'tag-row');
+
+    // 同階若含相同 #標籤 的傷害與冷卻，自動併入同一顆 #標籤 雙效徽章
+    const grouped = [];
+    const byTag = new Map();
+    for (const raw of items) {
+      const m = GEM_ITEM_RE.exec(raw);
+      if (!m) {
+        grouped.push({ fallback: raw });
+        continue;
+      }
+      const [, baseTag, effect, note] = m;
+      let entry = byTag.get(baseTag);
+      if (!entry) {
+        entry = { tag: baseTag, effects: [] };
+        byTag.set(baseTag, entry);
+        grouped.push(entry);
+      }
+      entry.effects.push({ effect, note: note || '' });
+    }
+
+    for (const g of grouped) {
+      if (g.fallback) {
+        tags.append(el('span', `g-tag ${tierClass}`, g.fallback));
+        continue;
+      }
+      const pill = el('span', `gem-pill ${tierClass}`);
+      const tagPart = el('span', 'gem-pill-tag');
+      tagPart.append(makeHashSpan(g.tag));
+      const effWrap = el('span', 'gem-pill-effects');
+      for (const eff of g.effects) {
+        const effCls = eff.effect === '冷卻' ? 'is-cd' : 'is-dmg';
+        effWrap.append(el('span', `gem-eff ${effCls}`, eff.effect));
+        if (eff.note) effWrap.append(el('span', 'gem-eff-note', `· ${eff.note}`));
+      }
+      pill.append(tagPart, effWrap);
+      tags.append(pill);
+    }
+    row.append(tags);
+    return row;
+  }
+
+  function makeGemAvoidRow(labelText, items) {
+    const { el } = app;
+    const row = el('div', 'growth-kv');
+    row.append(el('span', 'growth-k', labelText));
+    const tags = el('div', 'tag-row');
+    for (const raw of items) {
+      const clean = raw.replace(/^#/, '');
+      const pill = el('span', 'gem-avoid-pill');
+      pill.append(makeHashSpan(clean));
+      tags.append(pill);
+    }
+    row.append(tags);
+    return row;
+  }
+
   function makeTextRow(labelText, text) {
     const { el } = app;
     const row = el('div', 'growth-kv');
@@ -186,13 +273,37 @@ window.ClassGuide = (() => {
     // 6 大養成模組格線（2×3 對稱卡片）
     const grid = el('div', 'growth-grid');
 
-    // ① 寶石雕琢
+    // ① 寶石雕琢（#標籤包覆傷害／冷卻雙段式視覺）
     const cGem = el('article', 'growth-card');
+    const gemHead = el('div', 'gem-head');
+    gemHead.append(el('h3', '', '① 寶石雕琢（8 標籤 × 傷／冷 16 池）'));
+    const gemLegend = el('div', 'gem-legend');
+    gemLegend.setAttribute('aria-label', '星光稜晶 S 單條效果圖例');
+    const legDmg = el('span', 'gem-legend-item is-dmg');
+    legDmg.append(el('span', 'gem-dot'), document.createTextNode('傷害 +2.10%'));
+    const legCd = el('span', 'gem-legend-item is-cd');
+    legCd.append(el('span', 'gem-dot'), document.createTextNode('冷卻 -0.70%'));
+    gemLegend.append(legDmg, legCd);
+    gemHead.append(gemLegend);
+    cGem.append(gemHead);
+
+    if (data.gemCarving.tendency) {
+      const t = data.gemCarving.tendency;
+      const tCls = t.type === 'cd' ? 'is-cd' : t.type === 'hybrid' ? 'is-hybrid' : 'is-dmg';
+      const tBar = el('div', `gem-tendency ${tCls}`);
+      tBar.append(
+        el('span', 'gem-tendency-badge', t.label),
+        el('span', 'gem-tendency-text', t.detail)
+      );
+      cGem.append(tBar);
+    }
+    if (Array.isArray(data.gemCarving.coreTags) && data.gemCarving.coreTags.length) {
+      cGem.append(makeGemCoreRow('主力 #標籤', data.gemCarving.coreTags));
+    }
     cGem.append(
-      el('h3', '', '① 寶石雕琢（8 標籤 × 傷／冷 16 池）'),
-      makeTagRow('T0 必留標籤', data.gemCarving.t0, 'is-t0'),
-      makeTagRow('T1 次選標籤', data.gemCarving.t1, 'is-t1'),
-      makeTagRow('建議避雷洗掉', data.gemCarving.avoid, 'is-avoid'),
+      makeGemPillRow('T0 必留標籤', data.gemCarving.t0, 'is-t0'),
+      makeGemPillRow('T1 次選標籤', data.gemCarving.t1, 'is-t1'),
+      makeGemAvoidRow('建議避雷洗掉', data.gemCarving.avoid),
       el('p', 'growth-tip', data.gemCarving.tip)
     );
 
