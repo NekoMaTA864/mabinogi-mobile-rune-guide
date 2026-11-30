@@ -301,7 +301,7 @@ window.ClassGuide = (() => {
     const usageBox = el('div', 'usage-callout');
     usageBox.append(
       el('span', 'usage-callout-label', '通常怎麼使用（實戰循環）'),
-      el('p', 'usage-callout-text', data.skillSpec.usage)
+      ...data.skillSpec.usage.split('\n').map(line => el('p', 'usage-callout-text', line))
     );
     cSpec.append(comboRow, usageBox);
 
