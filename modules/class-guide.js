@@ -33,13 +33,6 @@ window.ClassGuide = (() => {
 
   const GEM_ITEM_RE = /^#?(元素|強擊|連擊|干擾|生存|輔助|召喚|移動)(傷害|冷卻)(?:（([^（）]+)）)?$/;
 
-  function makeHashSpan(tagText) {
-    const { el } = app;
-    const frag = document.createDocumentFragment();
-    frag.append(el('span', 'gem-hash', '#'), document.createTextNode(tagText));
-    return frag;
-  }
-
   function makeGemCoreRow(labelText, coreTags) {
     const { el } = app;
     const row = el('div', 'growth-kv');
@@ -47,9 +40,7 @@ window.ClassGuide = (() => {
     const tags = el('div', 'tag-row');
     for (const c of coreTags) {
       const chip = el('span', 'gem-core-chip');
-      const tagEl = el('span', 'gem-core-tag');
-      tagEl.append(makeHashSpan(c.tag));
-      chip.append(tagEl);
+      chip.append(el('span', 'gem-core-tag', c.tag.replace(/^#/, '')));
       if (c.meta) chip.append(el('span', 'gem-core-meta', c.meta));
       tags.append(chip);
     }
@@ -63,7 +54,7 @@ window.ClassGuide = (() => {
     row.append(el('span', 'growth-k', labelText));
     const tags = el('div', 'tag-row');
 
-    // 同階若含相同 #標籤 的傷害與冷卻，自動併入同一顆 #標籤 雙效徽章
+    // 同階若含相同標籤的傷害與冷卻，自動併入同一顆標籤雙效徽章
     const grouped = [];
     const byTag = new Map();
     for (const raw of items) {
@@ -88,8 +79,7 @@ window.ClassGuide = (() => {
         continue;
       }
       const pill = el('span', `gem-pill ${tierClass}`);
-      const tagPart = el('span', 'gem-pill-tag');
-      tagPart.append(makeHashSpan(g.tag));
+      const tagPart = el('span', 'gem-pill-tag', g.tag);
       const effWrap = el('span', 'gem-pill-effects');
       for (const eff of g.effects) {
         const effCls = eff.effect === '冷卻' ? 'is-cd' : 'is-dmg';
@@ -110,9 +100,7 @@ window.ClassGuide = (() => {
     const tags = el('div', 'tag-row');
     for (const raw of items) {
       const clean = raw.replace(/^#/, '');
-      const pill = el('span', 'gem-avoid-pill');
-      pill.append(makeHashSpan(clean));
-      tags.append(pill);
+      tags.append(el('span', 'gem-avoid-pill', clean));
     }
     row.append(tags);
     return row;
@@ -298,7 +286,7 @@ window.ClassGuide = (() => {
       cGem.append(tBar);
     }
     if (Array.isArray(data.gemCarving.coreTags) && data.gemCarving.coreTags.length) {
-      cGem.append(makeGemCoreRow('主力 #標籤', data.gemCarving.coreTags));
+      cGem.append(makeGemCoreRow('主力標籤', data.gemCarving.coreTags));
     }
     cGem.append(
       makeGemPillRow('T0 必留標籤', data.gemCarving.t0, 'is-t0'),

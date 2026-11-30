@@ -1568,11 +1568,6 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 }
 .gem-pill.is-t0 .gem-pill-tag { color: var(--t0-text); }
 .gem-pill.is-t1 .gem-pill-tag { color: var(--t1-text); }
-.gem-hash {
-  opacity: .62;
-  font-weight: 700;
-  margin-right: 1px;
-}
 .gem-pill-effects {
   display: inline-flex;
   flex-wrap: wrap;
