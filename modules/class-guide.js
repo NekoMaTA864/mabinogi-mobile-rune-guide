@@ -261,19 +261,9 @@ window.ClassGuide = (() => {
     // 6 大養成模組格線（2×3 對稱卡片）
     const grid = el('div', 'growth-grid');
 
-    // ① 寶石雕琢（#標籤包覆傷害／冷卻雙段式視覺）
+    // ① 寶石雕琢（標籤包覆傷害／冷卻雙段式視覺）
     const cGem = el('article', 'growth-card');
-    const gemHead = el('div', 'gem-head');
-    gemHead.append(el('h3', '', '① 寶石雕琢（8 標籤 × 傷／冷 16 池）'));
-    const gemLegend = el('div', 'gem-legend');
-    gemLegend.setAttribute('aria-label', '星光稜晶 S 單條效果圖例');
-    const legDmg = el('span', 'gem-legend-item is-dmg');
-    legDmg.append(el('span', 'gem-dot'), document.createTextNode('傷害 +2.10%'));
-    const legCd = el('span', 'gem-legend-item is-cd');
-    legCd.append(el('span', 'gem-dot'), document.createTextNode('冷卻 -0.70%'));
-    gemLegend.append(legDmg, legCd);
-    gemHead.append(gemLegend);
-    cGem.append(gemHead);
+    cGem.append(el('h3', '', '① 寶石雕琢（8 標籤 × 傷／冷 16 池）'));
 
     if (data.gemCarving.tendency) {
       const t = data.gemCarving.tendency;

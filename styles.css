@@ -1427,56 +1427,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   color: #fff;
 }
 
-/* ① 寶石雕琢：#標籤包覆傷害／冷卻雙段式徽章 */
-.gem-head {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 6px 10px;
-  padding-bottom: 7px;
-  border-bottom: 1px solid var(--border-soft);
-}
-.gem-head h3 {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-.gem-legend {
-  display: inline-flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 6px;
-}
-.gem-legend-item {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 11.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  padding: 1px 7px;
-  border-radius: 4px;
-  border: 1px solid var(--border-soft);
-}
-.gem-legend-item.is-dmg {
-  background: var(--gem-dmg-bg);
-  border-color: var(--gem-dmg-border);
-  color: var(--gem-dmg-pill-text);
-}
-.gem-legend-item.is-cd {
-  background: var(--gem-cd-bg);
-  border-color: var(--gem-cd-border);
-  color: var(--gem-cd-pill-text);
-}
-.gem-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-.gem-legend-item.is-dmg .gem-dot { background: var(--gold); }
-.gem-legend-item.is-cd .gem-dot { background: var(--accent); }
-
+/* ① 寶石雕琢：標籤包覆傷害／冷卻雙段式徽章 */
 .gem-tendency {
   display: flex;
   flex-wrap: wrap;
