@@ -225,12 +225,31 @@ const CLASS_GROWTH_GUIDES = {
     skillSpec: {
       runes: ["貫通+", "平靜+（或舞者+）", "一閃+（或落花+）"],
       specCombos: ["爆發：4、5、6 技", "穩定：3、4、5 技"],
-      usage: "快疊劍氣｜1 → 4 → 4。4 的派生亮了再接，先練進集中與維持秘劍。\n平時循環｜一閃流練 1 → 4 → 3 → 4。3 未就緒先用 1／4 維持，2 留給需要破防的時機。\n破防爆發｜5 看破在王出招或破防窗口打。一閃+進集中可重置 5，亮了接第二次。6 優先放進破防或覺醒窗口。",
+      usage: "快疊劍氣｜貫通、平靜、一閃配法用 1 → 4 → 4 暖機。4 次數不足就輪流按 1、4。\n平時循環｜疊到 6～7 層再打 1 → 3 → 4。5 看破可接回專注，空檔用 1 → 4 維持劍氣。\n破防爆發｜需要削破防時改打 1 → 2 → 4。一閃+進集中可重置 5，6 優先放進破防或覺醒窗口。",
       sources: [
+        { label: "台服 S1 貫通／平靜／一閃", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3775" },
         { label: "台服劍術心得", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=2252" },
         { label: "韓服 S1 集中手順", url: "https://theqoo.net/mabinogi/4087115736" },
       ]
     },
+    communityNotes: [
+      {
+        title: "貫通／平靜／一閃｜手動長戰",
+        points: [
+          "先用 1、4 暖到約 6～7 層。主轉 1 → 3 → 4，5 看破就緒時接回專注，空檔用 1、4 續層。",
+          "4 秘劍要實際消耗 25 專注才能續劍氣。專注見底先用 1 → 4 回專注，接下一次 4 續層。遇到長轉場，回暖機重疊。",
+          "配同一套飾品可試特化 4／5／6、寶石強擊／連擊／輔助三傷。原帖把遙遠之光當開季選擇，暴擊已接近上限時可比較山脈君主。"
+        ],
+        label: "原始碼 · 11/30 進階攻略",
+        url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3775"
+      },
+      {
+        title: "開季換裝｜白魅魔全自動示範",
+        points: ["貫通可先留著，平靜與一閃掉哪顆就先換掉舊配法的非核心飾品。作者用貫通、平靜、一閃打全自動白魅魔，自動常打 1 → 2 → 4 → 4，可看影片比較手感。"],
+        label: "翔日 · 11/26 全自動影片",
+        url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3700"
+      }
+    ],
     engravingReset: {
       offenseT0: ["暴擊", "強擊強化"],
       offenseT1: ["連擊強化", "追擊", "技能威力", "快速技能"],
@@ -627,6 +646,17 @@ const CLASS_GROWTH_GUIDES = {
         { label: "韓服 S1 魔法師手順", url: "https://theqoo.net/mabinogi/4087115736" },
       ]
     },
+    communityNotes: [
+      {
+        title: "雷鳴+缺魔｜只把 1 技改手動",
+        points: [
+          "裝雷鳴+、隕石+與霜刺+時，有玩家實測全自動的 1 技容易吃光魔力，導致 2 技隕石轉好卻放不出去。",
+          "可先關閉 1 技自動，2／3／4 維持自動。等雷雲自然回充，手動選時機放 1，讓魔力先留給準備出手的隕石。"
+        ],
+        label: "なつはくえい · 11/30 半自動實測留言",
+        url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3769"
+      }
+    ],
     engravingReset: {
       offenseT0: ["暴擊", "技能威力"],
       offenseT1: ["追擊", "快速技能", "強擊強化"],
@@ -784,6 +814,17 @@ const CLASS_GROWTH_GUIDES = {
         { label: "韓服 S1 北風／極光手順", url: "https://theqoo.net/mabinogi/4087115736" },
       ]
     },
+    communityNotes: [
+      {
+        title: "冰劍、冰川打底｜第三格按打法選",
+        points: [
+          "想用 2 技疊霜可選北風+，需要 5 技護盾可選極光+。兩種都保留冰劍+、冰川+，每套共三顆。",
+          "常手動開 6 且絕招打得中，可試特化 1／4／6。極光流若平常掛自動、很少開 6，維持 1／4／5 就好。這是開季玩家的選法。"
+        ],
+        label: "幽鬼うさぎ · 11/27 配裝討論留言",
+        url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3715"
+      }
+    ],
     engravingReset: {
       offenseT0: ["暴擊", "技能威力"],
       offenseT1: ["強擊強化", "追擊", "破防"],
@@ -945,6 +986,17 @@ const CLASS_GROWTH_GUIDES = {
         { label: "韓服 S1 治癒師手順", url: "https://theqoo.net/mabinogi/4087117159" },
       ]
     },
+    communityNotes: [
+      {
+        title: "單刷清怪｜橫掃之風可試一格",
+        points: [
+          "隊伍補量足夠或自己刷圖時，可用橫掃之風把小怪聚起來補直傷，和元素調和這類直傷防具比較。隊友血線緊時，先留主補配置。",
+          "原帖與回覆都分享了橫掃之風的單刷體感。可用同一關比較換裝前後的完場時間，聚怪收益會隨地形和怪物配置變動。"
+        ],
+        label: "白弦、迷因貓 · 12/01 符文心得",
+        url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3805"
+      }
+    ],
     engravingReset: {
       offenseT0: ["暴擊", "快速技能"],
       offenseT1: ["連擊強化", "技能威力", "追擊"],
@@ -1103,6 +1155,17 @@ const CLASS_GROWTH_GUIDES = {
         { label: "韓服 S1 化身循環", url: "https://theqoo.net/mabinogi/4087117159" },
       ]
     },
+    communityNotes: [
+      {
+        title: "海嘯+／雷震+｜覺悟拳掌配法",
+        points: [
+          "想試這套，先用 2 技霹靂擊觸發覺悟，再用 1 技奔襲吃海嘯+的強化。看清 2 技圖示，雷震+改的是霹靂擊。",
+          "原作者在 S1 開季追加推薦這兩顆搭配，第三顆仍按隊伍需求選。這套和原指南的業火+手順可分開練。"
+        ],
+        label: "GAooU · 11/26 開季更新留言",
+        url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1857"
+      }
+    ],
     engravingReset: {
       offenseT0: ["暴擊", "追擊"],
       offenseT1: ["連擊強化", "快速技能", "技能威力"],
@@ -1503,6 +1566,17 @@ const CLASS_GROWTH_GUIDES = {
         { label: "韓服 S1 暮色與注入手順", url: "https://theqoo.net/mabinogi/4087117159" },
       ]
     },
+    communityNotes: [
+      {
+        title: "AUTO 打王｜留 3 技手動控走位",
+        points: [
+          "日常可照常開自動。打高難或團本，先把 3 技奇襲改手動，4 技掛毒和 5 技隱身可先留自動。",
+          "奇襲會換到王背後。看過地板和隊友位置、確認王身上有毒再按 3，避免自動位移把你帶進紅圈。"
+        ],
+        label: "穗森百里 · 11/26 討論串 3 樓",
+        url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3673"
+      }
+    ],
     engravingReset: {
       offenseT0: ["暴擊", "連擊強化"],
       offenseT1: ["強擊強化", "追擊", "技能威力", "破防"],

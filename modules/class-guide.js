@@ -219,6 +219,22 @@ window.ClassGuide = (() => {
     systemsRoot.append(sec1, sec2, sec3);
   }
 
+  function renderCommunityNotes(notes) {
+    const { el } = app;
+    const details = el('details', 'rules-collapse community-notes');
+    details.append(el('summary', '', '巴哈 S1 玩家心得'));
+    for (const note of notes) {
+      const section = el('section', 'community-note');
+      const points = el('ul');
+      for (const point of note.points) points.append(el('li', '', point));
+      const source = el('a', 'community-note-source', `巴哈｜${note.label}`);
+      source.href = note.url;
+      section.append(el('h3', '', note.title), points, source);
+      details.append(section);
+    }
+    return details;
+  }
+
   function renderPanel(job) {
     const { el, showToast, syncHash } = app;
     const data = CLASS_GROWTH_GUIDES[job];
@@ -257,6 +273,7 @@ window.ClassGuide = (() => {
     tools.append(jumpRuneBtn, shareBtn);
     head.append(titleWrap, tools);
     panel.append(head);
+    if (data.communityNotes?.length) panel.append(renderCommunityNotes(data.communityNotes));
 
     // 6 大養成模組格線（2×3 對稱卡片）
     const grid = el('div', 'growth-grid');

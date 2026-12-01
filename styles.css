@@ -1275,6 +1275,29 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   border-radius: 5px;
   padding: 2px 8px;
 }
+.community-notes > summary {
+  cursor: pointer;
+  font-size: 14.5px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.community-note {
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border-soft);
+}
+.community-note h3 {
+  margin: 0;
+  font-size: 15px;
+}
+.community-note ul {
+  margin: 5px 0;
+  padding-inline-start: 1.25em;
+  font-size: 14px;
+  line-height: 1.6;
+}
+.community-note li + li { margin-top: 4px; }
+.community-note-source { font-size: 13px; }
 .growth-title-row {
   display: flex;
   flex-wrap: wrap;
