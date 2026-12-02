@@ -34,6 +34,18 @@ window.RoadmapView = (() => {
       }
 
       card.append(head, title, ul);
+      if (Array.isArray(m.links) && m.links.length) {
+        const actions = el('div', 'tool-card-actions');
+        actions.style.marginTop = '10px';
+        for (const item of m.links) {
+          const a = el('a', 'action-link', item.label);
+          a.href = item.url;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          actions.append(a);
+        }
+        card.append(actions);
+      }
       timelineEl.append(card);
     }
   }
@@ -74,7 +86,12 @@ window.RoadmapView = (() => {
         RuneCenter.setSeason('s1', false);
         RuneCenter.openJob(c.job, null, true);
       };
-      act.append(btn);
+      const growthBtn = app.el('button', 'tool-btn', `查看「${c.job}」養成指南`);
+      growthBtn.type = 'button';
+      growthBtn.onclick = () => {
+        if (window.ClassGuide) ClassGuide.openJob(c.job, true);
+      };
+      act.append(btn, growthBtn);
       card.append(head, tags, p, act);
       classesGrid.append(card);
     }
