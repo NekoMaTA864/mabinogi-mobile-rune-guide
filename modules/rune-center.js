@@ -52,7 +52,7 @@ window.RuneCenter = (() => {
 
   // DOM 節點
   let viewJobs, viewReverse, viewBuilder, viewGuide, panel, tooltip, quickSearch;
-  let catalogStageBar, catalogGrid, catalogCount, catalogSort, slotFiltersEl, traitFiltersEl, rwBody, rwSearch;
+  let catalogStageBar, catalogGrid, catalogCount, catalogSort, catalogHideDefectBtn, slotFiltersEl, traitFiltersEl, rwBody, rwSearch;
 
   // 狀態
   let currentSeason = 's1';
@@ -63,6 +63,7 @@ window.RuneCenter = (() => {
   let currentFamily = null;
   let compareJob = null;
   let highlightRuneKey = null;
+  let catalogHideDefect = false;
   let showKoreanInline = false;
   let pinnedChip = null;
   let activeChip = null;
@@ -644,11 +645,40 @@ window.RuneCenter = (() => {
       b.setAttribute('aria-pressed', String(t.id === reverseTrait));
       b.onclick = () => {
         reverseTrait = t.id;
+        if (t.id === 'defect' && catalogHideDefect) {
+          catalogHideDefect = false;
+          if (catalogHideDefectBtn) catalogHideDefectBtn.setAttribute('aria-pressed', 'false');
+        }
         traitFiltersEl.querySelectorAll('.filter-chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.trait === t.id)));
         renderCatalog();
       };
       traitFiltersEl.append(b);
     }
+
+    if (catalogHideDefectBtn) {
+      catalogHideDefectBtn.onclick = () => {
+        catalogHideDefect = !catalogHideDefect;
+        if (catalogHideDefect && reverseTrait === 'defect') {
+          reverseTrait = 'all';
+          traitFiltersEl.querySelectorAll('.filter-chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.trait === 'all')));
+        }
+        catalogHideDefectBtn.setAttribute('aria-pressed', String(catalogHideDefect));
+        renderCatalog();
+      };
+    }
+  }
+
+  function openCatalogForSlot(slot, jobQuery = '', wantHideDefect = false) {
+    if (currentSeason !== 's1') setSeason('s1', false);
+    reverseSlot = slotFilterOpts.includes(slot) ? slot : '全部';
+    reverseTrait = 'all';
+    catalogHideDefect = Boolean(wantHideDefect);
+    quickSearch.value = jobQuery || '';
+    slotFiltersEl.querySelectorAll('.filter-chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.slot === reverseSlot)));
+    traitFiltersEl.querySelectorAll('.filter-chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.trait === 'all')));
+    if (catalogHideDefectBtn) catalogHideDefectBtn.setAttribute('aria-pressed', String(catalogHideDefect));
+    setSubMode('reverse');
+    app.showToast(`已篩選「${jobQuery ? `${jobQuery} ` : ''}${reverseSlot}」圖鑑，點卡片即可加入 10 格試配`);
   }
 
   function matchesTrait(info, usage) {
@@ -669,6 +699,7 @@ window.RuneCenter = (() => {
       const info = ds.infoMap[key];
       const usage = ds.usage[key];
       if (reverseSlot !== '全部' && info.slot !== reverseSlot) return false;
+      if (catalogHideDefect && (Boolean(info.defect) || (info.tierTag || '').includes('缺陷'))) return false;
       if (!matchesTrait(info, usage)) return false;
       if (!q) return true;
       const aliases = currentSeason === 's1' ? (safeAliases[key] || []).join(' ') : '';
@@ -767,6 +798,24 @@ window.RuneCenter = (() => {
         useBox.append(el('p', 'rc-note', '圖鑑收錄・目前未列入 21 職 T0–T2 主流推薦'));
       }
       card.append(useBox);
+
+      if (currentSeason === 's1' && window.BuildChecker && BuildChecker.equipRune) {
+        const actRow = el('div', 'rc-card-actions');
+        const picked = BuildChecker.hasRune(key);
+        const pickBtn = el('button', picked ? 'rc-pick-btn is-picked' : 'rc-pick-btn', picked ? '已在 10 格試配 ✓' : '＋ 加入 10 格試配');
+        pickBtn.type = 'button';
+        pickBtn.onclick = () => {
+          const res = BuildChecker.equipRune(key);
+          app.showToast(res.msg || res.reason || '已更新 10 格試配');
+          if (res.ok) renderCatalog();
+        };
+        const goBtn = el('button', 'tool-btn', '看試配 →');
+        goBtn.type = 'button';
+        goBtn.onclick = () => setSubMode('builder');
+        actRow.append(pickBtn, goBtn);
+        card.append(actRow);
+      }
+
       frag.append(card);
     }
     catalogGrid.append(frag);
@@ -873,8 +922,10 @@ window.RuneCenter = (() => {
         quickSearch.value = info.zh;
         reverseSlot = '全部';
         reverseTrait = 'all';
+        catalogHideDefect = false;
         slotFiltersEl.querySelectorAll('.filter-chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.slot === '全部')));
         traitFiltersEl.querySelectorAll('.filter-chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.trait === 'all')));
+        if (catalogHideDefectBtn) catalogHideDefectBtn.setAttribute('aria-pressed', 'false');
         setSubMode('reverse');
       };
       uRow.append(jumpBtn);
@@ -1022,6 +1073,7 @@ window.RuneCenter = (() => {
     catalogGrid = document.querySelector('#catalog-grid');
     catalogCount = document.querySelector('#catalog-count');
     catalogSort = document.querySelector('#catalog-sort');
+    catalogHideDefectBtn = document.querySelector('#catalog-hide-defect');
     slotFiltersEl = document.querySelector('#slot-filters');
     traitFiltersEl = document.querySelector('#trait-filters');
     rwBody = document.querySelector('#rw-body');
@@ -1058,7 +1110,8 @@ window.RuneCenter = (() => {
         safeRunewords,
         attachTooltipContainer,
         getS1Stage: () => currentS1Stage,
-        setS1Stage: (st) => setS1Stage(st)
+        setS1Stage: (st) => setS1Stage(st),
+        openCatalogForSlot
       });
     }
   }

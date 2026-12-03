@@ -697,6 +697,22 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   border-radius: 8px;
   margin-bottom: 14px;
 }
+.builder-empty-slot {
+  font: 12.5px/1.25 var(--font-body);
+  font-weight: 700;
+  color: var(--accent);
+  background: transparent;
+  border: 1px dashed var(--accent-border);
+  border-radius: 5px;
+  padding: 3px 9px;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background-color .14s ease, border-color .14s ease;
+}
+.builder-empty-slot:hover {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
 .builder-card {
   background: var(--card-bg);
   border: 1px solid var(--border);
@@ -705,6 +721,37 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   display: flex;
   flex-direction: column;
   gap: 8px;
+}
+.builder-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.builder-card-head h3 {
+  margin: 0;
+  font-size: 15.5px;
+  padding-bottom: 0;
+  border-bottom: none;
+}
+.builder-browse-btn {
+  font: 12px/1.2 var(--font-body);
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 5px;
+  padding: 3px 8px;
+  cursor: pointer;
+  white-space: nowrap;
+  touch-action: manipulation;
+}
+.builder-browse-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
 }
 .builder-card h3 {
   margin: 0 0 2px;
@@ -722,6 +769,52 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   font-size: 12.5px;
   font-weight: 700;
   color: var(--muted);
+}
+.catalog-meta-right {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.rc-card-actions {
+  margin-top: auto;
+  padding-top: 8px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+.rc-pick-btn {
+  font: 12.5px/1.25 var(--font-body);
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 5px;
+  padding: 4px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.rc-pick-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.rc-pick-btn.is-picked {
+  background: var(--live-bg);
+  border-color: var(--live-border);
+  color: var(--live-text);
+}
+.rc-pick-btn.is-picked:hover {
+  background: var(--live-border);
+  color: #fff;
+}
+.tool-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
 }
 
 /* ===== 反查圖鑑 & 卡片格線 ===== */

@@ -1,5 +1,5 @@
-// 瑪奇 Mobile 中文社群工具箱目錄（2026-11-26 實地驗證各站子頁 URL）
-// FEATURED_SHORTCUTS: 精選 5 大熱門特色功能一鍵直達（外觀紙娃娃 3＋配裝模擬 2）
+// 瑪奇 Mobile 中文社群工具箱目錄（2026-12-04 實地驗證各站子頁 URL）
+// FEATURED_SHORTCUTS: 精選 6 大熱門特色功能一鍵直達（外觀紙娃娃 3＋配裝模擬 3，3＋3 對稱）
 // embeddable: true 代表可於「站內沙盒工作台」嘗試 iframe 載入，一律附原作者網址與新分頁降級按鈕。
 
 const FEATURED_SHORTCUTS = [
@@ -40,6 +40,12 @@ const FEATURED_SHORTCUTS = [
         source: "模賓報 (mobinogi.info)",
         url: "https://mobinogi.info/zh/rune",
         desc: "跨賽季（S0／S1／S2）各職業強度評價與中韓對照速查。"
+      },
+      {
+        title: "台服 S1 流派配裝＆10 格自由搭配",
+        source: "飯飯的魔法小屋",
+        url: "https://mine-9woo.com/tools/mabimo/",
+        desc: "繁中 19 職打王單流派參考、16 屬性 AND 複選符文庫與 10 格自由配裝沙盒。"
       }
     ]
   }
@@ -75,6 +81,16 @@ const COMMUNITY_TOOLS = [
     s1Status: "S1 預覽（暫譯）",
     tags: ["10 格模擬", "戰力精算", "分享連結"],
     desc: "10 格符文＋21 格寶石配裝戰力模擬器，支援透明公式明細、社群榜單、傳送門倒數與 S1 機制指南。",
+    embeddable: false
+  },
+  {
+    id: "mine-9woo",
+    name: "飯飯的魔法小屋（瑪奇M 流派符文）",
+    url: "https://mine-9woo.com/tools/mabimo/",
+    category: "符文與配裝",
+    s1Status: "S1 支援（台服 19 職）",
+    tags: ["單流派參考", "10 格沙盒", "16 屬性複選", "免登入"],
+    desc: "台服 S1 19 職打王單流派速查（附韓服排行與台服技改來源），內建「符文庫・自由搭配」10 格沙盒、一鍵隱藏缺陷與 16 屬性 AND 篩選（註：最大值加總偶有漏算覺醒／疊層，實戰數值仍以遊戲為主）。",
     embeddable: false
   },
   {

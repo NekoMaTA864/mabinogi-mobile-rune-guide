@@ -14,10 +14,14 @@ window.BuildChecker = (() => {
   let safeRunewords = [];
   let getS1Stage = () => 'early';
   let setS1Stage = () => {};
+  let openCatalogForSlot = null;
 
   // DOM 節點
-  let builderStageBar, jobSelect, fillT0Btn, clearBtn, copyBtn, shareBtn;
+  let builderStageBar, jobSelect, fillT0Btn, hideDefectBtn, clearBtn, copyBtn, shareBtn;
   let slotsGrid, reportBox, previewList;
+
+  let hideDefect = false;
+  const perJobAccs = new Map();
 
   // 狀態：10 格（全部以韓文鍵存值，空字串代表未選）
   const state = {
@@ -28,11 +32,16 @@ window.BuildChecker = (() => {
     armors: ['', '', '', '', '']
   };
 
-  function getKeysBySlot(slot, jobFilter = null) {
+  function isDefectRune(info) {
+    return Boolean(info && (info.defect || (info.tierTag || '').includes('缺陷')));
+  }
+
+  function getKeysBySlot(slot, jobFilter = null, keepKey = '') {
     return Object.keys(runeInfo).filter(k => {
       const info = runeInfo[k];
       if (info.slot !== slot) return false;
       if (jobFilter && info.job !== jobFilter) return false;
+      if (hideDefect && isDefectRune(info) && k !== keepKey) return false;
       return true;
     });
   }
@@ -173,51 +182,62 @@ window.BuildChecker = (() => {
     return sel;
   }
 
+  function makeCardHead(titleText, slotName, jobQuery = '') {
+    const { el } = app;
+    const head = el('div', 'builder-card-head');
+    head.append(el('h3', '', titleText));
+    if (openCatalogForSlot) {
+      const btn = el('button', 'builder-browse-btn', '從圖鑑挑 ↗');
+      btn.type = 'button';
+      btn.onclick = () => openCatalogForSlot(slotName, jobQuery, hideDefect);
+      head.append(btn);
+    }
+    return head;
+  }
+
   function renderSlots() {
     const { el } = app;
     slotsGrid.replaceChildren();
 
-    const weapons = getKeysBySlot('武器');
-    const emblems = getKeysBySlot('徽章');
-    const jobAccs = getKeysBySlot('飾品', state.job);
-    const armors = getKeysBySlot('防具');
-
     // 左上：武器 (1)
     const wCard = el('section', 'builder-card');
-    wCard.append(el('h3', '', '武器（1 格）'));
+    wCard.append(makeCardHead('武器（1 格）', '武器'));
     const wRow = el('div', 'builder-slot-row');
     wRow.append(el('span', 'builder-slot-idx', '主手'));
-    wRow.append(makeSelect(weapons, state.weapon, '選擇武器符文', v => { state.weapon = v; }));
+    wRow.append(makeSelect(getKeysBySlot('武器', null, state.weapon), state.weapon, '選擇武器符文', v => { state.weapon = v; }));
     wCard.append(wRow);
     slotsGrid.append(wCard);
 
     // 右上：徽章 (1)
     const eCard = el('section', 'builder-card');
-    eCard.append(el('h3', '', '徽章（1 格）'));
+    eCard.append(makeCardHead('徽章（1 格）', '徽章'));
     const eRow = el('div', 'builder-slot-row');
     eRow.append(el('span', 'builder-slot-idx', '徽章'));
-    eRow.append(makeSelect(emblems, state.emblem, '選擇徽章符文', v => { state.emblem = v; }));
+    eRow.append(makeSelect(getKeysBySlot('徽章', null, state.emblem), state.emblem, '選擇徽章符文', v => { state.emblem = v; }));
     eCard.append(eRow);
     slotsGrid.append(eCard);
 
     // 左下：飾品 (3)
     const accCard = el('section', 'builder-card');
-    accCard.append(el('h3', '', `${state.job} 專屬飾品（3 格）`));
+    accCard.append(makeCardHead(`${state.job} 專屬飾品（3 格）`, '飾品', state.job));
     state.accessories.forEach((val, idx) => {
       const r = el('div', 'builder-slot-row');
       r.append(el('span', 'builder-slot-idx', `飾品 ${idx + 1}`));
-      r.append(makeSelect(jobAccs, val, `選擇飾品 ${idx + 1}`, v => { state.accessories[idx] = v; }));
+      r.append(makeSelect(getKeysBySlot('飾品', state.job, val), val, `選擇飾品 ${idx + 1}`, v => {
+        state.accessories[idx] = v;
+        perJobAccs.set(state.job, [...state.accessories]);
+      }));
       accCard.append(r);
     });
     slotsGrid.append(accCard);
 
     // 右下：防具 (5)
     const armCard = el('section', 'builder-card');
-    armCard.append(el('h3', '', '防具（5 格）'));
+    armCard.append(makeCardHead('防具（5 格）', '防具'));
     state.armors.forEach((val, idx) => {
       const r = el('div', 'builder-slot-row');
       r.append(el('span', 'builder-slot-idx', `防具 ${idx + 1}`));
-      r.append(makeSelect(armors, val, `選擇防具 ${idx + 1}`, v => { state.armors[idx] = v; }));
+      r.append(makeSelect(getKeysBySlot('防具', null, val), val, `選擇防具 ${idx + 1}`, v => { state.armors[idx] = v; }));
       armCard.append(r);
     });
     slotsGrid.append(armCard);
@@ -233,10 +253,6 @@ window.BuildChecker = (() => {
       ...state.armors
     ].filter(Boolean);
 
-    if (!chosen.length) {
-      previewList.append(el('span', 'note-text', '選擇任一格符文後，這裡會出現可懸停／點擊檢視完整效果的標籤。'));
-      return;
-    }
     for (const key of chosen) {
       const info = runeInfo[key];
       const chip = el('button', 'rune-chip', `${info.slot}・${info.zh}`);
@@ -244,6 +260,25 @@ window.BuildChecker = (() => {
       chip.dataset.rune = key;
       chip.setAttribute('aria-describedby', 'rune-tooltip');
       previewList.append(chip);
+    }
+
+    // 空白槽位快捷篩選鈕：點擊直接跳轉反查圖鑑並自動篩好對應部位
+    if (openCatalogForSlot) {
+      const openSlots = [];
+      if (!state.weapon) openSlots.push({ label: '＋ 挑武器', slot: '武器', q: '' });
+      if (!state.emblem) openSlots.push({ label: '＋ 挑徽章', slot: '徽章', q: '' });
+      const emptyAcc = state.accessories.filter(v => !v).length;
+      if (emptyAcc) openSlots.push({ label: `＋ 挑${state.job}飾品 (${emptyAcc})`, slot: '飾品', q: state.job });
+      const emptyArm = state.armors.filter(v => !v).length;
+      if (emptyArm) openSlots.push({ label: `＋ 挑防具 (${emptyArm})`, slot: '防具', q: '' });
+      for (const item of openSlots) {
+        const b = el('button', 'builder-empty-slot', item.label);
+        b.type = 'button';
+        b.onclick = () => openCatalogForSlot(item.slot, item.q, hideDefect);
+        previewList.append(b);
+      }
+    } else if (!chosen.length) {
+      previewList.append(el('span', 'note-text', '選擇任一格符文後，這裡會出現可懸停／點擊檢視完整效果的標籤。'));
     }
   }
 
@@ -442,10 +477,12 @@ window.BuildChecker = (() => {
     safeRunewords = shared.safeRunewords;
     if (shared.getS1Stage) getS1Stage = shared.getS1Stage;
     if (shared.setS1Stage) setS1Stage = shared.setS1Stage;
+    if (shared.openCatalogForSlot) openCatalogForSlot = shared.openCatalogForSlot;
 
     builderStageBar = document.querySelector('#builder-stage-bar');
     jobSelect = document.querySelector('#builder-job');
     fillT0Btn = document.querySelector('#builder-fill-t0');
+    hideDefectBtn = document.querySelector('#builder-hide-defect');
     clearBtn = document.querySelector('#builder-clear');
     copyBtn = document.querySelector('#builder-copy');
     shareBtn = document.querySelector('#builder-share');
@@ -457,15 +494,31 @@ window.BuildChecker = (() => {
       jobSelect.append(new Option(j, j, false, j === state.job));
     }
     jobSelect.onchange = () => {
+      perJobAccs.set(state.job, [...state.accessories]);
       state.job = jobSelect.value;
-      // 切換職業時清空專屬飾品，保留通用武器／徽章／防具方便比較跨職共用
-      state.accessories = ['', '', ''];
+      // 分職業暫存專屬飾品，切回原職業時自動還原，同時保留通用武器／徽章／防具
+      const savedAcc = perJobAccs.get(state.job);
+      state.accessories = savedAcc ? [...savedAcc] : ['', '', ''];
       render();
       app.syncHash();
     };
 
-    fillT0Btn.onclick = fillRecommendedT0;
-    clearBtn.onclick = clearSlots;
+    fillT0Btn.onclick = () => {
+      fillRecommendedT0();
+      perJobAccs.set(state.job, [...state.accessories]);
+    };
+    if (hideDefectBtn) {
+      hideDefectBtn.onclick = () => {
+        hideDefect = !hideDefect;
+        hideDefectBtn.setAttribute('aria-pressed', String(hideDefect));
+        renderSlots();
+        renderPreviewChips();
+      };
+    }
+    clearBtn.onclick = () => {
+      clearSlots();
+      perJobAccs.set(state.job, ['', '', '']);
+    };
     copyBtn.onclick = async () => {
       try {
         await navigator.clipboard.writeText(formatPlainSummary());
@@ -489,16 +542,66 @@ window.BuildChecker = (() => {
     render();
   }
 
+  function hasRune(key) {
+    return state.weapon === key
+      || state.emblem === key
+      || state.accessories.includes(key)
+      || state.armors.includes(key);
+  }
+
+  function equipRune(key) {
+    const info = runeInfo[key];
+    if (!info) return { ok: false, reason: '找不到此符文資料' };
+    if (info.slot === '武器') {
+      state.weapon = key;
+    } else if (info.slot === '徽章') {
+      state.emblem = key;
+    } else if (info.slot === '飾品') {
+      if (info.job && allJobs.includes(info.job) && state.job !== info.job) {
+        perJobAccs.set(state.job, [...state.accessories]);
+        state.job = info.job;
+        const saved = perJobAccs.get(state.job);
+        state.accessories = saved ? [...saved] : ['', '', ''];
+      }
+      if (state.accessories.includes(key)) {
+        return { ok: true, already: true, msg: `「${info.zh}」已在 ${state.job} 試配中` };
+      }
+      const emptyIdx = state.accessories.indexOf('');
+      if (emptyIdx === -1) {
+        return { ok: false, full: true, msg: `${state.job} 飾品 3 格已放滿，請先到 10 格試配調整` };
+      }
+      state.accessories[emptyIdx] = key;
+      perJobAccs.set(state.job, [...state.accessories]);
+    } else if (info.slot === '防具') {
+      if (state.armors.includes(key)) {
+        return { ok: true, already: true, msg: `「${info.zh}」已在 10 格試配中` };
+      }
+      const emptyIdx = state.armors.indexOf('');
+      if (emptyIdx === -1) {
+        return { ok: false, full: true, msg: '防具 5 格已放滿，請先到 10 格試配調整' };
+      }
+      state.armors[emptyIdx] = key;
+    } else {
+      return { ok: false, reason: '不支援的部位' };
+    }
+    render();
+    return { ok: true, msg: `已加入「${state.job}」10 格試配（${info.slot}：${info.zh}）` };
+  }
+
   return {
     init,
+    hasRune,
+    equipRune,
     syncStageUI() {
       renderStageBar();
       renderReport();
     },
     setJob(job) {
       if (allJobs.includes(job) && state.job !== job) {
+        perJobAccs.set(state.job, [...state.accessories]);
         state.job = job;
-        state.accessories = ['', '', ''];
+        const saved = perJobAccs.get(state.job);
+        state.accessories = saved ? [...saved] : ['', '', ''];
         render();
       }
     },
