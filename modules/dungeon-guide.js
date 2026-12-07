@@ -39,38 +39,23 @@ window.DungeonGuide = (() => {
     }
   ];
 
+  // 9 篇副本各自對應專屬水墨貓又姿勢（桌機展開卡右上角顯示，多選並排不重複；flip 讓貓面朝左望向標題）
+  const CAT_VER = '20261207-50';
+  const DUNGEON_CATS = {
+    'bari-cavern': { file: 'nekomata-stretch.png', flip: true },
+    'bari-temple': { file: 'nekomata-crouch.png', flip: true },
+    'bari-altar': { file: 'nekomata-arched.png', flip: true },
+    'glas-raid': { file: 'nekomata-play.png', flip: true },
+    'white-succubus': { file: 'nekomata-lookback.png', flip: true },
+    'tabartas-raid': { file: 'nekomata-groom.png', flip: true },
+    'math-ruins': { file: 'nekomata-walk.png', flip: true },
+    'math-altar': { file: 'nekomata-belly.png', flip: false },
+    'math-hall': { file: 'nekomata-a5.png', flip: true }
+  };
+
   function getById(id) {
     if (typeof DUNGEON_GUIDES === 'undefined') return null;
     return DUNGEON_GUIDES.find(d => d.id === id) || null;
-  }
-
-  function formatCopyBrief(d) {
-    const lines = [
-      `【${d.name}｜機制速講懶人包】`,
-      `■ 門檻：${d.meta.entry}`,
-      `■ 配置：${d.meta.party}`,
-      ''
-    ];
-    if (d.chant) {
-      lines.push(`★ 30 秒口訣：${d.chant}`, '');
-    }
-    lines.push('⚠️ 必記滅團點：');
-    d.quickCallout.forEach((pt, idx) => {
-      lines.push(`${idx + 1}. ${pt}`);
-    });
-    lines.push('', '📋 分段重點：');
-    d.phases.forEach(p => {
-      lines.push(`- ${p.stage}：${p.text}`);
-    });
-    return lines.join('\n');
-  }
-
-  function buildShareUrl(id) {
-    const base = location.href.split('#')[0];
-    const p = new URLSearchParams();
-    p.set('tab', 'dungeons');
-    if (id) p.set('id', id);
-    return `${base}#${p.toString()}`;
   }
 
   function syncButtonStates() {
@@ -86,27 +71,44 @@ window.DungeonGuide = (() => {
     }
   }
 
+  function scrollTopIfOutOfView(cardId) {
+    const target = (cardId && document.getElementById(`dg-${cardId}`)) || activeBarEl || panelEl;
+    if (!target) return;
+    const rect = target.getBoundingClientRect();
+    if (rect.top < 12 || rect.top > window.innerHeight - 120) {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+
   function toggleDungeon(id, updateHash = true) {
     const idx = selectedIds.indexOf(id);
+    let opened = false;
     if (idx >= 0) {
       selectedIds.splice(idx, 1);
     } else if (getById(id)) {
       selectedIds.push(id);
+      opened = true;
     }
     renderPanel();
+    if (opened && updateHash) scrollTopIfOutOfView(id);
     if (updateHash) app.syncHash();
   }
 
   function toggleGroup(group) {
     const allOpen = group.ids.every(id => selectedIds.includes(id));
+    let openedFirst = null;
     if (allOpen) {
       selectedIds = selectedIds.filter(id => !group.ids.includes(id));
     } else {
       for (const id of group.ids) {
-        if (!selectedIds.includes(id) && getById(id)) selectedIds.push(id);
+        if (!selectedIds.includes(id) && getById(id)) {
+          if (!openedFirst) openedFirst = id;
+          selectedIds.push(id);
+        }
       }
     }
     renderPanel();
+    if (openedFirst) scrollTopIfOutOfView(openedFirst);
     app.syncHash();
   }
 
@@ -160,7 +162,7 @@ window.DungeonGuide = (() => {
   }
 
   function renderPanel() {
-    const { el, showToast } = app;
+    const { el } = app;
     syncButtonStates();
 
     const count = selectedIds.length;
@@ -203,36 +205,22 @@ window.DungeonGuide = (() => {
       );
       headLeft.append(badges, el('h3', 'dg-title', d.name), el('p', 'dg-summary', d.summary));
 
-      const actions = el('div', 'panel-tools');
-      const copyBtn = el('button', 'tool-btn is-primary', '複製講解懶人包');
-      copyBtn.type = 'button';
-      copyBtn.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(formatCopyBrief(d));
-          showToast(`已複製「${d.shortName}」講解懶人包`);
-        } catch (_) {
-          showToast('瀏覽器未允許自動複製，請手動選取內容');
-        }
-      };
+      const aside = el('div', 'dg-head-aside');
+      const catSpec = DUNGEON_CATS[d.id] || { file: 'nekomata-stretch.png', flip: true };
+      const catImg = el('img', catSpec.flip ? 'dg-card-cat is-flipped' : 'dg-card-cat');
+      catImg.src = `assets/${catSpec.file}?v=${CAT_VER}`;
+      catImg.width = 80;
+      catImg.height = 80;
+      catImg.alt = '';
+      catImg.setAttribute('aria-hidden', 'true');
 
-      const linkBtn = el('button', 'tool-btn', '複製連結');
-      linkBtn.type = 'button';
-      linkBtn.onclick = async () => {
-        try {
-          await navigator.clipboard.writeText(buildShareUrl(d.id));
-          showToast(`已複製「${d.shortName}」直達連結`);
-        } catch (_) {
-          showToast('瀏覽器未允許自動複製，請手動複製網址');
-        }
-      };
-
-      const closeBtn = el('button', 'tool-btn', '收合');
+      const closeBtn = el('button', 'tool-btn dg-close-btn', '收合');
       closeBtn.type = 'button';
       closeBtn.setAttribute('aria-label', `收合 ${d.shortName}`);
       closeBtn.onclick = () => toggleDungeon(d.id, true);
 
-      actions.append(copyBtn, linkBtn, closeBtn);
-      head.append(headLeft, actions);
+      aside.append(catImg, closeBtn);
+      head.append(headLeft, aside);
       card.append(head);
 
       // 4 格門檻與配置 KPI
