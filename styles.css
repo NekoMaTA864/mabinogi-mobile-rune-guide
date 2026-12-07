@@ -179,7 +179,7 @@ body::after {
   background-repeat: no-repeat;
   background-size: contain;
   background-position: bottom left;
-  background-image: url("assets/ukiyoe-wave-bg.svg?v=20261207-50");
+  background-image: url("assets/ukiyoe-wave-bg.svg?v=20261207-51");
 }
 
 [data-theme="dark"] body::after {
@@ -295,16 +295,16 @@ h1 {
 }
 .nav-nekomata {
   position: absolute;
-  right: 10px;
-  bottom: -2px;
-  width: 64px;
-  height: 64px;
+  right: 6px;
+  bottom: -7px;
+  width: 76px;
+  height: 76px;
   pointer-events: none;
   z-index: 2;
   background-repeat: no-repeat;
   background-size: contain;
   background-position: center bottom;
-  background-image: url("assets/nekomata-a5.png?v=20261207-50");
+  background-image: url("assets/nekomata-crouch.png?v=20261207-51");
   opacity: var(--cat-nav-opacity);
 }
 .nav-nekomata.is-hidden-tight {
@@ -315,21 +315,21 @@ body[data-tab="runes"] .nav-nekomata {
   height: 78px;
   bottom: -9px;
   right: 6px;
-  background-image: url("assets/nekomata-play.png?v=20261207-50");
+  background-image: url("assets/nekomata-play.png?v=20261207-51");
 }
 body[data-tab="growth"] .nav-nekomata {
   width: 68px;
   height: 68px;
   bottom: -3px;
   right: 8px;
-  background-image: url("assets/nekomata-walk.png?v=20261207-50");
+  background-image: url("assets/nekomata-walk.png?v=20261207-51");
 }
 body[data-tab="roadmap"] .nav-nekomata {
   width: 68px;
   height: 68px;
   bottom: -5px;
   right: 8px;
-  background-image: url("assets/nekomata-groom.png?v=20261207-50");
+  background-image: url("assets/nekomata-groom.png?v=20261207-51");
 }
 body[data-tab="dungeons"] .nav-nekomata {
   display: none;
@@ -339,14 +339,14 @@ body[data-tab="economy"] .nav-nekomata {
   height: 70px;
   bottom: -2px;
   right: 10px;
-  background-image: url("assets/nekomata-belly.png?v=20261207-50");
+  background-image: url("assets/nekomata-belly.png?v=20261207-51");
 }
 body[data-tab="toolbox"] .nav-nekomata {
-  width: 74px;
-  height: 74px;
-  bottom: -9px;
+  width: 68px;
+  height: 68px;
+  bottom: -5px;
   right: 8px;
-  background-image: url("assets/nekomata-sleep.png?v=20261207-50");
+  background-image: url("assets/nekomata-lookback.png?v=20261207-51");
 }
 @media (max-width: 1100px) {
   .nav-nekomata { display: none; }
@@ -2714,47 +2714,54 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   background-repeat: no-repeat;
   background-size: contain;
   background-position: center bottom;
-  background-image: url("assets/nekomata-sleep.png?v=20261207-50");
+  background-image: url("assets/nekomata-sleep.png?v=20261207-51");
   opacity: var(--cat-footer-opacity);
-}
-/* 寬度充足且導覽列已顯示熟睡貓時，社群工具箱頁尾僅留分隔線 */
-body[data-tab="toolbox"]:not(.is-nav-cat-tight) .site-footer {
-  margin-top: 30px;
-}
-body[data-tab="toolbox"]:not(.is-nav-cat-tight) .footer-cat-img {
-  display: none;
 }
 /* 導覽列因寬度、換行或右側淨空不足隱藏小貓時，由頁尾無縫接替該分頁插畫（副本頁伸懶腰僅留空狀態提示不重複） */
 body.is-nav-cat-tight .site-footer {
   margin-top: 60px;
+}
+body.is-nav-cat-tight[data-tab="schedule"] .footer-cat-img {
+  width: 66px;
+  height: 66px;
+  top: -57px;
+  left: 4px;
+  background-image: url("assets/nekomata-crouch.png?v=20261207-51");
 }
 body.is-nav-cat-tight[data-tab="runes"] .footer-cat-img {
   width: 68px;
   height: 68px;
   top: -58px;
   left: 4px;
-  background-image: url("assets/nekomata-play.png?v=20261207-50");
+  background-image: url("assets/nekomata-play.png?v=20261207-51");
 }
 body.is-nav-cat-tight[data-tab="growth"] .footer-cat-img {
   width: 62px;
   height: 62px;
   top: -56px;
   left: 6px;
-  background-image: url("assets/nekomata-walk.png?v=20261207-50");
+  background-image: url("assets/nekomata-walk.png?v=20261207-51");
 }
 body.is-nav-cat-tight[data-tab="roadmap"] .footer-cat-img {
   width: 62px;
   height: 62px;
   top: -55px;
   left: 6px;
-  background-image: url("assets/nekomata-groom.png?v=20261207-50");
+  background-image: url("assets/nekomata-groom.png?v=20261207-51");
 }
 body.is-nav-cat-tight[data-tab="economy"] .footer-cat-img {
   width: 64px;
   height: 64px;
   top: -55px;
   left: 6px;
-  background-image: url("assets/nekomata-belly.png?v=20261207-50");
+  background-image: url("assets/nekomata-belly.png?v=20261207-51");
+}
+body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img {
+  width: 62px;
+  height: 62px;
+  top: -55px;
+  left: 6px;
+  background-image: url("assets/nekomata-lookback.png?v=20261207-51");
 }
 
 @media (max-width: 580px) {
@@ -2778,10 +2785,12 @@ body.is-nav-cat-tight[data-tab="economy"] .footer-cat-img {
   .dg-card-cat { display: none; }
   .site-footer, body.is-nav-cat-tight .site-footer { margin-top: 52px; }
   .footer-cat-img { width: 52px; height: 52px; top: -42px; left: 4px; }
+  body.is-nav-cat-tight[data-tab="schedule"] .footer-cat-img { width: 58px; height: 58px; top: -50px; left: 2px; }
   body.is-nav-cat-tight[data-tab="runes"] .footer-cat-img { width: 60px; height: 60px; top: -51px; left: 2px; }
   body.is-nav-cat-tight[data-tab="growth"] .footer-cat-img { width: 54px; height: 54px; top: -49px; left: 4px; }
   body.is-nav-cat-tight[data-tab="roadmap"] .footer-cat-img { width: 54px; height: 54px; top: -48px; left: 4px; }
   body.is-nav-cat-tight[data-tab="economy"] .footer-cat-img { width: 56px; height: 56px; top: -48px; left: 4px; }
+  body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img { width: 54px; height: 54px; top: -48px; left: 4px; }
   .family { padding: 11px 12px; }
   .family button { font-size: 13.5px; padding: 7px 4px; }
   .dg-btn-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
