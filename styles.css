@@ -179,7 +179,7 @@ body::after {
   background-repeat: no-repeat;
   background-size: contain;
   background-position: bottom left;
-  background-image: url("assets/ukiyoe-wave-bg.svg?v=20261207-48");
+  background-image: url("assets/ukiyoe-wave-bg.svg?v=20261207-49");
 }
 
 [data-theme="dark"] body::after {
@@ -303,7 +303,7 @@ h1 {
   background-repeat: no-repeat;
   background-size: contain;
   background-position: center bottom;
-  background-image: url("assets/nekomata-a5.png?v=20261207-48");
+  background-image: url("assets/nekomata-a5.png?v=20261207-49");
   opacity: var(--cat-nav-opacity);
 }
 .nav-nekomata.is-hidden-tight {
@@ -314,7 +314,7 @@ body[data-tab="runes"] .nav-nekomata {
   height: 78px;
   bottom: -9px;
   right: 6px;
-  background-image: url("assets/nekomata-play.png?v=20261207-48");
+  background-image: url("assets/nekomata-play.png?v=20261207-49");
 }
 body[data-tab="growth"] .nav-nekomata,
 body[data-tab="roadmap"] .nav-nekomata {
@@ -322,7 +322,7 @@ body[data-tab="roadmap"] .nav-nekomata {
   height: 68px;
   bottom: -3px;
   right: 8px;
-  background-image: url("assets/nekomata-walk.png?v=20261207-48");
+  background-image: url("assets/nekomata-walk.png?v=20261207-49");
 }
 body[data-tab="dungeons"] .nav-nekomata {
   display: none;
@@ -332,14 +332,14 @@ body[data-tab="economy"] .nav-nekomata {
   height: 70px;
   bottom: -2px;
   right: 10px;
-  background-image: url("assets/nekomata-belly.png?v=20261207-48");
+  background-image: url("assets/nekomata-belly.png?v=20261207-49");
 }
 body[data-tab="toolbox"] .nav-nekomata {
   width: 74px;
   height: 74px;
   bottom: -9px;
   right: 8px;
-  background-image: url("assets/nekomata-sleep.png?v=20261207-48");
+  background-image: url("assets/nekomata-sleep.png?v=20261207-49");
 }
 @media (max-width: 1100px) {
   .nav-nekomata { display: none; }
@@ -2655,7 +2655,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 @media (max-width: 780px) {
   .quad-grid { grid-template-columns: 1fr; }
 }
-/* ===== 極簡水墨頁尾（熟睡貓趴於分隔線上；社群工具箱頁僅留分隔線） ===== */
+/* ===== 極簡水墨頁尾（常態熟睡貓趴於分隔線上；導覽空間不足時由頁尾接替分頁插畫） ===== */
 .site-footer {
   position: relative;
   margin-top: 48px;
@@ -2677,15 +2677,45 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   display: block;
   width: 60px;
   height: 60px;
-  object-fit: contain;
   pointer-events: none;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center bottom;
+  background-image: url("assets/nekomata-sleep.png?v=20261207-49");
   opacity: var(--cat-footer-opacity);
 }
-body[data-tab="toolbox"] .site-footer {
+/* 寬度充足且導覽列已顯示熟睡貓時，社群工具箱頁尾僅留分隔線 */
+body[data-tab="toolbox"]:not(.is-nav-cat-tight) .site-footer {
   margin-top: 30px;
 }
-body[data-tab="toolbox"] .footer-cat-img {
+body[data-tab="toolbox"]:not(.is-nav-cat-tight) .footer-cat-img {
   display: none;
+}
+/* 導覽列因寬度、換行或右側淨空不足隱藏小貓時，由頁尾無縫接替該分頁插畫（副本頁伸懶腰僅留空狀態提示不重複） */
+body.is-nav-cat-tight .site-footer {
+  margin-top: 60px;
+}
+body.is-nav-cat-tight[data-tab="runes"] .footer-cat-img {
+  width: 68px;
+  height: 68px;
+  top: -58px;
+  left: 4px;
+  background-image: url("assets/nekomata-play.png?v=20261207-49");
+}
+body.is-nav-cat-tight[data-tab="growth"] .footer-cat-img,
+body.is-nav-cat-tight[data-tab="roadmap"] .footer-cat-img {
+  width: 62px;
+  height: 62px;
+  top: -56px;
+  left: 6px;
+  background-image: url("assets/nekomata-walk.png?v=20261207-49");
+}
+body.is-nav-cat-tight[data-tab="economy"] .footer-cat-img {
+  width: 64px;
+  height: 64px;
+  top: -55px;
+  left: 6px;
+  background-image: url("assets/nekomata-belly.png?v=20261207-49");
 }
 
 @media (max-width: 580px) {
@@ -2706,8 +2736,12 @@ body[data-tab="toolbox"] .footer-cat-img {
   .dg-empty-cat { width: 66px; height: 66px; }
   .dg-empty-title { font-size: 14.5px; }
   .dg-empty-desc { font-size: 12.5px; line-height: 1.45; }
-  .site-footer { margin-top: 42px; }
+  .site-footer, body.is-nav-cat-tight .site-footer { margin-top: 52px; }
   .footer-cat-img { width: 52px; height: 52px; top: -42px; left: 4px; }
+  body.is-nav-cat-tight[data-tab="runes"] .footer-cat-img { width: 60px; height: 60px; top: -51px; left: 2px; }
+  body.is-nav-cat-tight[data-tab="growth"] .footer-cat-img,
+  body.is-nav-cat-tight[data-tab="roadmap"] .footer-cat-img { width: 54px; height: 54px; top: -49px; left: 4px; }
+  body.is-nav-cat-tight[data-tab="economy"] .footer-cat-img { width: 56px; height: 56px; top: -48px; left: 4px; }
   .family { padding: 11px 12px; }
   .family button { font-size: 13.5px; padding: 7px 4px; }
   .dg-btn-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
