@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261207-41">
+<link rel="stylesheet" href="styles.css?v=20261207-42">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -264,22 +264,19 @@
   </section>
 
   <!-- ===== 主分頁 4：副本機制（深淵／團本懶人包與歷史紀錄） ===== -->
-  <section id="tab-dungeons" class="surface-box" hidden>
-    <div class="panel-head">
-      <div>
-        <h2>副本與團本機制懶人包</h2>
-        <p class="panel-meta">集中收錄現行 S1 巴里深淵、格里斯貝恩／白魅魔團本、韓服前瞻與 S0 瑪斯深淵歷史紀錄；開團前可直接照「30 秒必記滅團點」講解或一鍵複製貼給隊友。</p>
+  <section id="tab-dungeons" hidden>
+    <div class="dg-intro-bar">
+      <p class="dg-intro-hint">點擊下方任意副本展開機制懶人包，支援<strong>多選同時顯示</strong>（再點一次或按卡片「收合」即可關閉）。</p>
+      <div class="panel-tools">
+        <span id="dungeon-count" class="dg-selected-count">尚未展開副本</span>
+        <button id="dungeon-clear" class="tool-btn" type="button" hidden>全部收合</button>
       </div>
     </div>
 
-    <div class="filter-bar">
-      <div class="filter-row" id="dungeon-filters" aria-label="依副本分類篩選"></div>
-      <div class="filter-row" id="dungeon-quick-nav" aria-label="快速定位副本"></div>
-    </div>
-    <div class="catalog-meta">
-      <span id="dungeon-count"></span>
-    </div>
-    <div id="dungeon-cards" class="dg-stack"></div>
+    <nav id="dungeon-nav" class="jobs-nav dg-nav" aria-label="依賽季與副本分類選擇機制懶人包"></nav>
+    <section id="dungeon-panel" class="surface-box" aria-live="polite" hidden>
+      <div id="dungeon-cards" class="dg-stack"></div>
+    </section>
   </section>
 
   <!-- ===== 主分頁 5：物資與計算（以物易物快查 ＋ 寶石合成計算 ＋ 交易所德卡試算） ===== -->
@@ -576,24 +573,24 @@
 <div id="rune-tooltip" class="rune-tooltip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="runes.js?v=20261207-41"></script>
-<script src="data/runes-s0.js?v=20261207-41"></script>
-<script src="data/class-guides.js?v=20261207-41"></script>
-<script src="data/s1-systems.js?v=20261207-41"></script>
-<script src="data/dungeons.js?v=20261207-41"></script>
-<script src="data/schedule.js?v=20261207-41"></script>
-<script src="data/tools-catalog.js?v=20261207-41"></script>
-<script src="data/barter.js?v=20261207-41"></script>
-<script src="data/roadmap.js?v=20261207-41"></script>
-<script src="modules/build-checker.js?v=20261207-41"></script>
-<script src="modules/rune-center.js?v=20261207-41"></script>
-<script src="modules/class-guide.js?v=20261207-41"></script>
-<script src="modules/dungeon-guide.js?v=20261207-41"></script>
-<script src="modules/barter-finder.js?v=20261207-41"></script>
-<script src="modules/calculators.js?v=20261207-41"></script>
-<script src="modules/roadmap-view.js?v=20261207-41"></script>
-<script src="modules/timer-board.js?v=20261207-41"></script>
-<script src="modules/toolbox.js?v=20261207-41"></script>
+<script src="runes.js?v=20261207-42"></script>
+<script src="data/runes-s0.js?v=20261207-42"></script>
+<script src="data/class-guides.js?v=20261207-42"></script>
+<script src="data/s1-systems.js?v=20261207-42"></script>
+<script src="data/dungeons.js?v=20261207-42"></script>
+<script src="data/schedule.js?v=20261207-42"></script>
+<script src="data/tools-catalog.js?v=20261207-42"></script>
+<script src="data/barter.js?v=20261207-42"></script>
+<script src="data/roadmap.js?v=20261207-42"></script>
+<script src="modules/build-checker.js?v=20261207-42"></script>
+<script src="modules/rune-center.js?v=20261207-42"></script>
+<script src="modules/class-guide.js?v=20261207-42"></script>
+<script src="modules/dungeon-guide.js?v=20261207-42"></script>
+<script src="modules/barter-finder.js?v=20261207-42"></script>
+<script src="modules/calculators.js?v=20261207-42"></script>
+<script src="modules/roadmap-view.js?v=20261207-42"></script>
+<script src="modules/timer-board.js?v=20261207-42"></script>
+<script src="modules/toolbox.js?v=20261207-42"></script>
 <script>
 (() => {
   const tabSections = {

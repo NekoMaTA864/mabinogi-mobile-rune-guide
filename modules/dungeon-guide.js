@@ -1,26 +1,47 @@
-// 模組 7：副本與團本機制懶人包（現行 S1 深淵／團本 ＋ 韓服前瞻 ＋ S0 歷史封存）
+// 模組 7：副本與團本機制懶人包（2×2 分類卡多選點擊展開｜S1／S0 深淵 ＋ 現行／前瞻團本）
 window.DungeonGuide = (() => {
   let app = null;
-  let activeFilter = 'all'; // 'all' | 'live-abyss' | 'live-raid' | 'upcoming' | 'archived'
-  let activeDungeonId = null;
+  let selectedIds = []; // 按點擊順序保留多選已展開的副本 ID
 
-  let filterBarEl, quickNavEl, countEl, cardsEl;
+  let navEl, panelEl, countEl, clearBtnEl, cardsEl;
+  const buttonMap = new Map();
+  const groupToggleMap = new Map();
 
-  const filterDefs = [
-    { id: 'all', label: '全部副本' },
-    { id: 'live-abyss', label: '現行 S1 深淵' },
-    { id: 'live-raid', label: '現行團本' },
-    { id: 'upcoming', label: '前瞻團本' },
-    { id: 'archived', label: '歷史封存（S0）' }
+  // 對齊「符文中心／職業養成」的 2×2 分類卡片結構（預設收合，點選才展開）
+  const groupDefs = [
+    {
+      id: 's1-abyss',
+      title: '深淵副本｜S1 賽季（巴里深淵）',
+      badge: '現行',
+      badgeCls: 'rc-tag is-live',
+      ids: ['bari-cavern', 'bari-temple', 'bari-altar']
+    },
+    {
+      id: 'live-raid',
+      title: '團隊副本（現行）',
+      badge: '現行',
+      badgeCls: 'rc-tag is-live',
+      ids: ['glas-raid', 'white-succubus']
+    },
+    {
+      id: 's0-abyss',
+      title: '深淵副本｜S0 賽季（瑪斯深淵）',
+      badge: '封存',
+      badgeCls: 'rc-tag',
+      ids: ['math-ruins', 'math-altar', 'math-hall']
+    },
+    {
+      id: 'upcoming-raid',
+      title: '團隊副本｜韓服前瞻',
+      badge: '前瞻',
+      badgeCls: 'rc-tag is-draft',
+      ids: ['tabartas-raid']
+    }
   ];
 
-  function matchesFilter(d, filterId) {
-    if (filterId === 'all') return true;
-    if (filterId === 'live-abyss') return d.status === 'live' && d.category === 'abyss';
-    if (filterId === 'live-raid') return d.status === 'live' && d.category === 'raid';
-    if (filterId === 'upcoming') return d.status === 'upcoming';
-    if (filterId === 'archived') return d.status === 'archived';
-    return true;
+  function getById(id) {
+    if (typeof DUNGEON_GUIDES === 'undefined') return null;
+    return DUNGEON_GUIDES.find(d => d.id === id) || null;
   }
 
   function formatCopyBrief(d) {
@@ -52,59 +73,117 @@ window.DungeonGuide = (() => {
     return `${base}#${p.toString()}`;
   }
 
-  function renderFilterBar() {
-    const { el } = app;
-    filterBarEl.replaceChildren();
-    for (const f of filterDefs) {
-      const cnt = DUNGEON_GUIDES.filter(d => matchesFilter(d, f.id)).length;
-      const b = el('button', 'filter-chip', `${f.label} (${cnt})`);
-      b.type = 'button';
-      b.dataset.dgFilter = f.id;
-      b.setAttribute('aria-pressed', String(activeFilter === f.id));
-      b.onclick = () => {
-        activeFilter = f.id;
-        activeDungeonId = null;
-        render();
-        app.syncHash();
-      };
-      filterBarEl.append(b);
+  function syncButtonStates() {
+    for (const [id, btn] of buttonMap.entries()) {
+      btn.setAttribute('aria-pressed', String(selectedIds.includes(id)));
+    }
+    for (const g of groupDefs) {
+      const toggleBtn = groupToggleMap.get(g.id);
+      if (!toggleBtn) continue;
+      const allOpen = g.ids.every(id => selectedIds.includes(id));
+      toggleBtn.textContent = allOpen ? '收合本組' : '全選本組';
+      toggleBtn.setAttribute('aria-pressed', String(allOpen));
     }
   }
 
-  function render() {
-    if (typeof DUNGEON_GUIDES === 'undefined') return;
+  function toggleDungeon(id, updateHash = true) {
+    const idx = selectedIds.indexOf(id);
+    if (idx >= 0) {
+      selectedIds.splice(idx, 1);
+    } else if (getById(id)) {
+      selectedIds.push(id);
+    }
+    renderPanel();
+    if (updateHash) app.syncHash();
+  }
+
+  function toggleGroup(group) {
+    const allOpen = group.ids.every(id => selectedIds.includes(id));
+    if (allOpen) {
+      selectedIds = selectedIds.filter(id => !group.ids.includes(id));
+    } else {
+      for (const id of group.ids) {
+        if (!selectedIds.includes(id) && getById(id)) selectedIds.push(id);
+      }
+    }
+    renderPanel();
+    app.syncHash();
+  }
+
+  function clearAll(updateHash = true) {
+    selectedIds = [];
+    renderPanel();
+    if (updateHash) app.syncHash();
+  }
+
+  function buildNav() {
+    const { el } = app;
+    navEl.replaceChildren();
+    buttonMap.clear();
+    groupToggleMap.clear();
+
+    for (const g of groupDefs) {
+      const box = el('section', 'family dg-group');
+      const head = el('div', 'dg-group-head');
+      const titleWrap = el('div', 'dg-group-title');
+      titleWrap.append(el('h2', '', g.title), el('span', g.badgeCls, g.badge));
+      head.append(titleWrap);
+
+      if (g.ids.length > 1) {
+        const allBtn = el('button', 'dg-group-toggle', '全選本組');
+        allBtn.type = 'button';
+        allBtn.setAttribute('aria-pressed', 'false');
+        allBtn.onclick = () => toggleGroup(g);
+        groupToggleMap.set(g.id, allBtn);
+        head.append(allBtn);
+      }
+      box.append(head);
+
+      const row = el('div', `dg-btn-row cols-${Math.min(g.ids.length, 3)}`);
+      for (const id of g.ids) {
+        const d = getById(id);
+        if (!d) continue;
+        const btn = el('button', d.status === 'upcoming' ? 'dg-btn is-upcoming-btn' : 'dg-btn');
+        btn.type = 'button';
+        btn.dataset.dgId = d.id;
+        btn.setAttribute('aria-controls', 'dungeon-panel');
+        btn.setAttribute('aria-pressed', 'false');
+        btn.append(el('span', 'dg-btn-name', d.shortName));
+        if (d.bossLabel) btn.append(el('span', 'dg-btn-sub', d.bossLabel));
+        btn.onclick = () => toggleDungeon(d.id, true);
+        buttonMap.set(d.id, btn);
+        row.append(btn);
+      }
+      box.append(row);
+      navEl.append(box);
+    }
+  }
+
+  function renderPanel() {
     const { el, showToast } = app;
-    renderFilterBar();
+    syncButtonStates();
 
-    const visible = DUNGEON_GUIDES.filter(d => matchesFilter(d, activeFilter));
-    countEl.textContent = `顯示 ${visible.length} / ${DUNGEON_GUIDES.length} 份機制懶人包（點「複製講解懶人包」可直接貼給隊友）`;
+    const count = selectedIds.length;
+    countEl.textContent = count > 0
+      ? `已展開 ${count} 個副本（可繼續點選其他副本並排對照）`
+      : '尚未展開副本';
+    clearBtnEl.hidden = count === 0;
 
-    // 頂部快速定位按鈕列
-    quickNavEl.replaceChildren();
-    for (const d of visible) {
-      const b = el('button', 'dg-jump-chip', d.shortName);
-      b.type = 'button';
-      b.dataset.dgId = d.id;
-      b.setAttribute('aria-pressed', String(activeDungeonId === d.id));
-      b.onclick = () => {
-        activeDungeonId = d.id;
-        quickNavEl.querySelectorAll('.dg-jump-chip').forEach(x => {
-          x.setAttribute('aria-pressed', String(x.dataset.dgId === d.id));
-        });
-        cardsEl.querySelectorAll('.dg-card').forEach(card => {
-          card.classList.toggle('is-focused', card.dataset.dgId === d.id);
-        });
-        const targetCard = cardsEl.querySelector(`.dg-card[data-dg-id="${d.id}"]`);
-        if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        app.syncHash();
-      };
-      quickNavEl.append(b);
+    if (count === 0) {
+      panelEl.hidden = true;
+      cardsEl.replaceChildren();
+      return;
     }
 
+    panelEl.hidden = false;
     cardsEl.replaceChildren();
     const frag = document.createDocumentFragment();
-    for (const d of visible) {
-      const card = el('article', `dg-card is-${d.status}${activeDungeonId === d.id ? ' is-focused' : ''}`);
+
+    for (const id of selectedIds) {
+      const d = getById(id);
+      if (!d) continue;
+
+      const card = el('article', `dg-card is-${d.status}`);
       card.dataset.dgId = d.id;
       card.id = `dg-${d.id}`;
 
@@ -137,16 +216,20 @@ window.DungeonGuide = (() => {
       const linkBtn = el('button', 'tool-btn', '複製連結');
       linkBtn.type = 'button';
       linkBtn.onclick = async () => {
-        activeDungeonId = d.id;
-        app.syncHash();
         try {
           await navigator.clipboard.writeText(buildShareUrl(d.id));
           showToast(`已複製「${d.shortName}」直達連結`);
         } catch (_) {
-          showToast('已更新網址列，可直接複製網址分享');
+          showToast('瀏覽器未允許自動複製，請手動複製網址');
         }
       };
-      actions.append(copyBtn, linkBtn);
+
+      const closeBtn = el('button', 'tool-btn', '收合');
+      closeBtn.type = 'button';
+      closeBtn.setAttribute('aria-label', `收合 ${d.shortName}`);
+      closeBtn.onclick = () => toggleDungeon(d.id, true);
+
+      actions.append(copyBtn, linkBtn, closeBtn);
       head.append(headLeft, actions);
       card.append(head);
 
@@ -211,11 +294,15 @@ window.DungeonGuide = (() => {
 
   function init(ctx) {
     app = ctx;
-    filterBarEl = document.querySelector('#dungeon-filters');
-    quickNavEl = document.querySelector('#dungeon-quick-nav');
+    navEl = document.querySelector('#dungeon-nav');
+    panelEl = document.querySelector('#dungeon-panel');
     countEl = document.querySelector('#dungeon-count');
+    clearBtnEl = document.querySelector('#dungeon-clear');
     cardsEl = document.querySelector('#dungeon-cards');
-    render();
+
+    clearBtnEl.onclick = () => clearAll(true);
+    buildNav();
+    renderPanel();
   }
 
   return {
@@ -223,22 +310,38 @@ window.DungeonGuide = (() => {
     getHashParams() {
       const p = new URLSearchParams();
       p.set('tab', 'dungeons');
-      if (activeFilter !== 'all') p.set('cat', activeFilter);
-      if (activeDungeonId) p.set('id', activeDungeonId);
+      if (selectedIds.length === 1) {
+        p.set('id', selectedIds[0]);
+      } else if (selectedIds.length > 1) {
+        p.set('ids', selectedIds.join(','));
+      }
       return p;
     },
     applyHashParams(params) {
-      const cat = params.get('cat');
-      const id = params.get('id');
-      if (cat && filterDefs.some(f => f.id === cat)) {
-        activeFilter = cat;
-      } else if (id) {
-        activeFilter = 'all';
+      const idsParam = params.get('ids');
+      const idParam = params.get('id');
+      const next = [];
+
+      const pushValid = rawId => {
+        if (rawId === 'math-abyss') {
+          for (const mid of ['math-ruins', 'math-altar', 'math-hall']) {
+            if (!next.includes(mid) && getById(mid)) next.push(mid);
+          }
+          return;
+        }
+        if (rawId && !next.includes(rawId) && getById(rawId)) next.push(rawId);
+      };
+
+      if (idsParam) {
+        idsParam.split(',').forEach(s => pushValid(s.trim()));
+      } else if (idParam) {
+        pushValid(idParam.trim());
       }
-      activeDungeonId = (id && DUNGEON_GUIDES.some(d => d.id === id)) ? id : null;
-      render();
-      if (activeDungeonId) {
-        const target = cardsEl && cardsEl.querySelector(`.dg-card[data-dg-id="${activeDungeonId}"]`);
+
+      selectedIds = next;
+      renderPanel();
+      if (selectedIds.length === 1) {
+        const target = cardsEl && cardsEl.querySelector(`.dg-card[data-dg-id="${selectedIds[0]}"]`);
         if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'start' }), 40);
       }
     }

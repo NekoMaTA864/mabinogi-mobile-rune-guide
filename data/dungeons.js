@@ -1,5 +1,5 @@
-// 瑪奇 Mobile｜深淵與團本機制懶人包資料庫（現行 S1 ＋ 前瞻團本 ＋ S0 歷史封存）
-// 定位：開團前 30 秒快速翻看／複製講解懶人包，同時保留改版更替後的歷史機制紀錄。
+// 瑪奇 Mobile｜深淵與團本機制懶人包資料庫（現行 S1 ＋ 現行團本 ＋ 韓服前瞻 ＋ S0 歷史封存）
+// 定位：開團前 30 秒快速點選展開（支援多副本同時對照）與一鍵複製講解懶人包，並完整留存各賽季歷史機制。
 // 最後查核日期：2026-12-07
 
 const DUNGEON_GUIDES = [
@@ -8,6 +8,7 @@ const DUNGEON_GUIDES = [
     id: "bari-cavern",
     name: "巴里深淵 ①｜地下大空洞（尾王：瑪拉克）",
     shortName: "巴里 ① 地下大空洞",
+    bossLabel: "尾王：瑪拉克",
     category: "abyss",
     status: "live",
     statusLabel: "現行 S1",
@@ -34,7 +35,8 @@ const DUNGEON_GUIDES = [
     ],
     sources: [
       { label: "台服 12/2 巴里深淵開放公告", url: "https://erinn.tw/notices/3582716" },
-      { label: "韓服巴里三王開荒攻略", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
+      { label: "韓服巴里三王開荒攻略（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
+      { label: "Namu Wiki 巴里深淵百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%B0%94%EB%A6%AC" },
       { label: "韓服首日實戰影片參考", url: "https://www.youtube.com/watch?v=WDyfOkVUaT8" }
     ]
   },
@@ -42,6 +44,7 @@ const DUNGEON_GUIDES = [
     id: "bari-temple",
     name: "巴里深淵 ②｜混沌神殿（尾王：維絲琪亞）",
     shortName: "巴里 ② 混沌神殿",
+    bossLabel: "尾王：維絲琪亞",
     category: "abyss",
     status: "live",
     statusLabel: "現行 S1",
@@ -68,13 +71,15 @@ const DUNGEON_GUIDES = [
     ],
     sources: [
       { label: "台服 12/2 巴里深淵開放公告", url: "https://erinn.tw/notices/3582716" },
-      { label: "韓服巴里三王開荒攻略", url: "https://www.inven.co.kr/board/mabimo/6366/591" }
+      { label: "韓服巴里三王開荒攻略（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
+      { label: "Namu Wiki 巴里深淵百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%B0%94%EB%A6%AC" }
     ]
   },
   {
     id: "bari-altar",
     name: "巴里深淵 ③｜復活祭壇（尾王：內弗隆）",
     shortName: "巴里 ③ 復活祭壇",
+    bossLabel: "尾王：內弗隆",
     category: "abyss",
     status: "live",
     statusLabel: "現行 S1",
@@ -101,7 +106,8 @@ const DUNGEON_GUIDES = [
     ],
     sources: [
       { label: "台服 12/2 巴里深淵開放公告", url: "https://erinn.tw/notices/3582716" },
-      { label: "韓服巴里三王開荒攻略", url: "https://www.inven.co.kr/board/mabimo/6366/591" }
+      { label: "韓服巴里三王開荒攻略（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
+      { label: "Namu Wiki 巴里深淵百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%B0%94%EB%A6%AC" }
     ]
   },
 
@@ -110,6 +116,7 @@ const DUNGEON_GUIDES = [
     id: "glas-raid",
     name: "格里斯貝恩（8 人團本・非常困難）",
     shortName: "格里斯貝恩（8 人）",
+    bossLabel: "8 人團本・非困",
     category: "raid",
     status: "live",
     statusLabel: "現行團本",
@@ -135,13 +142,15 @@ const DUNGEON_GUIDES = [
       { stage: "石像鬼破防", text: "出灰色石像鬼立刻清掉，2～3 秒內搶踩暗紅地毯拿「預定的終末」逼王下跪；破防後負面轉高額增傷，全隊交覺醒、大招與酸彈。" }
     ],
     sources: [
-      { label: "巴哈格里斯貝恩非常困難討論", url: "https://forum.gamer.com.tw/B.php?bsn=32564&subbsn=14" }
+      { label: "巴哈姆特團本攻略討論區", url: "https://forum.gamer.com.tw/B.php?bsn=32564&subbsn=14" },
+      { label: "Namu Wiki 全團本百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EB%A0%88%EC%9D%B4%EB%93%9C" }
     ]
   },
   {
     id: "white-succubus",
     name: "白魅魔／黑魅魔（4 人團本）",
     shortName: "白魅魔（4 人）",
+    bossLabel: "4 人外傳團本",
     category: "raid",
     status: "live",
     statusLabel: "現行團本",
@@ -167,7 +176,8 @@ const DUNGEON_GUIDES = [
       { stage: "20 秒斷招", text: "白魅魔碎鏡進入「惡夢的顯現」（只吃破防），全隊 20 秒內打滿破防打斷召喚；若王剩極少血且黑魅魔已出來，可拼發呆期硬灌尾血。" }
     ],
     sources: [
-      { label: "巴哈白魅魔機制攻略區", url: "https://forum.gamer.com.tw/B.php?bsn=32564&subbsn=14" }
+      { label: "巴哈姆特團本攻略討論區", url: "https://forum.gamer.com.tw/B.php?bsn=32564&subbsn=14" },
+      { label: "Namu Wiki 全團本百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EB%A0%88%EC%9D%B4%EB%93%9C" }
     ]
   },
 
@@ -176,6 +186,7 @@ const DUNGEON_GUIDES = [
     id: "tabartas-raid",
     name: "塔巴勒塔斯（8 人團本・韓服 S1 前瞻）",
     shortName: "塔巴勒塔斯（前瞻）",
+    bossLabel: "8 人大型團本",
     category: "raid",
     status: "upcoming",
     statusLabel: "韓服前瞻",
@@ -201,40 +212,128 @@ const DUNGEON_GUIDES = [
       { stage: "常規與困難", text: "遠程擴散砲擊須前後調距離或貼近王身盲區（左右跑躲不掉）；困難模式另增紫圈外放、藍線貼近等進階聯動。" }
     ],
     sources: [
-      { label: "韓服 2025/11/13 塔巴勒塔斯更新公告", url: "https://mabinogimobile.nexon.com/News/Update/3219468" }
+      { label: "韓服 2025/11/13 塔巴勒塔斯更新公告", url: "https://mabinogimobile.nexon.com/News/Update/3219468" },
+      { label: "Namu Wiki 全團本百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EB%A0%88%EC%9D%B4%EB%93%9C" }
     ]
   },
 
-  // ==================== 歷史封存（S0） ====================
+  // ==================== 歷史封存（S0 瑪斯深淵三區） ====================
   {
-    id: "math-abyss",
-    name: "瑪斯深淵 3 區（S0 歷史封存）",
-    shortName: "瑪斯深淵（S0 封存）",
+    id: "math-ruins",
+    name: "瑪斯深淵 ①｜沉沒的遺跡（尾王：雷布納克）",
+    shortName: "瑪斯 ① 沉沒的遺跡",
+    bossLabel: "尾王：雷布納克（S0 封存）",
     category: "abyss",
     status: "archived",
     statusLabel: "S0 歷史封存",
     typeLabel: "4 人深淵",
-    seasonTag: "S0｜2026/12/02 已由巴里深淵接棒",
-    summary: "台服 S0 時期三區深淵（沉沒的遺跡／崩塌的祭壇／毀滅的殿堂），12/2 已結束並轉移舊成就稱號，保留供歷史查閱。",
+    seasonTag: "S0｜2026/12/02 已由巴里接棒",
+    summary: "S0 瑪斯深淵第一區（韓：가라앉은 유적）。重點是全程必須有人貼王防全滅技、最遠毒圈外放與 2 房走廊躲大招。",
     meta: {
-      entry: "S0 時期 Lv.65 深淵（已下架，成就稱號保留為第一～三關卡稱號）",
-      limits: "歷史紀錄封存｜已於 2026/12/02 維護由「巴里深淵」取代",
-      party: "4 人小隊（留作新舊深淵機制演變對照）",
-      rewards: "原 S0 深淵化石與 6★ 符文交換來源（現行已轉巴里深淵）"
+      entry: "S0 Lv.65＋［向那深邃黑暗的彼端］（已於 2026/12/02 下架封存）",
+      limits: "限時 10 分鐘｜因尾王遁地無敵時間長，為三區中 DPS 壓力最高關",
+      party: "4 人小隊（須配置近戰／坦穩定貼王，並備 1 名補師）",
+      rewards: "原 S0 深淵化石與 6★ 傳說符文來源（現行改由巴里深淵接替）"
     },
-    chant: "① 遺跡：先殺跳舞鼠＋貼王拉遠毒 → ② 祭壇：打血最高本體鼠＋避蛛網 → ③ 殿堂：雙王分開打＋集合分攤",
+    chant: "1 房先殺跳舞鼠斷光環 → 2 房拉劍士集火咒術師、大招躲 12/6 點走廊 → 尾王隨時有人貼身＋遠程拉毒到外圍",
     quickCallout: [
-      "① 沉沒的遺跡（雷布納克）：場上隨時要有人貼王（全離遠會放必殺全圖技）；最遠玩家被吐溶解液需把毒圈帶到外圍。",
-      "② 崩塌的祭壇：鼠人房只打「血量最高的那隻本體」，錯殺分身會生一堆小老鼠；蛇房踩蛛網會重度緩速。",
-      "③ 毀滅的殿堂：巨魔與收割者雙王務必拉開分批擊殺，分身房優先清干擾分身並注意甜甜圈集合站位。"
+      "全程必須有人貼王（最大滅團點）：尾王雷布納克若偵測場上所有人都離太遠，會直接施放「全畫面秒殺技」；被擊飛或近戰倒地時，隊友務必第一時間補位貼身。",
+      "最遠玩家毒圈（溶解液）：王會點名「距離最遠的玩家」吐出超大範圍毒液，被標記者主動拉到場地邊緣外圍放毒，避免汙染輸出動線。",
+      "2 房雙王 2/3 血大招：亡靈劍士與咒術師任一降至 2/3 血時會同步放直線亡靈浪潮＋大圓劍舞（困難以上還會強制拉中），全員立刻撤入 12 點或 6 點鐘狹窄走廊躲避。"
     ],
     phases: [
-      { stage: "① 沉沒的遺跡", text: "1 房先殺後方跳舞的「狂亂拳鬥鼠人」斷光環；2 房 1 人拉亡靈劍士、3 人集火咒術師（2/3 血大招躲 12／6 點走廊）；尾王雷布納克保持貼身、遠距拉毒、殘血橫躲衝撞。" },
-      { stage: "② 崩塌的祭壇", text: "1 房先清後排幽靈鎧甲審判者，接著找血量最高的本體鼠人集火；2 房被毒蛇標記者繞場閃撕咬，其餘人避開蜘蛛網集火毒蛇。" },
-      { stage: "③ 毀滅的殿堂", text: "重甲怪利用飛鎚／破防削盾；巨魔與收割者雙王分開處理防疊傷；分身階段先清分身並配合集合分攤機制。" }
+      { stage: "1 房鼠人", text: "第 2 波優先集火後方跳舞的「狂亂拳鬥鼠人」，斷掉牠給全場小怪的攻防光環；遠程勿離隊過遠免被泥怪孤立集火。" },
+      { stage: "2 房雙王", text: "1 人拉住亡靈劍士、其餘 3 人集火咒術師；2/3 血全場大招往 12／6 點鐘走廊閃避，劍士殘血盾擊後會接快速 3 連扇形斬須繞側背。" },
+      { stage: "王房營火", text: "清完 2 房後記得與王房前的營火互動坐下，重置全隊復活次數與變身狀態再開王。" },
+      { stage: "尾王雷布納克", text: "近戰／坦死貼王身防遠距秒殺，遠程把溶解液毒圈引到場邊；殘血鑽地 5 次直線衝撞看地面預警線橫向閃躲，把握落地窗全灌輸出防超時。" }
     ],
     sources: [
-      { label: "台服 12/2 瑪斯結束與巴里開放公告", url: "https://erinn.tw/notices/3582716" }
+      { label: "台服 12/2 瑪斯結束與巴里開放公告", url: "https://erinn.tw/notices/3582716" },
+      { label: "台服瑪斯深淵改版官方公告", url: "https://tw.nexon.com/mabinogimobile/home/news/update/3510984" },
+      { label: "巴哈姆特瑪斯三關攻略（snA=1560）", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1560" },
+      { label: "巴哈姆特尾王機制心得（snA=1333）", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1333" },
+      { label: "SouNova 瑪斯深淵圖文筆記", url: "https://forum.sounova.com/game/T3W5mYCXyIPC" },
+      { label: "韓媒 Gameple 深淵三區通關指南", url: "https://www.gameple.co.kr/news/articleView.html?idxno=212532" },
+      { label: "Namu Wiki 瑪斯深淵百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%A7%88%EC%8A%A4" }
+    ]
+  },
+  {
+    id: "math-altar",
+    name: "瑪斯深淵 ②｜崩塌的祭壇（尾王：特里烏爾／土裡巫）",
+    shortName: "瑪斯 ② 崩塌的祭壇",
+    bossLabel: "尾王：特里烏爾（S0 封存）",
+    category: "abyss",
+    status: "archived",
+    statusLabel: "S0 歷史封存",
+    typeLabel: "4 人深淵",
+    seasonTag: "S0｜2026/12/02 已由巴里接棒",
+    summary: "S0 瑪斯深淵第二區（韓：무너진 제단／트리울）。核心是只打血量最高本體鼠、黑水借刀清小怪與頭頂雷雲全員散開。",
+    meta: {
+      entry: "S0 Lv.65＋［向那深邃黑暗的彼端］（已於 2026/12/02 下架封存）",
+      limits: "限時 10 分鐘｜野團最容易在「錯殺分身鼠」與「雷雲重疊秒殺」翻車",
+      party: "4 人小隊（建議 1 補師＋機動遠程負責拉黑水小怪）",
+      rewards: "原 S0 深淵化石與 6★ 傳說符文來源（現行改由巴里深淵接替）"
+    },
+    chant: "1 房先殺審判者＋只打血最高本體鼠 → 2 房蛇點名繞場＋避蛛網 → 尾王引小怪進黑水融掉 → 雷雲立刻四散",
+    quickCallout: [
+      "審判之雷（頭頂烏雲・最大滅團點）：全員頭頂出現雷雲後會降下大範圍落雷，隊友範圍「重疊會直接疊傷秒殺」；務必立刻向四方散開，來不及時交覺醒無敵或減傷藥水硬扛。",
+      "黑水借刀清小怪：尾王召喚小怪時會點名最遠玩家；玩家切勿硬踩黑紫色黑水，但要把追蹤自己的小怪「引進黑水圈內」快速融化清理。",
+      "1 房鼠人辨真身：只集火「血量明顯最高的那隻本體鼠人」，誤殺分身會炸出海量小老鼠拖垮時間（不慎生鼠可拉去吃鋼鐵魚叉怪的攻擊借刀清掉）。"
+    ],
+    phases: [
+      { stage: "1 房本體鼠", text: "第 1 波先殺後排會上 Buff 的「幽靈鎧甲審判者」；第 2 波先清「狂氣鋼鐵魚叉」，並只打血量最高的掘地鼠人本體，別誤砍分身。" },
+      { stage: "2 房蛇與蜘蛛", text: "毒蛇會給 1 人上金／黃色箭靶標記施放近秒殺「撕咬」，被點名人專心繞場拉開不貪刀；其餘隊友避開大幅降速的蜘蛛網迅速集火清場。" },
+      { stage: "王房黑水引怪", text: "尾王特里烏爾鋪設黑雨／黑水圈並召喚泥沼小怪，由被標記的最遠玩家將小怪繞進黑水區域融掉，避免場上小怪越堆越多。" },
+      { stage: "審判雷雲散開", text: "全員頭頂冒雷雲即刻停手四散，保持個人安全半徑不交疊；搭配王房前營火重置復活次數保留容錯。" }
+    ],
+    sources: [
+      { label: "台服 12/2 瑪斯結束與巴里開放公告", url: "https://erinn.tw/notices/3582716" },
+      { label: "台服瑪斯深淵改版官方公告", url: "https://tw.nexon.com/mabinogimobile/home/news/update/3510984" },
+      { label: "韓服崩塌祭壇特里烏爾專文（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/170" },
+      { label: "巴哈姆特瑪斯三關攻略（snA=1560）", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1560" },
+      { label: "SouNova 瑪斯深淵解鎖與規則整理", url: "https://forum.sounova.com/game/DOgBRohkluZ1" },
+      { label: "MabiTW 瑪斯深淵速查頁", url: "https://mabitw.com/abyss" },
+      { label: "Namu Wiki 瑪斯深淵百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%A7%88%EC%8A%A4" }
+    ]
+  },
+  {
+    id: "math-hall",
+    name: "瑪斯深淵 ③｜毀滅的殿堂（尾王：斯卡斯）",
+    shortName: "瑪斯 ③ 毀滅的殿堂",
+    bossLabel: "尾王：斯卡斯（S0 封存）",
+    category: "abyss",
+    status: "archived",
+    statusLabel: "S0 歷史封存",
+    typeLabel: "4 人深淵",
+    seasonTag: "S0｜2026/12/02 已由巴里接棒",
+    summary: "S0 瑪斯深淵最終區（韓：파멸의 전당／적월의 스카스）。重點是飛錘撞怪破盾、雙王拉開打、繞背躲紅霜與殘血甜甜圈集合。",
+    meta: {
+      entry: "S0 Lv.65＋［向那深邃黑暗的彼端］（已於 2026/12/02 下架封存）",
+      limits: "限時 10 分鐘｜瑪斯三區中機制最密集、走位容錯要求最高關卡",
+      party: "4 人小隊（須 1 名坦／近戰拉巨魔分開雙王，補師穩團血）",
+      rewards: "原 S0 深淵化石與 6★ 傳說符文來源（現行改由巴里深淵接替）"
+    },
+    chant: "1 房引飛錘撞小怪破盾 → 2 房巨魔與收割者拉開打 → 尾王微退立刻繞背躲紅霜 → 清暗影分身＋殘血甜甜圈集合",
+    quickCallout: [
+      "紅霜半月即發技：尾王斯卡斯微向後退或瞬移後會對前方施放極快半圓高傷「紅霜」，切勿盲目追臉，看到動作立刻繞到王背後或拉遠閃開。",
+      "殘血甜甜圈紅圈／多重炸彈（最大滅團點）：低血量點名放出「外紅內空心」大圈或多重炸彈時，依圈型讓隊友於中央空心安全區重疊集合（或遠離外圈爆區），切忌亂跑互炸。",
+      "1 房飛錘減傷盾＆尾王分身：1 房飛錘會給小怪上高額減傷（打只跳個位數），先集火或引飛錘撞怪破盾；尾王召喚的暗影分身會持續放招干擾，出現即優先轉火清除。"
+    ],
+    phases: [
+      { stage: "1 房飛錘破盾", text: "優先處理施放地板的泥沼咒術師，並集火或引誘旋轉「狂氣飛錘」去撞擊小怪，解除小怪高額減傷護盾後再一併清光。" },
+      { stage: "2 房雙王分離", text: "面對巨魔（食人魔）與收割者／法師組合時，由坦或 1 名隊員把巨魔拉開繞大圈，避免雙重 AOE 疊炸，其餘 3 人先集火收掉另一隻。" },
+      { stage: "紅霜與紅風暴", text: "斯卡斯瞬移或後退準備放前方半月「紅霜」立刻繞背閃避；「紅風暴」會點名最遠玩家生成風暴圈，被點名人主動引到場邊角落放置。" },
+      { stage: "分身與甜甜圈", text: "場上出現暗影分身優先清理防越疊越多；殘血階段出現甜甜圈紅圈／多重炸彈時，全隊（或坦外 3 人）統一於安全核心集合或同步位移保命。" }
+    ],
+    sources: [
+      { label: "台服 12/2 瑪斯結束與巴里開放公告", url: "https://erinn.tw/notices/3582716" },
+      { label: "台服瑪斯深淵改版官方公告", url: "https://tw.nexon.com/mabinogimobile/home/news/update/3510984" },
+      { label: "韓服毀滅殿堂斯卡斯專文（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/171" },
+      { label: "巴哈姆特毀滅殿堂機制討論（snA=2068）", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=2068" },
+      { label: "巴哈姆特尾王機制心得（snA=1333）", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1333" },
+      { label: "SouNova 瑪斯深淵圖文筆記", url: "https://forum.sounova.com/game/T3W5mYCXyIPC" },
+      { label: "韓媒 Gameple 深淵三區通關指南", url: "https://www.gameple.co.kr/news/articleView.html?idxno=212532" },
+      { label: "Namu Wiki 瑪斯深淵百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%A7%88%EC%8A%A4" }
     ]
   }
 ];
