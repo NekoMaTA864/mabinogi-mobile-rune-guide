@@ -3,7 +3,7 @@ window.DungeonGuide = (() => {
   let app = null;
   let selectedIds = []; // 按點擊順序保留多選已展開的副本 ID
 
-  let navEl, panelEl, countEl, clearBtnEl, cardsEl;
+  let navEl, panelEl, countEl, clearBtnEl, cardsEl, emptyEl, activeBarEl;
   const buttonMap = new Map();
   const groupToggleMap = new Map();
 
@@ -167,6 +167,8 @@ window.DungeonGuide = (() => {
     countEl.textContent = count > 0
       ? `已展開 ${count} 個副本（可繼續點選其他副本並排對照）`
       : '尚未展開副本';
+    if (emptyEl) emptyEl.hidden = count > 0;
+    if (activeBarEl) activeBarEl.hidden = count === 0;
     clearBtnEl.hidden = count === 0;
 
     if (count === 0) {
@@ -299,6 +301,8 @@ window.DungeonGuide = (() => {
     countEl = document.querySelector('#dungeon-count');
     clearBtnEl = document.querySelector('#dungeon-clear');
     cardsEl = document.querySelector('#dungeon-cards');
+    emptyEl = document.querySelector('#dungeon-empty');
+    activeBarEl = document.querySelector('#dungeon-active-bar');
 
     clearBtnEl.onclick = () => clearAll(true);
     buildNav();

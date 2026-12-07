@@ -70,8 +70,10 @@
   --link: #1c4b61;
   --tt-bg: #15191d;
   --tt-border: #486472;
-  --watermark-top-opacity: .22;
   --watermark-bot-opacity: .24;
+  --cat-nav-opacity: .84;
+  --cat-footer-opacity: .82;
+  --cat-empty-opacity: .88;
   --font-display: "Noto Serif TC", "PMingLiU", Georgia, serif;
   --font-body: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
 }
@@ -139,8 +141,10 @@
   --link: #85c9dc;
   --tt-bg: #090c0f;
   --tt-border: #435c6b;
-  --watermark-top-opacity: .24;
   --watermark-bot-opacity: .26;
+  --cat-nav-opacity: .78;
+  --cat-footer-opacity: .74;
+  --cat-empty-opacity: .84;
 }
 
 @media (pointer: fine) {
@@ -161,54 +165,23 @@ body {
   transition: background-color .18s ease, color .18s ease;
 }
 
-/* Bottom-layer Japanese Sumi-e Nekomata (A-5) & Ukiyo-e Ink Wave (peeking cleanly behind Washi cards) */
-body::before,
+/* Bottom-layer Ukiyo-e Ink Wave (pure Option A: card-occluded top-right big cat removed) */
 body::after {
   content: "";
   position: fixed;
   pointer-events: none;
   z-index: 0;
-  background-repeat: no-repeat;
-  background-size: contain;
-}
-body::before {
-  top: 10px;
-  right: max(6px, calc((100vw - 1340px) / 2));
-  width: 350px;
-  height: 350px;
-  opacity: var(--watermark-top-opacity);
-  background-position: top right;
-  background-image: url("assets/nekomata-a5.png?v=20261207-47");
-}
-body[data-tab="runes"]::before {
-  background-image: url("assets/nekomata-play.png?v=20261207-47");
-}
-body[data-tab="growth"]::before,
-body[data-tab="roadmap"]::before {
-  background-image: url("assets/nekomata-walk.png?v=20261207-47");
-}
-body[data-tab="dungeons"]::before {
-  background-image: url("assets/nekomata-stretch.png?v=20261207-47");
-}
-body[data-tab="economy"]::before {
-  background-image: url("assets/nekomata-belly.png?v=20261207-47");
-}
-body[data-tab="toolbox"]::before {
-  background-image: url("assets/nekomata-sleep.png?v=20261207-47");
-}
-body::after {
   bottom: 0;
   left: max(0px, calc((100vw - 1380px) / 2));
   width: 440px;
   height: 245px;
   opacity: var(--watermark-bot-opacity);
+  background-repeat: no-repeat;
+  background-size: contain;
   background-position: bottom left;
-  background-image: url("assets/ukiyoe-wave-bg.svg?v=20261207-47");
+  background-image: url("assets/ukiyoe-wave-bg.svg?v=20261207-48");
 }
 
-[data-theme="dark"] body::before {
-  filter: invert(1) sepia(12%) hue-rotate(155deg) brightness(1.06);
-}
 [data-theme="dark"] body::after {
   filter: invert(1) hue-rotate(180deg) brightness(1.15);
 }
@@ -256,8 +229,10 @@ header.site-header {
   object-fit: contain;
 }
 [data-theme="dark"] .masthead-sigil,
-[data-theme="dark"] .footer-cat-img {
-  filter: invert(1) sepia(10%) hue-rotate(155deg) brightness(1.06);
+[data-theme="dark"] .nav-nekomata,
+[data-theme="dark"] .footer-cat-img,
+[data-theme="dark"] .dg-empty-cat {
+  filter: invert(1) sepia(12%) hue-rotate(155deg) brightness(.96);
 }
 .title-lockup {
   display: flex;
@@ -305,13 +280,69 @@ h1 {
   line-height: 1.45;
 }
 
-/* Underlined Ledger Primary Navigation (converged to calm Ink + Indigo/Asagi focus) */
+/* Underlined Ledger Primary Navigation + Right-End Perched Sumi-e Nekomata (Option A) */
+.primary-nav-wrap {
+  position: relative;
+  margin: 12px 0 14px;
+}
 .primary-nav {
   display: flex;
   flex-wrap: wrap;
   gap: 4px 4px;
-  margin: 12px 0 14px;
+  margin: 0;
   border-bottom: 1px solid var(--border);
+}
+.nav-nekomata {
+  position: absolute;
+  right: 10px;
+  bottom: -2px;
+  width: 64px;
+  height: 64px;
+  pointer-events: none;
+  z-index: 2;
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: center bottom;
+  background-image: url("assets/nekomata-a5.png?v=20261207-48");
+  opacity: var(--cat-nav-opacity);
+}
+.nav-nekomata.is-hidden-tight {
+  display: none;
+}
+body[data-tab="runes"] .nav-nekomata {
+  width: 78px;
+  height: 78px;
+  bottom: -9px;
+  right: 6px;
+  background-image: url("assets/nekomata-play.png?v=20261207-48");
+}
+body[data-tab="growth"] .nav-nekomata,
+body[data-tab="roadmap"] .nav-nekomata {
+  width: 68px;
+  height: 68px;
+  bottom: -3px;
+  right: 8px;
+  background-image: url("assets/nekomata-walk.png?v=20261207-48");
+}
+body[data-tab="dungeons"] .nav-nekomata {
+  display: none;
+}
+body[data-tab="economy"] .nav-nekomata {
+  width: 70px;
+  height: 70px;
+  bottom: -2px;
+  right: 10px;
+  background-image: url("assets/nekomata-belly.png?v=20261207-48");
+}
+body[data-tab="toolbox"] .nav-nekomata {
+  width: 74px;
+  height: 74px;
+  bottom: -9px;
+  right: 8px;
+  background-image: url("assets/nekomata-sleep.png?v=20261207-48");
+}
+@media (max-width: 1100px) {
+  .nav-nekomata { display: none; }
 }
 .primary-tab {
   position: relative;
@@ -2301,6 +2332,64 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 }
 
 /* ===== 副本與團本機制懶人包（2×2 分類多選展開） ===== */
+.dg-empty-callout {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  gap: 16px;
+  padding: 10px 16px;
+  margin-bottom: 12px;
+  background: var(--surface-glass);
+  backdrop-filter: blur(2px);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+.dg-empty-callout[hidden] { display: none; }
+.dg-empty-cat {
+  flex: 0 0 auto;
+  display: block;
+  width: 82px;
+  height: 82px;
+  object-fit: contain;
+  opacity: var(--cat-empty-opacity);
+}
+.dg-empty-copy {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.dg-empty-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+}
+.dg-empty-status {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  white-space: nowrap;
+}
+.dg-empty-title {
+  font-family: var(--font-display);
+  font-size: 15.5px;
+  letter-spacing: .02em;
+  color: var(--text);
+}
+.dg-empty-desc {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.dg-empty-desc strong { color: var(--text); }
+
 .dg-intro-bar {
   display: flex;
   flex-wrap: wrap;
@@ -2309,6 +2398,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   gap: 8px 14px;
   margin-bottom: 12px;
 }
+.dg-intro-bar[hidden] { display: none; }
 .dg-intro-hint {
   margin: 0;
   font-size: 13.5px;
@@ -2565,35 +2655,40 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 @media (max-width: 780px) {
   .quad-grid { grid-template-columns: 1fr; }
 }
-/* ===== 極簡水墨頁尾（無多餘色點膠囊） ===== */
+/* ===== 極簡水墨頁尾（熟睡貓趴於分隔線上；社群工具箱頁僅留分隔線） ===== */
 .site-footer {
-  margin-top: 32px;
-  padding-top: 14px;
+  position: relative;
+  margin-top: 48px;
+  padding-top: 12px;
   border-top: 2px solid transparent;
   border-image: var(--ukiyo-stripe) 1;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 10px 16px;
   font-size: 12.5px;
   color: var(--muted);
 }
-.footer-brand {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-}
 .footer-cat-img {
+  position: absolute;
+  left: 6px;
+  top: -48px;
   display: block;
-  width: 34px;
-  height: 34px;
+  width: 60px;
+  height: 60px;
   object-fit: contain;
-  opacity: .88;
+  pointer-events: none;
+  opacity: var(--cat-footer-opacity);
+}
+body[data-tab="toolbox"] .site-footer {
+  margin-top: 30px;
+}
+body[data-tab="toolbox"] .footer-cat-img {
+  display: none;
 }
 
 @media (max-width: 580px) {
-  body::before { width: 220px; height: 220px; opacity: .14; }
   body::after { width: 250px; height: 145px; opacity: .15; }
   .header-desc { display: none; }
   .primary-nav {
@@ -2607,12 +2702,17 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   }
   .primary-nav::-webkit-scrollbar { display: none; }
   .primary-tab { flex: 0 0 auto; padding: 7px 10px 8px; font-size: 13.5px; }
+  .dg-empty-callout { padding: 9px 12px; gap: 11px; }
+  .dg-empty-cat { width: 66px; height: 66px; }
+  .dg-empty-title { font-size: 14.5px; }
+  .dg-empty-desc { font-size: 12.5px; line-height: 1.45; }
+  .site-footer { margin-top: 42px; }
+  .footer-cat-img { width: 52px; height: 52px; top: -42px; left: 4px; }
   .family { padding: 11px 12px; }
   .family button { font-size: 13.5px; padding: 7px 4px; }
   .dg-btn-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dg-btn-row.cols-1 { grid-template-columns: 1fr; }
   .slot-table thead th.corner, .slot-table tbody th { width: 64px; }
-  .primary-tab { padding: 8px 11px; font-size: 14px; }
 }
 @media (max-width: 440px) {
   .job-btn-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }

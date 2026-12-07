@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2f0ea">
 <title>瑪奇 Mobile｜多功能工具站</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261207-47">
-<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261207-47">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261207-48">
+<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261207-48">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261207-47">
+<link rel="stylesheet" href="styles.css?v=20261207-48">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -21,7 +21,7 @@
     <div class="header-top">
       <div>
         <div class="title-lockup">
-          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261207-47" width="36" height="36" alt="">
+          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261207-48" width="36" height="36" alt="">
           <h1>瑪奇 Mobile｜多功能工具站</h1>
         </div>
         <p class="header-desc">免登入純功能查表站｜台北時間紫洞排程、S1／S0 符文與 21 職養成、深淵團本懶人包與物資商店試算。</p>
@@ -34,29 +34,32 @@
       </button>
     </div>
 
-    <nav class="primary-nav" role="tablist" aria-label="主功能分頁">
-      <button class="primary-tab" role="tab" data-primary="schedule" aria-selected="true" type="button">
-        即時排程 <span class="tab-pill">紫洞</span>
-      </button>
-      <button class="primary-tab" role="tab" data-primary="runes" aria-selected="false" type="button">
-        符文中心 <span class="tab-pill">S1／S0</span>
-      </button>
-      <button class="primary-tab" role="tab" data-primary="growth" aria-selected="false" type="button">
-        職業養成 <span class="tab-pill">21 職</span>
-      </button>
-      <button class="primary-tab" role="tab" data-primary="dungeons" aria-selected="false" type="button">
-        副本機制 <span class="tab-pill">深淵／團本</span>
-      </button>
-      <button class="primary-tab" role="tab" data-primary="economy" aria-selected="false" type="button">
-        物資與計算 <span class="tab-pill">4 工具</span>
-      </button>
-      <button class="primary-tab" role="tab" data-primary="roadmap" aria-selected="false" type="button">
-        版本未來視 <span class="tab-pill">台韓對照</span>
-      </button>
-      <button class="primary-tab" role="tab" data-primary="toolbox" aria-selected="false" type="button">
-        社群工具箱 <span class="tab-pill">21 站</span>
-      </button>
-    </nav>
+    <div class="primary-nav-wrap">
+      <nav class="primary-nav" role="tablist" aria-label="主功能分頁">
+        <button class="primary-tab" role="tab" data-primary="schedule" aria-selected="true" type="button">
+          即時排程 <span class="tab-pill">紫洞</span>
+        </button>
+        <button class="primary-tab" role="tab" data-primary="runes" aria-selected="false" type="button">
+          符文中心 <span class="tab-pill">S1／S0</span>
+        </button>
+        <button class="primary-tab" role="tab" data-primary="growth" aria-selected="false" type="button">
+          職業養成 <span class="tab-pill">21 職</span>
+        </button>
+        <button class="primary-tab" role="tab" data-primary="dungeons" aria-selected="false" type="button">
+          副本機制 <span class="tab-pill">深淵／團本</span>
+        </button>
+        <button class="primary-tab" role="tab" data-primary="economy" aria-selected="false" type="button">
+          物資與計算 <span class="tab-pill">4 工具</span>
+        </button>
+        <button class="primary-tab" role="tab" data-primary="roadmap" aria-selected="false" type="button">
+          版本未來視 <span class="tab-pill">台韓對照</span>
+        </button>
+        <button class="primary-tab" role="tab" data-primary="toolbox" aria-selected="false" type="button">
+          社群工具箱 <span class="tab-pill">21 站</span>
+        </button>
+      </nav>
+      <span id="nav-nekomata" class="nav-nekomata" aria-hidden="true"></span>
+    </div>
   </header>
 
   <noscript>請啟用 JavaScript 以使用互動查詢與即時倒數功能。</noscript>
@@ -270,10 +273,20 @@
 
   <!-- ===== 主分頁 4：副本機制（深淵／團本懶人包與歷史紀錄） ===== -->
   <section id="tab-dungeons" hidden>
-    <div class="dg-intro-bar">
-      <p class="dg-intro-hint">點擊下方任意副本展開機制懶人包，支援<strong>多選同時顯示</strong>（再點一次或按卡片「收合」即可關閉）。</p>
+    <div id="dungeon-empty" class="dg-empty-callout" role="status">
+      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261207-48" width="84" height="84" alt="" aria-hidden="true">
+      <div class="dg-empty-copy">
+        <div class="dg-empty-head">
+          <span class="dg-empty-status">尚未展開副本</span>
+          <strong class="dg-empty-title">選一個副本查看機制</strong>
+        </div>
+        <p class="dg-empty-desc">點擊下方任意副本展開懶人包，支援<strong>多選同時顯示</strong>（再點一次或按卡片「收合」即可關閉）。</p>
+      </div>
+    </div>
+
+    <div id="dungeon-active-bar" class="dg-intro-bar" hidden>
+      <span id="dungeon-count" class="dg-selected-count">尚未展開副本</span>
       <div class="panel-tools">
-        <span id="dungeon-count" class="dg-selected-count">尚未展開副本</span>
         <button id="dungeon-clear" class="tool-btn" type="button" hidden>全部收合</button>
       </div>
     </div>
@@ -583,9 +596,7 @@
   </section>
 
   <footer class="site-footer">
-    <div class="footer-brand">
-      <img class="footer-cat-img" src="assets/nekomata-sleep-icon.png?v=20261207-47" width="34" height="34" alt="" aria-hidden="true">
-    </div>
+    <img class="footer-cat-img" src="assets/nekomata-sleep.png?v=20261207-48" width="60" height="60" alt="" aria-hidden="true">
     <button id="back-to-top" class="tool-btn" type="button">↑ 回到頂部</button>
   </footer>
 </main>
@@ -593,24 +604,24 @@
 <div id="rune-tooltip" class="rune-tooltip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="runes.js?v=20261207-47"></script>
-<script src="data/runes-s0.js?v=20261207-47"></script>
-<script src="data/class-guides.js?v=20261207-47"></script>
-<script src="data/s1-systems.js?v=20261207-47"></script>
-<script src="data/dungeons.js?v=20261207-47"></script>
-<script src="data/schedule.js?v=20261207-47"></script>
-<script src="data/tools-catalog.js?v=20261207-47"></script>
-<script src="data/barter.js?v=20261207-47"></script>
-<script src="data/roadmap.js?v=20261207-47"></script>
-<script src="modules/build-checker.js?v=20261207-47"></script>
-<script src="modules/rune-center.js?v=20261207-47"></script>
-<script src="modules/class-guide.js?v=20261207-47"></script>
-<script src="modules/dungeon-guide.js?v=20261207-47"></script>
-<script src="modules/barter-finder.js?v=20261207-47"></script>
-<script src="modules/calculators.js?v=20261207-47"></script>
-<script src="modules/roadmap-view.js?v=20261207-47"></script>
-<script src="modules/timer-board.js?v=20261207-47"></script>
-<script src="modules/toolbox.js?v=20261207-47"></script>
+<script src="runes.js?v=20261207-48"></script>
+<script src="data/runes-s0.js?v=20261207-48"></script>
+<script src="data/class-guides.js?v=20261207-48"></script>
+<script src="data/s1-systems.js?v=20261207-48"></script>
+<script src="data/dungeons.js?v=20261207-48"></script>
+<script src="data/schedule.js?v=20261207-48"></script>
+<script src="data/tools-catalog.js?v=20261207-48"></script>
+<script src="data/barter.js?v=20261207-48"></script>
+<script src="data/roadmap.js?v=20261207-48"></script>
+<script src="modules/build-checker.js?v=20261207-48"></script>
+<script src="modules/rune-center.js?v=20261207-48"></script>
+<script src="modules/class-guide.js?v=20261207-48"></script>
+<script src="modules/dungeon-guide.js?v=20261207-48"></script>
+<script src="modules/barter-finder.js?v=20261207-48"></script>
+<script src="modules/calculators.js?v=20261207-48"></script>
+<script src="modules/roadmap-view.js?v=20261207-48"></script>
+<script src="modules/timer-board.js?v=20261207-48"></script>
+<script src="modules/toolbox.js?v=20261207-48"></script>
 <script>
 (() => {
   const tabSections = {
@@ -726,6 +737,10 @@
       const selected = btn.dataset.primary === tab;
       btn.setAttribute('aria-selected', String(selected));
       btn.tabIndex = selected ? 0 : -1;
+      if (selected && primaryNavEl && primaryNavEl.scrollWidth > primaryNavEl.clientWidth + 2) {
+        const targetLeft = btn.offsetLeft - (primaryNavEl.clientWidth - btn.offsetWidth) / 2;
+        primaryNavEl.scrollLeft = Math.max(0, targetLeft);
+      }
     });
     for (const [key, sec] of Object.entries(tabSections)) {
       sec.hidden = key !== tab;
@@ -734,10 +749,32 @@
     if (tab === 'schedule') TimerBoard.start();
     else TimerBoard.stop();
 
+    updateNavCatVisibility();
     if (updateHash) syncHash();
   }
 
+  const primaryNavEl = document.querySelector('.primary-nav');
+  const navCatEl = document.querySelector('#nav-nekomata');
+  const themeBtnEl = document.querySelector('#theme-toggle');
   const primaryTabs = [...document.querySelectorAll('.primary-tab')];
+
+  function updateNavCatVisibility() {
+    if (!primaryNavEl || !navCatEl || !primaryTabs.length) return;
+    const firstRect = primaryTabs[0].getBoundingClientRect();
+    const lastRect = primaryTabs[primaryTabs.length - 1].getBoundingClientRect();
+    const navRect = primaryNavEl.getBoundingClientRect();
+    const wrapped = (lastRect.bottom - firstRect.top) > (firstRect.height * 1.45);
+    const scrollOverflow = primaryNavEl.scrollWidth > primaryNavEl.clientWidth + 2;
+    const freeRight = navRect.right - lastRect.right;
+    const themeRect = themeBtnEl ? themeBtnEl.getBoundingClientRect() : null;
+    const verticalClear = themeRect ? (navRect.bottom - themeRect.bottom) : 80;
+    const tight = wrapped || scrollOverflow || freeRight < 88 || verticalClear < 62;
+    navCatEl.classList.toggle('is-hidden-tight', tight);
+  }
+  window.addEventListener('resize', updateNavCatVisibility, { passive: true });
+  if (document.fonts && document.fonts.ready) {
+    document.fonts.ready.then(updateNavCatVisibility);
+  }
   primaryTabs.forEach((btn, index) => {
     const section = tabSections[btn.dataset.primary];
     btn.id = `primary-${btn.dataset.primary}`;
