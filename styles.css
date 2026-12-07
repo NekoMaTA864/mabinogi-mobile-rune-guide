@@ -70,7 +70,7 @@
   --link: #1c4b61;
   --tt-bg: #15191d;
   --tt-border: #486472;
-  --watermark-bot-opacity: .24;
+  --watermark-bot-opacity: .19;
   --cat-nav-opacity: .84;
   --cat-footer-opacity: .82;
   --cat-empty-opacity: .88;
@@ -141,7 +141,7 @@
   --link: #85c9dc;
   --tt-bg: #090c0f;
   --tt-border: #435c6b;
-  --watermark-bot-opacity: .26;
+  --watermark-bot-opacity: .16;
   --cat-nav-opacity: .78;
   --cat-footer-opacity: .74;
   --cat-empty-opacity: .84;
@@ -165,25 +165,27 @@ body {
   transition: background-color .18s ease, color .18s ease;
 }
 
-/* Bottom-layer Ukiyo-e Ink Wave (pure Option A: card-occluded top-right big cat removed) */
+/* Bottom-layer Ukiyo-e Ink Wave (lowered & top-masked so footer Nekomata silhouette stays crisp) */
 body::after {
   content: "";
   position: fixed;
   pointer-events: none;
   z-index: 0;
-  bottom: 0;
+  bottom: -22px;
   left: max(0px, calc((100vw - 1380px) / 2));
-  width: 440px;
-  height: 245px;
+  width: 420px;
+  height: 220px;
   opacity: var(--watermark-bot-opacity);
   background-repeat: no-repeat;
   background-size: contain;
   background-position: bottom left;
-  background-image: url("assets/ukiyoe-wave-bg.svg?v=20261207-51");
+  background-image: url("assets/ukiyoe-wave-bg.svg?v=20261207-52");
+  -webkit-mask-image: radial-gradient(ellipse 92% 72% at 14% 100%, #000 0%, rgba(0, 0, 0, .52) 50%, transparent 82%);
+  mask-image: radial-gradient(ellipse 92% 72% at 14% 100%, #000 0%, rgba(0, 0, 0, .52) 50%, transparent 82%);
 }
 
 [data-theme="dark"] body::after {
-  filter: invert(1) hue-rotate(180deg) brightness(1.15);
+  filter: invert(1) hue-rotate(180deg) brightness(.84);
 }
 
 /* Skip link for keyboard accessibility */
@@ -304,7 +306,7 @@ h1 {
   background-repeat: no-repeat;
   background-size: contain;
   background-position: center bottom;
-  background-image: url("assets/nekomata-crouch.png?v=20261207-51");
+  background-image: url("assets/nekomata-crouch.png?v=20261207-52");
   opacity: var(--cat-nav-opacity);
 }
 .nav-nekomata.is-hidden-tight {
@@ -315,21 +317,21 @@ body[data-tab="runes"] .nav-nekomata {
   height: 78px;
   bottom: -9px;
   right: 6px;
-  background-image: url("assets/nekomata-play.png?v=20261207-51");
+  background-image: url("assets/nekomata-play.png?v=20261207-52");
 }
 body[data-tab="growth"] .nav-nekomata {
   width: 68px;
   height: 68px;
   bottom: -3px;
   right: 8px;
-  background-image: url("assets/nekomata-walk.png?v=20261207-51");
+  background-image: url("assets/nekomata-walk.png?v=20261207-52");
 }
 body[data-tab="roadmap"] .nav-nekomata {
   width: 68px;
   height: 68px;
   bottom: -5px;
   right: 8px;
-  background-image: url("assets/nekomata-groom.png?v=20261207-51");
+  background-image: url("assets/nekomata-groom.png?v=20261207-52");
 }
 body[data-tab="dungeons"] .nav-nekomata {
   display: none;
@@ -339,14 +341,14 @@ body[data-tab="economy"] .nav-nekomata {
   height: 70px;
   bottom: -2px;
   right: 10px;
-  background-image: url("assets/nekomata-belly.png?v=20261207-51");
+  background-image: url("assets/nekomata-belly.png?v=20261207-52");
 }
 body[data-tab="toolbox"] .nav-nekomata {
   width: 68px;
   height: 68px;
   bottom: -5px;
   right: 8px;
-  background-image: url("assets/nekomata-lookback.png?v=20261207-51");
+  background-image: url("assets/nekomata-lookback.png?v=20261207-52");
 }
 @media (max-width: 1100px) {
   .nav-nekomata { display: none; }
@@ -1252,6 +1254,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   margin-bottom: 22px;
 }
 .roadmap-card {
+  min-width: 0;
   background: var(--card-bg);
   border: 1px solid var(--border);
   border-left: 4px solid var(--border);
@@ -2679,11 +2682,11 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 .dg-src-link:hover { text-decoration: underline; }
 
 @media (max-width: 860px) {
-  .schedule-split, .calc-grid, .two-col-cards, .growth-grid, .extras-cols, .sys-three-grid { grid-template-columns: 1fr; }
+  .schedule-split, .calc-grid, .two-col-cards, .growth-grid, .extras-cols, .sys-three-grid { grid-template-columns: minmax(0, 1fr); }
   .dg-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .priority-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .ph-upcoming, .shortcut-grid.cols-3, .shortcut-grid.cols-2 { grid-template-columns: 1fr; }
-  nav.jobs-nav { grid-template-columns: 1fr; }
+  .ph-upcoming, .shortcut-grid.cols-3, .shortcut-grid.cols-2 { grid-template-columns: minmax(0, 1fr); }
+  nav.jobs-nav { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 780px) {
   .quad-grid { grid-template-columns: 1fr; }
@@ -2714,7 +2717,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   background-repeat: no-repeat;
   background-size: contain;
   background-position: center bottom;
-  background-image: url("assets/nekomata-sleep.png?v=20261207-51");
+  background-image: url("assets/nekomata-sleep.png?v=20261207-52");
   opacity: var(--cat-footer-opacity);
 }
 /* 導覽列因寬度、換行或右側淨空不足隱藏小貓時，由頁尾無縫接替該分頁插畫（副本頁伸懶腰僅留空狀態提示不重複） */
@@ -2726,42 +2729,42 @@ body.is-nav-cat-tight[data-tab="schedule"] .footer-cat-img {
   height: 66px;
   top: -57px;
   left: 4px;
-  background-image: url("assets/nekomata-crouch.png?v=20261207-51");
+  background-image: url("assets/nekomata-crouch.png?v=20261207-52");
 }
 body.is-nav-cat-tight[data-tab="runes"] .footer-cat-img {
   width: 68px;
   height: 68px;
   top: -58px;
   left: 4px;
-  background-image: url("assets/nekomata-play.png?v=20261207-51");
+  background-image: url("assets/nekomata-play.png?v=20261207-52");
 }
 body.is-nav-cat-tight[data-tab="growth"] .footer-cat-img {
   width: 62px;
   height: 62px;
   top: -56px;
   left: 6px;
-  background-image: url("assets/nekomata-walk.png?v=20261207-51");
+  background-image: url("assets/nekomata-walk.png?v=20261207-52");
 }
 body.is-nav-cat-tight[data-tab="roadmap"] .footer-cat-img {
   width: 62px;
   height: 62px;
   top: -55px;
   left: 6px;
-  background-image: url("assets/nekomata-groom.png?v=20261207-51");
+  background-image: url("assets/nekomata-groom.png?v=20261207-52");
 }
 body.is-nav-cat-tight[data-tab="economy"] .footer-cat-img {
   width: 64px;
   height: 64px;
   top: -55px;
   left: 6px;
-  background-image: url("assets/nekomata-belly.png?v=20261207-51");
+  background-image: url("assets/nekomata-belly.png?v=20261207-52");
 }
 body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img {
   width: 62px;
   height: 62px;
   top: -55px;
   left: 6px;
-  background-image: url("assets/nekomata-lookback.png?v=20261207-51");
+  background-image: url("assets/nekomata-lookback.png?v=20261207-52");
 }
 
 @media (max-width: 580px) {

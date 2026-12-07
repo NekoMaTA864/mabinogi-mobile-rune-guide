@@ -3,7 +3,7 @@ window.DungeonGuide = (() => {
   let app = null;
   let selectedIds = []; // 按點擊順序保留多選已展開的副本 ID
 
-  let navEl, panelEl, countEl, clearBtnEl, cardsEl, emptyEl, activeBarEl;
+  let navEl, panelEl, countEl, clearBtnEl, jumpNavBtnEl, cardsEl, emptyEl, activeBarEl;
   const buttonMap = new Map();
   const groupToggleMap = new Map();
 
@@ -40,7 +40,7 @@ window.DungeonGuide = (() => {
   ];
 
   // 9 篇副本各自對應專屬水墨貓又姿勢（桌機展開卡右上角顯示，多選並排不重複；flip 讓貓面朝左望向標題）
-  const CAT_VER = '20261207-51';
+  const CAT_VER = '20261207-52';
   const DUNGEON_CATS = {
     'bari-cavern': { file: 'nekomata-stretch.png', flip: true },
     'bari-temple': { file: 'nekomata-crouch.png', flip: true },
@@ -80,7 +80,24 @@ window.DungeonGuide = (() => {
     }
   }
 
-  function toggleDungeon(id, updateHash = true) {
+  function focusAndRevealButton(id) {
+    const btn = (id && buttonMap.get(id)) || buttonMap.values().next().value;
+    if (!btn) return;
+    btn.focus({ preventScroll: true });
+    const rect = btn.getBoundingClientRect();
+    if (rect.top < 16 || rect.bottom > window.innerHeight - 16) {
+      btn.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+  }
+
+  function jumpToSelector() {
+    if (!navEl) return;
+    navEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    const firstBtn = buttonMap.values().next().value;
+    if (firstBtn) firstBtn.focus({ preventScroll: true });
+  }
+
+  function toggleDungeon(id, updateHash = true, opts = {}) {
     const idx = selectedIds.indexOf(id);
     let opened = false;
     if (idx >= 0) {
@@ -90,7 +107,11 @@ window.DungeonGuide = (() => {
       opened = true;
     }
     renderPanel();
-    if (opened && updateHash) scrollTopIfOutOfView(id);
+    if (opened && updateHash) {
+      scrollTopIfOutOfView(id);
+    } else if (!opened && opts.restoreFocus) {
+      focusAndRevealButton(id);
+    }
     if (updateHash) app.syncHash();
   }
 
@@ -112,9 +133,11 @@ window.DungeonGuide = (() => {
     app.syncHash();
   }
 
-  function clearAll(updateHash = true) {
+  function clearAll(updateHash = true, opts = {}) {
+    const firstId = selectedIds[0];
     selectedIds = [];
     renderPanel();
+    if (opts.restoreFocus) focusAndRevealButton(firstId);
     if (updateHash) app.syncHash();
   }
 
@@ -171,6 +194,7 @@ window.DungeonGuide = (() => {
       : '尚未展開副本';
     if (emptyEl) emptyEl.hidden = count > 0;
     if (activeBarEl) activeBarEl.hidden = count === 0;
+    if (jumpNavBtnEl) jumpNavBtnEl.hidden = count === 0;
     clearBtnEl.hidden = count === 0;
 
     if (count === 0) {
@@ -217,7 +241,7 @@ window.DungeonGuide = (() => {
       const closeBtn = el('button', 'tool-btn dg-close-btn', '收合');
       closeBtn.type = 'button';
       closeBtn.setAttribute('aria-label', `收合 ${d.shortName}`);
-      closeBtn.onclick = () => toggleDungeon(d.id, true);
+      closeBtn.onclick = () => toggleDungeon(d.id, true, { restoreFocus: true });
 
       aside.append(catImg, closeBtn);
       head.append(headLeft, aside);
@@ -287,12 +311,14 @@ window.DungeonGuide = (() => {
     navEl = document.querySelector('#dungeon-nav');
     panelEl = document.querySelector('#dungeon-panel');
     countEl = document.querySelector('#dungeon-count');
+    jumpNavBtnEl = document.querySelector('#dungeon-jump-nav');
     clearBtnEl = document.querySelector('#dungeon-clear');
     cardsEl = document.querySelector('#dungeon-cards');
     emptyEl = document.querySelector('#dungeon-empty');
     activeBarEl = document.querySelector('#dungeon-active-bar');
 
-    clearBtnEl.onclick = () => clearAll(true);
+    if (jumpNavBtnEl) jumpNavBtnEl.onclick = () => jumpToSelector();
+    clearBtnEl.onclick = () => clearAll(true, { restoreFocus: true });
     buildNav();
     renderPanel();
   }
