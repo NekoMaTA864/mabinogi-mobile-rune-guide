@@ -2112,8 +2112,187 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   box-shadow: 0 8px 20px rgba(0, 0, 0, .28);
 }
 
+/* ===== 副本與團本機制懶人包（Phase 7） ===== */
+.dg-jump-chip {
+  font: 13px/1.25 var(--font-body);
+  font-weight: 700;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.dg-jump-chip:hover,
+.dg-jump-chip[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+.dg-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dg-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--live-border);
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  scroll-margin-top: 14px;
+}
+.dg-card.is-upcoming { border-left-color: var(--gold); }
+.dg-card.is-archived { border-left-color: var(--muted); opacity: .94; }
+.dg-card.is-focused {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.dg-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px 16px;
+}
+.dg-head-main {
+  flex: 1 1 320px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+.dg-title {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.35;
+}
+.dg-summary {
+  margin: 0;
+  font-size: 13.5px;
+  color: var(--muted);
+}
+.dg-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+}
+.dg-meta-cell {
+  background: var(--surface-sub);
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.dg-meta-k {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--muted);
+}
+.dg-meta-v {
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--text);
+}
+.dg-chant {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px 10px;
+  padding: 8px 11px;
+  border-radius: 7px;
+  background: var(--gold-soft);
+  border: 1px solid var(--gold-border);
+  font-size: 13.5px;
+}
+.dg-chant-badge {
+  font-size: 11.5px;
+  font-weight: 700;
+  padding: 1px 7px;
+  border-radius: 4px;
+  background: var(--gold);
+  color: #fff;
+  white-space: nowrap;
+}
+.dg-chant-text {
+  font-weight: 700;
+  color: var(--gold-text);
+}
+.dg-wipe-box {
+  background: var(--defect-bg);
+  border: 1px solid var(--defect-border);
+  border-left: 4px solid var(--defect-border);
+  border-radius: 8px;
+  padding: 10px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dg-wipe-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--defect-text);
+}
+.dg-wipe-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 13.5px;
+  line-height: 1.58;
+  color: var(--text);
+}
+.dg-wipe-list li + li { margin-top: 4px; }
+.dg-phase-box {
+  background: var(--surface-sub);
+  border: 1px solid var(--border-soft);
+  border-radius: 8px;
+  padding: 10px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.dg-phase-label {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--accent);
+}
+.dg-phase-list {
+  margin: 0;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 6px 10px;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+.dg-phase-list dt {
+  font-weight: 700;
+  color: var(--text);
+}
+.dg-phase-list dd {
+  margin: 0;
+  color: var(--muted);
+}
+.dg-sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  padding-top: 6px;
+  border-top: 1px solid var(--border-soft);
+  font-size: 12.5px;
+}
+.dg-src-label { color: var(--muted); font-weight: 700; }
+.dg-src-link { color: var(--link); font-weight: 600; text-decoration: none; }
+.dg-src-link:hover { text-decoration: underline; }
+
 @media (max-width: 860px) {
   .schedule-split, .calc-grid, .two-col-cards, .growth-grid, .extras-cols, .sys-three-grid { grid-template-columns: 1fr; }
+  .dg-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .priority-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ph-upcoming, .shortcut-grid.cols-3, .shortcut-grid.cols-2 { grid-template-columns: 1fr; }
   nav.jobs-nav { grid-template-columns: 1fr; }
@@ -2130,6 +2309,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 @media (max-width: 440px) {
   .job-btn-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .growth-kv { grid-template-columns: 94px minmax(0, 1fr); }
+  .dg-meta-grid, .dg-phase-list { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

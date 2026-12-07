@@ -8,7 +8,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261204-40">
+<link rel="stylesheet" href="styles.css?v=20261207-41">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -38,6 +38,9 @@
       </button>
       <button class="primary-tab" role="tab" data-primary="growth" aria-selected="false" type="button">
         職業養成 <span class="tab-pill">21 職</span>
+      </button>
+      <button class="primary-tab" role="tab" data-primary="dungeons" aria-selected="false" type="button">
+        副本機制 <span class="tab-pill">深淵／團本</span>
       </button>
       <button class="primary-tab" role="tab" data-primary="economy" aria-selected="false" type="button">
         物資與計算 <span class="tab-pill">3 工具</span>
@@ -260,7 +263,26 @@
     </section>
   </section>
 
-  <!-- ===== 主分頁 4：物資與計算（以物易物快查 ＋ 寶石合成計算 ＋ 交易所德卡試算） ===== -->
+  <!-- ===== 主分頁 4：副本機制（深淵／團本懶人包與歷史紀錄） ===== -->
+  <section id="tab-dungeons" class="surface-box" hidden>
+    <div class="panel-head">
+      <div>
+        <h2>副本與團本機制懶人包</h2>
+        <p class="panel-meta">集中收錄現行 S1 巴里深淵、格里斯貝恩／白魅魔團本、韓服前瞻與 S0 瑪斯深淵歷史紀錄；開團前可直接照「30 秒必記滅團點」講解或一鍵複製貼給隊友。</p>
+      </div>
+    </div>
+
+    <div class="filter-bar">
+      <div class="filter-row" id="dungeon-filters" aria-label="依副本分類篩選"></div>
+      <div class="filter-row" id="dungeon-quick-nav" aria-label="快速定位副本"></div>
+    </div>
+    <div class="catalog-meta">
+      <span id="dungeon-count"></span>
+    </div>
+    <div id="dungeon-cards" class="dg-stack"></div>
+  </section>
+
+  <!-- ===== 主分頁 5：物資與計算（以物易物快查 ＋ 寶石合成計算 ＋ 交易所德卡試算） ===== -->
   <section id="tab-economy" hidden>
     <div class="top-bar">
       <div class="mode-tabs" role="tablist" aria-label="物資與計算子功能">
@@ -554,28 +576,31 @@
 <div id="rune-tooltip" class="rune-tooltip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="runes.js?v=20261204-40"></script>
-<script src="data/runes-s0.js?v=20261204-40"></script>
-<script src="data/class-guides.js?v=20261204-40"></script>
-<script src="data/s1-systems.js?v=20261204-40"></script>
-<script src="data/schedule.js?v=20261204-40"></script>
-<script src="data/tools-catalog.js?v=20261204-40"></script>
-<script src="data/barter.js?v=20261204-40"></script>
-<script src="data/roadmap.js?v=20261204-40"></script>
-<script src="modules/build-checker.js?v=20261204-40"></script>
-<script src="modules/rune-center.js?v=20261204-40"></script>
-<script src="modules/class-guide.js?v=20261204-40"></script>
-<script src="modules/barter-finder.js?v=20261204-40"></script>
-<script src="modules/calculators.js?v=20261204-40"></script>
-<script src="modules/roadmap-view.js?v=20261204-40"></script>
-<script src="modules/timer-board.js?v=20261204-40"></script>
-<script src="modules/toolbox.js?v=20261204-40"></script>
+<script src="runes.js?v=20261207-41"></script>
+<script src="data/runes-s0.js?v=20261207-41"></script>
+<script src="data/class-guides.js?v=20261207-41"></script>
+<script src="data/s1-systems.js?v=20261207-41"></script>
+<script src="data/dungeons.js?v=20261207-41"></script>
+<script src="data/schedule.js?v=20261207-41"></script>
+<script src="data/tools-catalog.js?v=20261207-41"></script>
+<script src="data/barter.js?v=20261207-41"></script>
+<script src="data/roadmap.js?v=20261207-41"></script>
+<script src="modules/build-checker.js?v=20261207-41"></script>
+<script src="modules/rune-center.js?v=20261207-41"></script>
+<script src="modules/class-guide.js?v=20261207-41"></script>
+<script src="modules/dungeon-guide.js?v=20261207-41"></script>
+<script src="modules/barter-finder.js?v=20261207-41"></script>
+<script src="modules/calculators.js?v=20261207-41"></script>
+<script src="modules/roadmap-view.js?v=20261207-41"></script>
+<script src="modules/timer-board.js?v=20261207-41"></script>
+<script src="modules/toolbox.js?v=20261207-41"></script>
 <script>
 (() => {
   const tabSections = {
     schedule: document.querySelector('#tab-schedule'),
     runes: document.querySelector('#tab-runes'),
     growth: document.querySelector('#tab-growth'),
+    dungeons: document.querySelector('#tab-dungeons'),
     economy: document.querySelector('#tab-economy'),
     roadmap: document.querySelector('#tab-roadmap'),
     toolbox: document.querySelector('#tab-toolbox')
@@ -645,6 +670,8 @@
       params = RuneCenter.getHashParams();
     } else if (currentPrimaryTab === 'growth') {
       params = ClassGuide.getHashParams();
+    } else if (currentPrimaryTab === 'dungeons') {
+      params = DungeonGuide.getHashParams();
     } else if (currentPrimaryTab === 'schedule') {
       params = new URLSearchParams();
     } else if (currentPrimaryTab === 'economy') {
@@ -736,6 +763,9 @@
     } else if (tab === 'growth') {
       setPrimaryTab('growth', false);
       ClassGuide.applyHashParams(params);
+    } else if (tab === 'dungeons') {
+      setPrimaryTab('dungeons', false);
+      DungeonGuide.applyHashParams(params);
     } else if (tab === 'roadmap' || tab === 'toolbox' || tab === 'schedule') {
       setPrimaryTab(tab, false);
     } else if (tab === 'runes' || hasRuneParams) {
@@ -749,6 +779,7 @@
   const appCtx = { el, showToast, syncHash, setPrimaryTab };
   RuneCenter.init(appCtx);
   ClassGuide.init(appCtx);
+  DungeonGuide.init(appCtx);
   BarterFinder.init(appCtx);
   Calculators.init(appCtx);
   RoadmapView.init(appCtx);
