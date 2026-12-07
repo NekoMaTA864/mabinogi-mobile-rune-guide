@@ -178,7 +178,23 @@ body::before {
   height: 350px;
   opacity: var(--watermark-top-opacity);
   background-position: top right;
-  background-image: url("assets/nekomata-a5.png?v=20261207-46");
+  background-image: url("assets/nekomata-a5.png?v=20261207-47");
+}
+body[data-tab="runes"]::before {
+  background-image: url("assets/nekomata-play.png?v=20261207-47");
+}
+body[data-tab="growth"]::before,
+body[data-tab="roadmap"]::before {
+  background-image: url("assets/nekomata-walk.png?v=20261207-47");
+}
+body[data-tab="dungeons"]::before {
+  background-image: url("assets/nekomata-stretch.png?v=20261207-47");
+}
+body[data-tab="economy"]::before {
+  background-image: url("assets/nekomata-belly.png?v=20261207-47");
+}
+body[data-tab="toolbox"]::before {
+  background-image: url("assets/nekomata-sleep.png?v=20261207-47");
 }
 body::after {
   bottom: 0;
@@ -187,7 +203,7 @@ body::after {
   height: 245px;
   opacity: var(--watermark-bot-opacity);
   background-position: bottom left;
-  background-image: url("assets/ukiyoe-wave-bg.svg?v=20261207-46");
+  background-image: url("assets/ukiyoe-wave-bg.svg?v=20261207-47");
 }
 
 [data-theme="dark"] body::before {
@@ -248,25 +264,6 @@ header.site-header {
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
-}
-/* Traditional Edo Hanko (朱印) square seal beside site title */
-.hanko-seal {
-  display: inline-grid;
-  place-items: center;
-  width: 24px;
-  height: 24px;
-  border: 1.8px solid var(--ukiyo-vermilion);
-  border-radius: 3px;
-  color: var(--ukiyo-vermilion);
-  font-family: var(--font-display);
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1;
-  writing-mode: vertical-rl;
-  letter-spacing: 0;
-  user-select: none;
-  flex-shrink: 0;
-  opacity: .9;
 }
 .theme-btn {
   display: inline-flex;
@@ -2589,8 +2586,8 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 }
 .footer-cat-img {
   display: block;
-  width: 24px;
-  height: 24px;
+  width: 34px;
+  height: 34px;
   object-fit: contain;
   opacity: .88;
 }
@@ -2598,11 +2595,15 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 @media (max-width: 580px) {
   body::before { width: 220px; height: 220px; opacity: .14; }
   body::after { width: 250px; height: 145px; opacity: .15; }
+  .header-desc { display: none; }
   .primary-nav {
     flex-wrap: nowrap;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
+    padding-right: 26px;
+    -webkit-mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
+    mask-image: linear-gradient(90deg, #000 0%, #000 88%, transparent 100%);
   }
   .primary-nav::-webkit-scrollbar { display: none; }
   .primary-tab { flex: 0 0 auto; padding: 7px 10px 8px; font-size: 13.5px; }

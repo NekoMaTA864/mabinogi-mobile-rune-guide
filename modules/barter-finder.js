@@ -64,12 +64,18 @@ window.BarterFinder = (() => {
     const { el } = app;
     const mult = Math.max(1, Math.min(20, parseInt(multInput.value, 10) || 1));
     shopBody.replaceChildren();
-    let totalGold = 0;
+    let perCharGold = 0;
+    let serverGold = 0;
 
     for (const item of NPC_SHOP_CHECKLIST) {
-      const qty = item.defaultQty * mult;
+      const scope = item.scope || 'per-char';
+      const effectiveMult = scope === 'per-char' ? mult : 1;
+      const qty = item.defaultQty * effectiveMult;
       const subtotal = item.unitGold * qty;
-      totalGold += subtotal;
+      if (subtotal > 0) {
+        if (scope === 'per-char') perCharGold += subtotal;
+        else if (scope === 'server') serverGold += subtotal;
+      }
 
       const tr = shopBody.insertRow();
       const nameTd = el('td');
@@ -80,16 +86,24 @@ window.BarterFinder = (() => {
         : item.priority === '生活優先' ? 'rc-tag is-draft' : 'rc-tag';
       priTd.append(el('span', priCls, item.priority));
 
+      const scopeTd = el('td');
+      const scopeCls = scope === 'per-char' ? 'rc-tag is-live'
+        : scope === 'server' ? 'rc-tag is-draft' : 'rc-tag';
+      scopeTd.append(el('span', scopeCls, item.scopeLabel || (scope === 'server' ? '同伺服器共用' : scope === 'once' ? '單次限購' : '每角色')));
+
       const cadTd = el('td', '', item.cadence);
-      const costTd = el('td', 'num-col',
-        subtotal > 0
-          ? `${numFmt.format(qty)} 個 ≈ ${numFmt.format(subtotal)} 金幣`
-          : item.costLabel
-      );
-      tr.append(nameTd, priTd, cadTd, costTd);
+      let costText = item.costLabel;
+      if (subtotal > 0) {
+        const suffix = scope === 'server' ? '（固定 ×1）' : '';
+        costText = `${numFmt.format(qty)} 個 ≈ ${numFmt.format(subtotal)} 金幣${suffix}`;
+      }
+      const costTd = el('td', 'num-col', costText);
+      tr.append(nameTd, priTd, scopeTd, cadTd, costTd);
     }
 
-    goldTotalEl.textContent = `以 ${mult} 角色／份數試算，已知標價項目合計約 ${numFmt.format(totalGold)} 金幣（僅供採購預算參考，不記錄任何個人進度）。`;
+    const totalGold = perCharGold + serverGold;
+    goldTotalEl.textContent =
+      `以 ${mult} 角色試算每週已知金幣預算：每角色限購 ${numFmt.format(perCharGold)} ＋ 同伺服器共用 ${numFmt.format(serverGold)} ＝ 合計 ${numFmt.format(totalGold)} 金幣（同伺服器共用固定 ×1 不倍增，單次限購與浮動標價項目不計入週常合計）。`;
   }
 
   function init(ctx) {

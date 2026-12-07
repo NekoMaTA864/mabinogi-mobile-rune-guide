@@ -324,10 +324,13 @@ const BARTER_DATA = [
 ];
 
 // 每日／每週商店必買與金幣試算參考（純試算，不存個人進度）
+// scope：'per-char'（每角色獨立額度，乘以角色倍數）｜'server'（同伺服器共用，固定 ×1）｜'once'（單次限購，不計入週常預算）
 const NPC_SHOP_CHECKLIST = [
   {
     name: "商城精選・每日免費商品",
     cadence: "每日 06:00",
+    scope: "per-char",
+    scopeLabel: "每角色／帳號",
     costLabel: "免費",
     unitGold: 0,
     defaultQty: 1,
@@ -337,6 +340,8 @@ const NPC_SHOP_CHECKLIST = [
   {
     name: "道具商店・銀幣箱",
     cadence: "每日 06:00",
+    scope: "per-char",
+    scopeLabel: "每角色",
     costLabel: "依商店標價",
     unitGold: 0,
     defaultQty: 1,
@@ -346,6 +351,8 @@ const NPC_SHOP_CHECKLIST = [
   {
     name: "道具商店・魔族貢品箱",
     cadence: "每週一 06:00",
+    scope: "per-char",
+    scopeLabel: "每角色",
     costLabel: "依商店標價",
     unitGold: 0,
     defaultQty: 1,
@@ -355,24 +362,85 @@ const NPC_SHOP_CHECKLIST = [
   {
     name: "班克爾・吉爾摩（最高級生皮／最高級蜘蛛網）",
     cadence: "每週限購",
+    scope: "per-char",
+    scopeLabel: "每角色",
     costLabel: "900 金幣／個（參考）",
     unitGold: 900,
     defaultQty: 60,
     priority: "生活優先",
-    note: "生活加工必囤稀缺素材，上方單價供快速試算多角或批量採購金幣（單角各 30＝60 個）。"
+    note: "生活加工必囤稀缺素材（單角各 30＝60 個），上方角色倍數會等比放大此項金幣預算。"
   },
   {
-    name: "各村官廳／村長代幣兌換（鄧肯／伊文／凱雅拉）",
+    name: "My Home・裝飾製作零件（一般）",
     cadence: "每週限購",
+    scope: "server",
+    scopeLabel: "同伺服器共用",
+    costLabel: "約 5,000 金幣／個（參考）",
+    unitGold: 5000,
+    defaultQty: 25,
+    priority: "生活優先",
+    note: "杜巴頓／艾明馬夏等據點雜貨商店共用每週額度（參考約 25 個，固定 ×1 不隨角色數倍增）；亦可由以物易物或釣魚補充。"
+  },
+  {
+    name: "My Home・裝飾製作零件+／高級裝飾製作零件",
+    cadence: "每週限購",
+    scope: "server",
+    scopeLabel: "同伺服器共用",
+    costLabel: "約 18,000／35,000 金幣（依分數解鎖）",
+    unitGold: 0,
+    defaultQty: 1,
+    priority: "生活優先",
+    note: "裝飾分數達 1,900 分解鎖「零件+」、5,500 分解鎖「高級零件」，各據點共享伺服器週限；奇幻生活任務卡判定時可出入倉庫或賣店回購觸發。"
+  },
+  {
+    name: "生活設備設計圖（加工台／製作台 3 級）",
+    cadence: "單次學會",
+    scope: "once",
+    scopeLabel: "單次限購",
+    costLabel: "NPC 以物易物兌換",
+    unitGold: 0,
+    defaultQty: 1,
+    priority: "生活優先",
+    note: "3 級設備圖紙非一般金幣直購，主要於西蒙、凱琳、麥爾坎、格莉娜、艾爾文、特蕾西、基利安以物易物取得；可切「以物易物快查 → 3 級設計圖」查材料。"
+  },
+  {
+    name: "My Home・功能型裝置零件（傳送器／信標類）",
+    cadence: "單次解鎖",
+    scope: "once",
+    scopeLabel: "單次限購",
+    costLabel: "高價金幣（依商店標價）",
+    unitGold: 0,
+    defaultQty: 1,
+    priority: "推薦",
+    note: "解鎖材料傳送器、傳送信標等家園關鍵便利功能，屬一次性開銷，不計入每週常態金幣預算。"
+  },
+  {
+    name: "魔物討伐證明・星辰印章選擇箱（11/30 調整）",
+    cadence: "每角色單次",
+    scope: "once",
+    scopeLabel: "單次限購",
+    costLabel: "魔物討伐證明",
+    unitGold: 0,
+    defaultQty: 1,
+    priority: "必拿",
+    note: "台服 11/30 更新已將原隨機「遙遠的星辰印章」調整為可自選部位的「星辰印章選擇箱」（每角色限購 1 次，優先補齊主力輸出或核心缺口部位）。"
+  },
+  {
+    name: "各村官廳／村長討伐代幣・每週常駐商品",
+    cadence: "每週限購",
+    scope: "per-char",
+    scopeLabel: "每角色",
     costLabel: "討伐／村莊代幣",
     unitGold: 0,
     defaultQty: 1,
     priority: "推薦",
-    note: "定期兌換遙遠的星辰印章等欄位強化稀有素材。"
+    note: "提爾克納鄧肯、杜巴頓伊文、庫漢凱雅拉之每週討伐／村莊代幣常駐養成素材，記得每週清完額度。"
   },
   {
     name: "道具商店・破碎的寶石寶箱",
     cadence: "每日限購",
+    scope: "per-char",
+    scopeLabel: "每角色",
     costLabel: "金幣購買",
     unitGold: 0,
     defaultQty: 1,
