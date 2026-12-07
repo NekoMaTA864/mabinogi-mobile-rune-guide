@@ -162,6 +162,7 @@ window.TimerBoard = (() => {
       card.status = '維護後待校準';
       card.active = false;
       card.isPreAlert = false;
+      card.isNeedsCal = true;
       card.value = wasActiveWindow ? '待校準' : `推估 ${card.value}`;
       card.detail = '倒數沿用維護前的基準，實際時間可能已重置；請依遊戲內或回報站的實測開啟時間重新校準。';
     }
@@ -280,14 +281,20 @@ window.TimerBoard = (() => {
     if (phState.needsCalibration) {
       phAnchorMetaEl.textContent += '｜已跨過週三例行維護提醒時間，請用維護後的實測開啟時間校準。';
     }
+    phAnchorMetaEl.classList.toggle('is-maint-warn', phState.needsCalibration);
 
     phUpcomingEl.replaceChildren();
     phState.upcoming.forEach((ts, idx) => {
-      const item = el('div', 'ph-slot');
+      const crosses = phState.crossesMaintenance[idx];
+      const item = el('div', crosses ? 'ph-slot is-maint-warn' : 'ph-slot');
       const label = idx === 0 ? '下一場' : `第 ${idx + 1} 場`;
-      const warning = phState.crossesMaintenance[idx] ? '（跨維護，待校準）' : '';
+      const idxWrap = el('span', 'ph-slot-head');
+      idxWrap.append(el('span', 'ph-slot-idx', label));
+      if (crosses) {
+        idxWrap.append(el('span', 'ph-warn-badge', '跨維護，待校準'));
+      }
       item.append(
-        el('span', 'ph-slot-idx', label + warning),
+        idxWrap,
         el('strong', 'ph-slot-time', formatTaipeiShort(ts))
       );
       phUpcomingEl.append(item);
@@ -327,7 +334,8 @@ window.TimerBoard = (() => {
     for (const c of state.cards) {
       let cls = 'timer-card';
       if (c.isPurple) cls += ' is-purple-hole';
-      if (c.active) cls += ' is-active-event';
+      if (c.isNeedsCal) cls += ' is-needs-cal';
+      else if (c.active) cls += ' is-active-event';
       else if (c.isPreAlert) cls += ' is-pre-alert';
 
       const card = el('article', cls);

@@ -5,28 +5,27 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2f0ea">
 <title>瑪奇 Mobile｜多功能工具站</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261207-45">
-<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261207-45">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261207-46">
+<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261207-46">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261207-45">
+<link rel="stylesheet" href="styles.css?v=20261207-46">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳至主要內容</a>
 
 <main id="main-content">
   <header class="site-header">
-    <div class="masthead-rule" aria-hidden="true">
-      <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261207-45" width="42" height="42" alt="">
-    </div>
+    <div class="masthead-rule" aria-hidden="true"></div>
     <div class="header-top">
       <div>
         <div class="title-lockup">
+          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261207-46" width="36" height="36" alt="">
           <h1>瑪奇 Mobile｜多功能工具站</h1>
           <span class="hanko-seal" title="貓又朱印" aria-hidden="true">貓又</span>
         </div>
-        <p class="header-desc">免登入純功能查詢站，整合台北時間與愛麗莎紫洞排程、S1／S0 全職業符文與養成指南、以物易物與計算機、台韓版本未來視及中文社群工具箱。</p>
+        <p class="header-desc">免登入純功能查表站｜台北時間紫洞排程、S1／S0 符文與 21 職養成、深淵團本懶人包與物資商店試算。</p>
       </div>
       <button id="theme-toggle" class="tool-btn theme-btn" type="button" aria-pressed="false">
         <svg class="theme-btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
@@ -50,7 +49,7 @@
         副本機制 <span class="tab-pill">深淵／團本</span>
       </button>
       <button class="primary-tab" role="tab" data-primary="economy" aria-selected="false" type="button">
-        物資與計算 <span class="tab-pill">3 工具</span>
+        物資與計算 <span class="tab-pill">4 工具</span>
       </button>
       <button class="primary-tab" role="tab" data-primary="roadmap" aria-selected="false" type="button">
         版本未來視 <span class="tab-pill">台韓對照</span>
@@ -286,25 +285,27 @@
     </section>
   </section>
 
-  <!-- ===== 主分頁 5：物資與計算（以物易物快查 ＋ 寶石合成計算 ＋ 交易所德卡試算） ===== -->
+  <!-- ===== 主分頁 5：物資與計算（以物易物快查 ＋ 商店與補貨 ＋ 寶石合成計算 ＋ 交易所德卡試算） ===== -->
   <section id="tab-economy" hidden>
     <div class="top-bar">
       <div class="mode-tabs" role="tablist" aria-label="物資與計算子功能">
         <button class="mode-tab" role="tab" data-econ="barter" aria-selected="true" type="button">以物易物快查</button>
+        <button class="mode-tab" role="tab" data-econ="shop" aria-selected="false" type="button">商店與補貨</button>
         <button class="mode-tab" role="tab" data-econ="gems" aria-selected="false" type="button">寶石合成計算</button>
         <button class="mode-tab" role="tab" data-econ="exchange" aria-selected="false" type="button">交易所德卡試算</button>
       </div>
     </div>
 
-    <!-- 子視圖 3A：以物易物與商店金幣試算 -->
+    <!-- 子視圖 3A：以物易物雙向快查 -->
     <section id="econ-barter" class="surface-box">
       <div class="panel-head">
         <div>
           <h2>以物易物雙向快查</h2>
-          <p class="panel-meta">純查表與金幣試算，不儲存任何個人庫存或打卡進度。快速反查手邊材料可換項目與 3 級設計圖來源。</p>
+          <p class="panel-meta">純查表工具，不儲存任何個人庫存或打卡進度。快速反查手邊材料可換項目與 3 級設計圖來源。</p>
         </div>
         <div class="panel-tools">
-          <input id="barter-search" name="barter-search" autocomplete="off" class="search-input" style="max-width:270px;" type="search" placeholder="搜尋材料、產物或 NPC（如 聖水、蜘蛛網）…" aria-label="搜尋以物易物路線">
+          <input id="barter-search" name="barter-search" autocomplete="off" class="search-input" style="max-width:250px;" type="search" placeholder="搜尋材料、產物或 NPC（如 聖水、蜘蛛網）…" aria-label="搜尋以物易物路線">
+          <button id="jump-econ-shop" class="tool-btn" type="button">商店與補貨 →</button>
           <a class="action-link" href="https://carey1029.github.io/mabinogimobile-exchange/" target="_blank" rel="noopener noreferrer">完整全城鎮手冊 ↗</a>
         </div>
       </div>
@@ -331,15 +332,20 @@
           <tbody id="barter-body"></tbody>
         </table>
       </div>
+    </section>
 
-      <div class="shop-calc-head">
+    <!-- 子視圖 3B：每日／每週商店重點與金幣試算 -->
+    <section id="econ-shop" class="surface-box" hidden>
+      <div class="panel-head">
         <div>
-          <h2 style="margin:0; font-size:20px;">每日／每週商店重點與金幣試算</h2>
-          <p class="panel-meta">調整試算份數（例如角色數）快速估算限購預算，不寫入任何存檔。</p>
+          <h2>每日／每週商店重點與金幣試算</h2>
+          <p class="panel-meta">整理 My Home 裝飾零件、設備圖紙、週常限購重點與多角色金幣預算試算，不寫入任何個人存檔。</p>
         </div>
-        <div class="mult-wrap">
-          <label for="shop-multiplier">試算倍數（角色數）</label>
-          <input id="shop-multiplier" name="shop-multiplier" type="number" inputmode="numeric" min="1" max="20" value="1" class="num-input">
+        <div class="panel-tools">
+          <div class="mult-wrap">
+            <label for="shop-multiplier">試算倍數（角色數）</label>
+            <input id="shop-multiplier" name="shop-multiplier" type="number" inputmode="numeric" min="1" max="20" value="1" class="num-input">
+          </div>
         </div>
       </div>
       <div class="rw-table-wrap">
@@ -578,7 +584,7 @@
 
   <footer class="site-footer">
     <div class="footer-brand">
-      <img class="footer-cat-img" src="assets/nekomata-a5-icon.png?v=20261207-45" width="24" height="24" alt="" aria-hidden="true">
+      <img class="footer-cat-img" src="assets/nekomata-a5-icon.png?v=20261207-46" width="24" height="24" alt="" aria-hidden="true">
       <span>純功能靜態查表站・所有資料皆標註查核來源</span>
     </div>
     <button id="back-to-top" class="tool-btn" type="button">↑ 回到頂部</button>
@@ -588,24 +594,24 @@
 <div id="rune-tooltip" class="rune-tooltip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="runes.js?v=20261207-45"></script>
-<script src="data/runes-s0.js?v=20261207-45"></script>
-<script src="data/class-guides.js?v=20261207-45"></script>
-<script src="data/s1-systems.js?v=20261207-45"></script>
-<script src="data/dungeons.js?v=20261207-45"></script>
-<script src="data/schedule.js?v=20261207-45"></script>
-<script src="data/tools-catalog.js?v=20261207-45"></script>
-<script src="data/barter.js?v=20261207-45"></script>
-<script src="data/roadmap.js?v=20261207-45"></script>
-<script src="modules/build-checker.js?v=20261207-45"></script>
-<script src="modules/rune-center.js?v=20261207-45"></script>
-<script src="modules/class-guide.js?v=20261207-45"></script>
-<script src="modules/dungeon-guide.js?v=20261207-45"></script>
-<script src="modules/barter-finder.js?v=20261207-45"></script>
-<script src="modules/calculators.js?v=20261207-45"></script>
-<script src="modules/roadmap-view.js?v=20261207-45"></script>
-<script src="modules/timer-board.js?v=20261207-45"></script>
-<script src="modules/toolbox.js?v=20261207-45"></script>
+<script src="runes.js?v=20261207-46"></script>
+<script src="data/runes-s0.js?v=20261207-46"></script>
+<script src="data/class-guides.js?v=20261207-46"></script>
+<script src="data/s1-systems.js?v=20261207-46"></script>
+<script src="data/dungeons.js?v=20261207-46"></script>
+<script src="data/schedule.js?v=20261207-46"></script>
+<script src="data/tools-catalog.js?v=20261207-46"></script>
+<script src="data/barter.js?v=20261207-46"></script>
+<script src="data/roadmap.js?v=20261207-46"></script>
+<script src="modules/build-checker.js?v=20261207-46"></script>
+<script src="modules/rune-center.js?v=20261207-46"></script>
+<script src="modules/class-guide.js?v=20261207-46"></script>
+<script src="modules/dungeon-guide.js?v=20261207-46"></script>
+<script src="modules/barter-finder.js?v=20261207-46"></script>
+<script src="modules/calculators.js?v=20261207-46"></script>
+<script src="modules/roadmap-view.js?v=20261207-46"></script>
+<script src="modules/timer-board.js?v=20261207-46"></script>
+<script src="modules/toolbox.js?v=20261207-46"></script>
 <script>
 (() => {
   const tabSections = {
@@ -619,9 +625,11 @@
   };
   const econViews = {
     barter: document.querySelector('#econ-barter'),
+    shop: document.querySelector('#econ-shop'),
     gems: document.querySelector('#econ-gems'),
     exchange: document.querySelector('#econ-exchange')
   };
+  const jumpEconShopBtn = document.querySelector('#jump-econ-shop');
   const themeToggle = document.querySelector('#theme-toggle');
   const themeToggleLabel = document.querySelector('#theme-toggle-label');
   const backToTopBtn = document.querySelector('#back-to-top');
@@ -680,6 +688,9 @@
   document.querySelectorAll('#tab-economy .mode-tab').forEach(btn => {
     btn.onclick = () => setEconSub(btn.dataset.econ);
   });
+  if (jumpEconShopBtn) {
+    jumpEconShopBtn.onclick = () => setEconSub('shop');
+  }
 
   function syncHash() {
     let params;
@@ -709,6 +720,7 @@
   function setPrimaryTab(tab, updateHash = true) {
     if (!tabSections[tab]) tab = 'schedule';
     currentPrimaryTab = tab;
+    document.body.dataset.tab = tab;
     RuneCenter.hideTooltip(true);
 
     primaryTabs.forEach(btn => {
@@ -774,6 +786,9 @@
     if (tab === 'barter') {
       setPrimaryTab('economy', false);
       setEconSub('barter', false);
+    } else if (tab === 'shop') {
+      setPrimaryTab('economy', false);
+      setEconSub('shop', false);
     } else if (tab === 'economy') {
       setPrimaryTab('economy', false);
       setEconSub(sub || 'barter', false);
