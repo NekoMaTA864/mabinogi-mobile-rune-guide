@@ -1,117 +1,136 @@
 /* 瑪奇 Mobile｜S1 多功能工具站
- * Aesthetic Direction: Emain Macha Marble & Arcane Lapis (Light) / Tir Na Nog Starlight Slate (Dark)
- * Grounded in Mabinogi Paladin S1 — crisp architectural ledger hairlines, royal lapis & burnished gold accents,
- * hierarchical radii (14px containers / 8px cards / 5px rune chips), zero SaaS shadow clutter.
+ * Aesthetic Direction: Momoka Ice-Cyan Porcelain (Light) / Moonlit Nekomata Night (Dark)
+ * Signature Palette: Kawaragi Momoka (#85c9dc) anchor + restrained Togenashi Togeari 5-member spectrum accents
+ * + minimal moonlit Nekomata (twin-tailed black cat) visual motifs. Zero character art, crisp ledger clarity.
  */
 
 *, *::before, *::after { box-sizing: border-box; }
 
 :root {
   color-scheme: light;
-  --canvas: #f2f4f8;
+  /* Girls Band Cry / Togenashi Togeari 5-member subtle spectrum tokens */
+  --gbc-nina: #d9414e;
+  --gbc-momoka: #85c9dc;
+  --gbc-subaru: #3ea87d;
+  --gbc-tomo: #df6998;
+  --gbc-rupa: #e4b54a;
+
+  --canvas: #f1f6f8;
   --surface: #ffffff;
-  --surface-sub: #f7f9fc;
-  --surface-head: #eaeff6;
+  --surface-sub: #f6fafc;
+  --surface-head: #e6f2f6;
   --card-bg: #ffffff;
-  --border: #cfd8e4;
-  --border-soft: #e2e8f0;
-  --text: #131e2e;
-  --muted: #4b5d73;
-  --accent: #1f4e8c;
-  --accent-hover: #173d70;
-  --accent-soft: #edf3fb;
-  --accent-border: #c9daf1;
-  --gold: #a8741e;
-  --gold-soft: #fdf6e7;
-  --gold-border: #dfbc74;
+  --border: #c5dbe3;
+  --border-soft: #dcebf0;
+  --text: #11202b;
+  --muted: #496070;
+  --accent: #1c6b82;
+  --accent-hover: #145366;
+  --accent-on: #ffffff;
+  --accent-on-sub: rgba(255, 255, 255, .86);
+  --accent-soft: #e8f5f9;
+  --accent-border: #85c9dc;
+  --gold: #b37d1b;
+  --gold-soft: #fdf7e8;
+  --gold-border: #e4bd63;
   --gold-text: #6f4807;
-  --chip-bg: #f0f5fc;
-  --chip-border: #c5d6ec;
-  --chip-underline: #4f7bb4;
-  --chip-text: #153c6e;
-  --live-bg: #e7f6ee;
-  --live-border: #2c9661;
-  --live-text: #145c38;
+  --chip-bg: #eef7fa;
+  --chip-border: #b4dbe7;
+  --chip-underline: #85c9dc;
+  --chip-text: #144d5e;
+  --live-bg: #e7f6f0;
+  --live-border: #2f9a6f;
+  --live-text: #145c3e;
   --purple: #6b38b8;
   --purple-soft: #f5f1fc;
   --purple-border: #b697e8;
   --purple-text: #4a2087;
-  --focus: #c58622;
+  --focus: #2a8ea8;
   --t0-bg: #fdf5e4;
   --t0-text: #7c4f08;
-  --t1-bg: #eaf2fb;
-  --t1-text: #1b4b82;
-  --t2-bg: #eff2f6;
-  --t2-text: #4d5c6e;
-  --defect-bg: #fdf0ee;
-  --defect-border: #d95a4b;
-  --defect-text: #94261c;
+  --t1-bg: #e7f4f8;
+  --t1-text: #175468;
+  --t2-bg: #eef3f5;
+  --t2-text: #4a5e6b;
+  --defect-bg: #fdf0f1;
+  --defect-border: #d9414e;
+  --defect-text: #921f2b;
   --gem-dmg-bg: #fff6e6;
   --gem-dmg-border: #dfa84c;
   --gem-dmg-pill-bg: #f6dc9f;
   --gem-dmg-pill-text: #6e3d00;
-  --gem-cd-bg: #edf5ff;
-  --gem-cd-border: #7da8e0;
-  --gem-cd-pill-bg: #d4e6fc;
-  --gem-cd-pill-text: #123c70;
-  --link: #1d4d8a;
-  --tt-bg: #111b2b;
-  --tt-border: #334a6b;
+  --gem-cd-bg: #ebf6fa;
+  --gem-cd-border: #85c9dc;
+  --gem-cd-pill-bg: #d1edf5;
+  --gem-cd-pill-text: #104c5e;
+  --link: #186278;
+  --tt-bg: #0e1922;
+  --tt-border: #386578;
+  --watermark-opacity: .065;
   --font-display: "Noto Serif TC", "PMingLiU", Georgia, serif;
   --font-body: "Noto Sans TC", "Microsoft JhengHei", system-ui, -apple-system, sans-serif;
 }
 
 [data-theme="dark"] {
   color-scheme: dark;
-  --canvas: #0d131d;
-  --surface: #141d2b;
-  --surface-sub: #192436;
-  --surface-head: #1e2c42;
-  --card-bg: #152030;
-  --border: #2a3b55;
-  --border-soft: #223047;
-  --text: #eaf0f7;
-  --muted: #98abc4;
-  --accent: #528ee0;
-  --accent-hover: #6aa2ee;
-  --accent-soft: #1a2a42;
-  --accent-border: #2d476e;
-  --gold: #e4b558;
-  --gold-soft: #2e2514;
-  --gold-border: #9a742b;
-  --gold-text: #f6d893;
+  --gbc-nina: #eb606d;
+  --gbc-momoka: #85c9dc;
+  --gbc-subaru: #4ec492;
+  --gbc-tomo: #ec82ad;
+  --gbc-rupa: #ecc25e;
+
+  --canvas: #0b1218;
+  --surface: #111b24;
+  --surface-sub: #16232f;
+  --surface-head: #1b2c3b;
+  --card-bg: #131f2a;
+  --border: #253b4d;
+  --border-soft: #1d303f;
+  --text: #eaf3f7;
+  --muted: #93b0c2;
+  --accent: #85c9dc;
+  --accent-hover: #9fd7e6;
+  --accent-on: #071b23;
+  --accent-on-sub: rgba(7, 27, 35, .78);
+  --accent-soft: rgba(133, 201, 220, .14);
+  --accent-border: rgba(133, 201, 220, .42);
+  --gold: #ecc25e;
+  --gold-soft: #2c2414;
+  --gold-border: #a37c2d;
+  --gold-text: #f8de9a;
   --purple: #b18cf5;
   --purple-soft: #241b38;
   --purple-border: #7854bd;
   --purple-text: #dfd0ff;
-  --chip-bg: #1b2b42;
-  --chip-border: #334f78;
-  --chip-underline: #6fa3e8;
-  --chip-text: #cde2fc;
-  --live-bg: #122e22;
-  --live-border: #3eb57a;
-  --live-text: #9aeec3;
-  --focus: #e4b558;
-  --t0-bg: #332713;
-  --t0-text: #f7d688;
-  --t1-bg: #182b44;
-  --t1-text: #9ec8f8;
-  --t2-bg: #1f2836;
-  --t2-text: #aebccf;
-  --defect-bg: #381b19;
-  --defect-border: #e06a5e;
-  --defect-text: #ffc5be;
+  --chip-bg: #162936;
+  --chip-border: #2c5166;
+  --chip-underline: #85c9dc;
+  --chip-text: #c9ecf6;
+  --live-bg: #112d23;
+  --live-border: #47be8c;
+  --live-text: #9ef0ca;
+  --focus: #85c9dc;
+  --t0-bg: #312613;
+  --t0-text: #f8dc92;
+  --t1-bg: #152b38;
+  --t1-text: #9ad8ea;
+  --t2-bg: #1b2731;
+  --t2-text: #a9c0cf;
+  --defect-bg: #36191d;
+  --defect-border: #e8626e;
+  --defect-text: #ffc4ca;
   --gem-dmg-bg: #2a2011;
   --gem-dmg-border: #b38333;
   --gem-dmg-pill-bg: #493414;
   --gem-dmg-pill-text: #ffe099;
-  --gem-cd-bg: #142338;
-  --gem-cd-border: #497cc2;
-  --gem-cd-pill-bg: #1e385c;
-  --gem-cd-pill-text: #c6e1ff;
-  --link: #7db4f5;
-  --tt-bg: #0b111c;
-  --tt-border: #3d587f;
+  --gem-cd-bg: #122633;
+  --gem-cd-border: #4e9cb3;
+  --gem-cd-pill-bg: #193b4d;
+  --gem-cd-pill-text: #bceaf7;
+  --link: #85c9dc;
+  --tt-bg: #081017;
+  --tt-border: #417085;
+  --watermark-opacity: .09;
 }
 
 @media (pointer: fine) {
@@ -119,12 +138,34 @@
 }
 
 body {
+  position: relative;
   margin: 0;
   background: var(--canvas);
   color: var(--text);
   font: 15.5px/1.68 var(--font-body);
   -webkit-font-smoothing: antialiased;
   transition: background-color .18s ease, color .18s ease;
+}
+
+/* Whisper-quiet moonlit Nekomata & acoustic arc ambient watermark (top-right margin) */
+body::before {
+  content: "";
+  position: fixed;
+  top: 12px;
+  right: max(8px, calc((100vw - 1260px) / 2));
+  width: 240px;
+  height: 240px;
+  pointer-events: none;
+  z-index: 0;
+  opacity: var(--watermark-opacity);
+  background-repeat: no-repeat;
+  background-size: contain;
+  background-position: top right;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 240 240' fill='none'%3E%3Cpath d='M165 26 A64 64 0 1 0 218 112 A48 48 0 1 1 165 26 Z' stroke='%2385c9dc' stroke-width='2.4' fill='%2385c9dc' fill-opacity='.25'/%3E%3Cpath d='M92 178 C96 154 103 136 113 122 L120 96 L133 111 L144 92 L149 114 C161 117 167 126 168 135 C169 140 163 145 156 146 C151 147 148 151 149 158 C151 166 157 174 159 184' stroke='%231c6b82' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M98 164 C76 160 66 141 75 124' stroke='%2385c9dc' stroke-width='2.4' stroke-linecap='round'/%3E%3Cpath d='M95 174 C76 174 64 162 67 145' stroke='%2385c9dc' stroke-width='2' stroke-linecap='round'/%3E%3Cpath d='M36 202 Q132 176 224 196' stroke='%2385c9dc' stroke-width='1.3' stroke-dasharray='4 6'/%3E%3Cpath d='M52 214 Q138 190 222 208' stroke='%23df6998' stroke-width='1.1' stroke-dasharray='3 7'/%3E%3Ccircle cx='188' cy='44' r='2.5' fill='%23e4b54a'/%3E%3Ccircle cx='64' cy='72' r='2' fill='%2385c9dc'/%3E%3C/svg%3E");
+}
+
+[data-theme="dark"] body::before {
+  filter: brightness(1.45);
 }
 
 /* Skip link for keyboard accessibility */
@@ -134,7 +175,7 @@ body {
   top: 8px;
   z-index: 10001;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
   padding: 8px 14px;
   border-radius: 6px;
   text-decoration: none;
@@ -143,12 +184,14 @@ body {
 .skip-link:focus { left: 12px; }
 
 main {
+  position: relative;
+  z-index: 1;
   max-width: 1180px;
   margin: auto;
-  padding: clamp(16px, 3.8vw, 40px) clamp(14px, 3.5vw, 36px) 56px;
+  padding: clamp(16px, 3.8vw, 40px) clamp(14px, 3.5vw, 36px) 44px;
 }
 
-/* ===== Signature Element: Illuminated Arcane Masthead ===== */
+/* ===== Signature Element: Moonlit Nekomata Masthead & Togenashi 5-Color Hairline ===== */
 header.site-header {
   position: relative;
   padding-top: 4px;
@@ -157,21 +200,49 @@ header.site-header {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin-bottom: 16px;
-  color: var(--gold);
+  margin-bottom: 14px;
+  color: var(--accent);
 }
 .masthead-rule::before,
 .masthead-rule::after {
   content: "";
-  height: 2px;
-  background: linear-gradient(90deg, var(--accent), var(--gold));
+  height: 2.5px;
   border-radius: 2px;
 }
-.masthead-rule::before { width: 42px; }
-.masthead-rule::after { flex: 1; opacity: .55; }
+.masthead-rule::before {
+  width: 44px;
+  background: linear-gradient(90deg, var(--accent), var(--gbc-momoka));
+}
+.masthead-rule::after {
+  flex: 1;
+  background: linear-gradient(
+    90deg,
+    var(--gbc-momoka) 0%,
+    var(--gbc-momoka) 36%,
+    var(--gbc-nina) 50%,
+    var(--gbc-subaru) 64%,
+    var(--gbc-tomo) 77%,
+    var(--gbc-rupa) 89%,
+    transparent 100%
+  );
+  opacity: .72;
+}
 .masthead-sigil {
   flex: 0 0 auto;
   display: block;
+}
+.theme-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.theme-btn-icon {
+  flex: 0 0 auto;
+  display: block;
+  color: var(--accent);
+}
+.theme-btn[aria-pressed="true"] .theme-btn-icon {
+  color: var(--accent-on);
 }
 
 .header-top {
@@ -244,7 +315,7 @@ h1 {
   background: var(--surface);
 }
 .primary-tab[aria-selected="true"]::after {
-  background: var(--gold);
+  background: linear-gradient(90deg, var(--accent), var(--gbc-momoka));
 }
 .primary-tab .tab-pill {
   font-size: 11.5px;
@@ -291,7 +362,7 @@ h1 {
 .mode-tab[aria-selected="true"] {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
 }
 .rune-right-tools {
   display: flex;
@@ -358,12 +429,12 @@ a:focus-visible {
 .tool-btn[aria-pressed="true"] {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
 }
 .tool-btn.is-primary {
   background-color: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
   font-weight: 600;
 }
 .tool-btn.is-primary:hover { background-color: var(--accent-hover); }
@@ -442,7 +513,7 @@ nav.jobs-nav {
 }
 .family button:hover,
 .family button[aria-pressed="true"] {
-  color: #fff;
+  color: var(--accent-on);
   background: var(--accent);
   border-color: var(--accent);
   opacity: 1;
@@ -606,7 +677,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 .rune-chip:focus-visible,
 .rune-chip.is-active {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
   border-color: var(--accent);
   border-bottom-style: solid;
 }
@@ -751,7 +822,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 .builder-browse-btn:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
 }
 .builder-card h3 {
   margin: 0 0 2px;
@@ -800,7 +871,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 .rc-pick-btn:hover {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
 }
 .rc-pick-btn.is-picked {
   background: var(--live-bg);
@@ -814,7 +885,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 .tool-btn[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
 }
 
 /* ===== 反查圖鑑 & 卡片格線 ===== */
@@ -836,7 +907,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 .filter-chip[aria-pressed="true"] {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
 }
 .catalog-meta {
   display: flex;
@@ -910,7 +981,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   padding: 2px 7px;
   cursor: pointer;
 }
-.job-jump-btn:hover { background: var(--accent); border-color: var(--accent); color: #fff; }
+.job-jump-btn:hover { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
 
 /* 表格通用樣式 */
 .guide-grid {
@@ -1540,7 +1611,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 .g-tag.is-spec {
   background: var(--accent);
   border-color: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
 }
 
 /* ① 寶石雕琢：標籤包覆傷害／冷卻雙段式徽章 */
@@ -1829,7 +1900,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 .stage-btn:hover { color: var(--text); }
 .stage-btn[aria-pressed="true"] {
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
 }
 .stage-hint {
   font-size: 12.5px;
@@ -1853,6 +1924,10 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 .rune-chip:hover .stage-badge,
 .rune-chip.is-active .stage-badge {
   color: #f6d893;
+}
+[data-theme="dark"] .rune-chip:hover .stage-badge,
+[data-theme="dark"] .rune-chip.is-active .stage-badge {
+  color: #071b23;
 }
 .tt-stage-diff {
   margin: 7px 0 0;
@@ -1888,7 +1963,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   padding: 1px 6px;
   border-radius: 4px;
   background: var(--accent);
-  color: #fff;
+  color: var(--accent-on);
   white-space: nowrap;
 }
 .growth-stat-chain {
@@ -2014,7 +2089,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   gap: 4px;
   font-size: 13px;
   font-weight: 600;
-  color: #fff;
+  color: var(--accent-on);
   background: var(--accent);
   border-radius: 6px;
   padding: 5px 12px;
@@ -2202,7 +2277,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 }
 .family button.dg-btn:hover .dg-btn-sub,
 .family button.dg-btn[aria-pressed="true"] .dg-btn-sub {
-  color: rgba(255, 255, 255, .86);
+  color: var(--accent-on-sub);
 }
 .family button.dg-btn.is-upcoming-btn {
   border-style: dashed;
@@ -2377,7 +2452,57 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 @media (max-width: 780px) {
   .quad-grid { grid-template-columns: 1fr; }
 }
+/* ===== 頁尾貓又小標與五色色點 ===== */
+.site-footer {
+  margin-top: 32px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border-soft);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 16px;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+.footer-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+.footer-cat {
+  display: block;
+  color: var(--accent);
+  opacity: .85;
+}
+.gbc-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 99px;
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+}
+.gbc-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: block;
+}
+.gbc-dot.is-nina { background: var(--gbc-nina); }
+.gbc-dot.is-momoka {
+  width: 9px;
+  height: 9px;
+  background: var(--gbc-momoka);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+.gbc-dot.is-subaru { background: var(--gbc-subaru); }
+.gbc-dot.is-tomo { background: var(--gbc-tomo); }
+.gbc-dot.is-rupa { background: var(--gbc-rupa); }
+
 @media (max-width: 580px) {
+  body::before { display: none; }
   .family { padding: 11px 12px; }
   .family button { font-size: 13.5px; padding: 7px 4px; }
   .dg-btn-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }

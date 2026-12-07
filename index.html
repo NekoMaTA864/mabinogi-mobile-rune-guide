@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="theme-color" content="#f2f4f8">
+<meta name="theme-color" content="#f1f6f8">
 <title>瑪奇 Mobile｜多功能工具站</title>
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261207-43">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261207-42">
+<link rel="stylesheet" href="styles.css?v=20261207-43">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -16,9 +17,13 @@
 <main id="main-content">
   <header class="site-header">
     <div class="masthead-rule" aria-hidden="true">
-      <svg class="masthead-sigil" width="18" height="18" viewBox="0 0 24 24" fill="none">
-        <path d="M12 2L20 12L12 22L4 12L12 2Z" stroke="currentColor" stroke-width="1.8"/>
-        <circle cx="12" cy="12" r="3" fill="currentColor"/>
+      <svg class="masthead-sigil" width="26" height="26" viewBox="0 0 32 32" fill="none">
+        <circle cx="16" cy="16" r="14.5" stroke="#85c9dc" stroke-width="1.4" opacity=".9"/>
+        <circle cx="19.5" cy="15.5" r="5.6" fill="#85c9dc" opacity=".28"/>
+        <path d="M9.5 26 C9.5 21 10.5 17 12.2 14.5 L13.4 9.6 L15.7 12.2 L17.6 8.8 L18.5 13 C20.4 13.5 21.4 14.9 21.5 16.3 C21.5 17.4 20.3 18.1 19.1 18.4 C19.3 20.5 20.8 22.8 20.5 26 Z" fill="currentColor"/>
+        <path d="M10.4 22.2 C7.2 21.2 6.2 18.2 7.8 15.8" stroke="#85c9dc" stroke-width="1.35" stroke-linecap="round"/>
+        <path d="M10.2 24 C7.5 23.8 6.2 21.8 6.8 19.4" stroke="#85c9dc" stroke-width="1.15" stroke-linecap="round" opacity=".82"/>
+        <circle cx="18.7" cy="15" r=".75" fill="#85c9dc"/>
       </svg>
     </div>
     <div class="header-top">
@@ -26,7 +31,13 @@
         <h1>瑪奇 Mobile｜多功能工具站</h1>
         <p class="header-desc">免登入純功能查詢站，整合台北時間與愛麗莎紫洞排程、S1／S0 全職業符文與養成指南、以物易物與計算機、台韓版本未來視及中文社群工具箱。</p>
       </div>
-      <button id="theme-toggle" class="tool-btn" type="button" aria-pressed="false">深色模式</button>
+      <button id="theme-toggle" class="tool-btn theme-btn" type="button" aria-pressed="false">
+        <svg class="theme-btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M7.5 8.5 L8.8 4.8 L11.5 7.4 A7.5 7.5 0 0 0 18.5 15.8 A8 8 0 1 1 7.5 8.5 Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          <path d="M16.5 4.8 L17.6 7.5 L20.2 8.6 L17.6 9.6 L16.5 12.2 L15.4 9.6 L12.8 8.6 L15.4 7.5 Z" fill="#85c9dc"/>
+        </svg>
+        <span id="theme-toggle-label">深色模式</span>
+      </button>
     </div>
 
     <nav class="primary-nav" role="tablist" aria-label="主功能分頁">
@@ -568,29 +579,48 @@
     </div>
     <div id="tool-grid" class="catalog-grid"></div>
   </section>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <svg class="footer-cat" width="26" height="16" viewBox="0 0 36 22" fill="none" aria-hidden="true">
+        <path d="M8 18 C8 12.5 12 9 18 9 C22 9 24.5 10.5 26 12 L27.6 7.6 L29.6 10.4 L31.6 8 L32.2 12.4 C33.5 13.4 34 15.2 33.4 17.2 C32.8 18.2 31 18.5 28 18.5 H10 Z" fill="currentColor"/>
+        <path d="M8.5 16.5 C4.2 15.6 2.8 12.4 4.8 9.8" stroke="#85c9dc" stroke-width="1.6" stroke-linecap="round"/>
+        <path d="M8.5 18 C4.5 18 2.2 16 2.8 13.2" stroke="#85c9dc" stroke-width="1.35" stroke-linecap="round" opacity=".8"/>
+      </svg>
+      <span class="gbc-dots" title="Togenashi Palette" aria-hidden="true">
+        <span class="gbc-dot is-nina"></span>
+        <span class="gbc-dot is-momoka"></span>
+        <span class="gbc-dot is-subaru"></span>
+        <span class="gbc-dot is-tomo"></span>
+        <span class="gbc-dot is-rupa"></span>
+      </span>
+      <span>純功能靜態查表站・所有資料皆標註查核來源</span>
+    </div>
+    <button id="back-to-top" class="tool-btn" type="button">↑ 回到頂部</button>
+  </footer>
 </main>
 
 <div id="rune-tooltip" class="rune-tooltip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="runes.js?v=20261207-42"></script>
-<script src="data/runes-s0.js?v=20261207-42"></script>
-<script src="data/class-guides.js?v=20261207-42"></script>
-<script src="data/s1-systems.js?v=20261207-42"></script>
-<script src="data/dungeons.js?v=20261207-42"></script>
-<script src="data/schedule.js?v=20261207-42"></script>
-<script src="data/tools-catalog.js?v=20261207-42"></script>
-<script src="data/barter.js?v=20261207-42"></script>
-<script src="data/roadmap.js?v=20261207-42"></script>
-<script src="modules/build-checker.js?v=20261207-42"></script>
-<script src="modules/rune-center.js?v=20261207-42"></script>
-<script src="modules/class-guide.js?v=20261207-42"></script>
-<script src="modules/dungeon-guide.js?v=20261207-42"></script>
-<script src="modules/barter-finder.js?v=20261207-42"></script>
-<script src="modules/calculators.js?v=20261207-42"></script>
-<script src="modules/roadmap-view.js?v=20261207-42"></script>
-<script src="modules/timer-board.js?v=20261207-42"></script>
-<script src="modules/toolbox.js?v=20261207-42"></script>
+<script src="runes.js?v=20261207-43"></script>
+<script src="data/runes-s0.js?v=20261207-43"></script>
+<script src="data/class-guides.js?v=20261207-43"></script>
+<script src="data/s1-systems.js?v=20261207-43"></script>
+<script src="data/dungeons.js?v=20261207-43"></script>
+<script src="data/schedule.js?v=20261207-43"></script>
+<script src="data/tools-catalog.js?v=20261207-43"></script>
+<script src="data/barter.js?v=20261207-43"></script>
+<script src="data/roadmap.js?v=20261207-43"></script>
+<script src="modules/build-checker.js?v=20261207-43"></script>
+<script src="modules/rune-center.js?v=20261207-43"></script>
+<script src="modules/class-guide.js?v=20261207-43"></script>
+<script src="modules/dungeon-guide.js?v=20261207-43"></script>
+<script src="modules/barter-finder.js?v=20261207-43"></script>
+<script src="modules/calculators.js?v=20261207-43"></script>
+<script src="modules/roadmap-view.js?v=20261207-43"></script>
+<script src="modules/timer-board.js?v=20261207-43"></script>
+<script src="modules/toolbox.js?v=20261207-43"></script>
 <script>
 (() => {
   const tabSections = {
@@ -608,6 +638,8 @@
     exchange: document.querySelector('#econ-exchange')
   };
   const themeToggle = document.querySelector('#theme-toggle');
+  const themeToggleLabel = document.querySelector('#theme-toggle-label');
+  const backToTopBtn = document.querySelector('#back-to-top');
   const themeMeta = document.querySelector('meta[name="theme-color"]');
   const toastEl = document.querySelector('#toast');
 
@@ -633,8 +665,8 @@
     const isDark = theme === 'dark';
     document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
     themeToggle.setAttribute('aria-pressed', String(isDark));
-    themeToggle.textContent = isDark ? '淺色模式' : '深色模式';
-    if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0d131d' : '#f2f4f8');
+    if (themeToggleLabel) themeToggleLabel.textContent = isDark ? '淺色模式' : '深色模式';
+    if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0b1218' : '#f1f6f8');
   }
   try {
     if (localStorage.getItem('mabi-rune-guide-theme') === 'dark') applyTheme('dark');
@@ -644,6 +676,9 @@
     applyTheme(next);
     try { localStorage.setItem('mabi-rune-guide-theme', next); } catch (_) {}
   };
+  if (backToTopBtn) {
+    backToTopBtn.onclick = () => window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
 
   function setEconSub(sub, updateHash = true) {
     if (!econViews[sub]) sub = 'barter';

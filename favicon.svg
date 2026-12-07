@@ -1,0 +1,66 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="Moonlit Nekomata">
+  <defs>
+    <linearGradient id="ring" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#3b8bf6"/>
+      <stop offset="52%" stop-color="#85c9dc"/>
+      <stop offset="100%" stop-color="#8b8cf8"/>
+    </linearGradient>
+    <radialGradient id="moonGlow" cx="62%" cy="46%" r="36%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="62%" stop-color="#e3f6fc"/>
+      <stop offset="100%" stop-color="#85c9dc" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="innerClip">
+      <circle cx="32" cy="32" r="25.5"/>
+    </clipPath>
+  </defs>
+
+  <!-- Outer blue-to-Momoka-cyan ring inspired by user avatar -->
+  <circle cx="32" cy="32" r="30.5" fill="url(#ring)"/>
+  <circle cx="32" cy="32" r="27.2" fill="#f2f7f9"/>
+  <circle cx="32" cy="32" r="25.5" fill="#091018"/>
+
+  <g clip-path="url(#innerClip)">
+    <!-- Moonlit halo & glowing full moon -->
+    <circle cx="40" cy="30" r="19" fill="url(#moonGlow)" opacity="0.55"/>
+    <circle cx="39.5" cy="30.5" r="11.5" fill="#f5fbff"/>
+
+    <!-- Seated black cat silhouette in profile facing right + subtle Nekomata twin tails -->
+    <path
+      d="M 15 58
+         C 14 50, 15.5 41, 18.5 34
+         C 19.5 31.5, 20.5 27.5, 22.8 24.5
+         L 25.5 16.2
+         L 29.5 20.5
+         L 32.8 14.5
+         L 34.4 21.8
+         C 37.8 22.6, 39.8 24.8, 40.3 27.2
+         C 40.6 28.4, 39.4 29.8, 37.6 30.2
+         C 36.2 30.5, 34.8 30.9, 34.8 32.5
+         C 34.8 35.5, 37.8 39.5, 38.6 44.5
+         C 39.3 48.8, 37.5 53.5, 35.5 58 Z"
+      fill="#070b10"
+      stroke="#85c9dc"
+      stroke-width="1.35"
+      stroke-linejoin="round"
+    />
+    <!-- Subtle Nekomata split twin-tail silhouette curling bottom-left -->
+    <path
+      d="M 17 48 C 11.5 46, 9.5 40.5, 12.2 36.2"
+      fill="none"
+      stroke="#85c9dc"
+      stroke-width="2"
+      stroke-linecap="round"
+    />
+    <path
+      d="M 16.5 51.5 C 12 51, 9.5 47.5, 10.2 43.2"
+      fill="none"
+      stroke="#85c9dc"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      opacity="0.78"
+    />
+    <!-- Tiny luminous eye glint -->
+    <circle cx="35.6" cy="25.2" r="1.05" fill="#85c9dc"/>
+  </g>
+</svg>
