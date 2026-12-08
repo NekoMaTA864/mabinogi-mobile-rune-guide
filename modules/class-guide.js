@@ -222,13 +222,21 @@ window.ClassGuide = (() => {
   function renderCommunityNotes(notes) {
     const { el } = app;
     const details = el('details', 'rules-collapse community-notes');
-    details.append(el('summary', '', '巴哈 S1 玩家心得'));
+    const hasYt = notes.some(n => /youtu(\.be|be\.com)/i.test(n.url || ''));
+    const hasBaha = notes.some(n => /gamer\.com\.tw/i.test(n.url || ''));
+    const summaryLabel = hasYt && hasBaha
+      ? '台服 S1 玩家實測與心得'
+      : hasYt ? 'YouTube S1 玩家實測心得' : '巴哈 S1 玩家心得';
+    details.append(el('summary', '', summaryLabel));
     for (const note of notes) {
       const section = el('section', 'community-note');
       const points = el('ul');
       for (const point of note.points) points.append(el('li', '', point));
-      const source = el('a', 'community-note-source', `巴哈｜${note.label}`);
+      const prefix = note.sourcePrefix || (/youtu(\.be|be\.com)/i.test(note.url || '') ? 'YouTube' : '巴哈');
+      const source = el('a', 'community-note-source', `${prefix}｜${note.label}`);
       source.href = note.url;
+      source.target = '_blank';
+      source.rel = 'noopener noreferrer';
       section.append(el('h3', '', note.title), points, source);
       details.append(section);
     }

@@ -40,7 +40,7 @@ window.DungeonGuide = (() => {
   ];
 
   // 9 篇副本各自對應專屬水墨貓又姿勢（桌機展開卡右上角顯示，多選並排不重複；flip 讓貓面朝左望向標題）
-  const CAT_VER = '20261207-52';
+  const CAT_VER = '20261208-01';
   const DUNGEON_CATS = {
     'bari-cavern': { file: 'nekomata-stretch.png', flip: true },
     'bari-temple': { file: 'nekomata-crouch.png', flip: true },
