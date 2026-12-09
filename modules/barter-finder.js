@@ -4,7 +4,8 @@ window.BarterFinder = (() => {
   let activeTown = '全部';
   let activeCat = '全部';
   let direction = 'all'; // 'all' | 'give' | 'get'
-  let activeShopSection = 'all'; // 'all' | 'weekly' | 'myhome' | 'tokens' | 'currencies'
+  const defaultShopSection = 'weekly';
+  let activeShopSection = defaultShopSection;
 
   let searchInput, dirGroup, townGroup, catGroup, countEl, tableBody;
   let lifeRoot, gatherRoot;
@@ -387,7 +388,7 @@ window.BarterFinder = (() => {
   }
 
   function setShopSection(section) {
-    activeShopSection = shopSections.some(item => item.id === section) ? section : 'all';
+    activeShopSection = shopSections.some(item => item.id === section) ? section : defaultShopSection;
     shopFilterGroup.querySelectorAll('.filter-chip').forEach(button => {
       button.setAttribute('aria-pressed', String(button.dataset.section === activeShopSection));
     });
