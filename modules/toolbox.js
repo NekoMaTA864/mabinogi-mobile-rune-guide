@@ -8,15 +8,15 @@ window.Toolbox = (() => {
   let wbTabs, wbTitle, wbLink, wbFrame, wbReload, wbToggle, wbBody;
   let shortcutsBox, catFilters, toolCount, toolGrid;
 
-  const categories = ['符文與配裝', '即時與黑洞', '物資與製作', 'MML 音樂', '新手與日常', '桌面工具'];
+  const categories = ['符文與配裝', '即時與黑洞', '物資與製作', '新手與日常', '版本與機率', 'MML 音樂', '桌面工具'];
 
   function renderFeaturedShortcuts() {
     if (!shortcutsBox || typeof FEATURED_SHORTCUTS === 'undefined') return;
     const { el } = app;
     shortcutsBox.replaceChildren();
-    for (const grp of FEATURED_SHORTCUTS) {
-      const wrap = el('div', 'shortcut-group');
-      wrap.append(el('div', 'shortcut-group-title', grp.group));
+    for (const [index, grp] of FEATURED_SHORTCUTS.entries()) {
+      const wrap = index === 0 ? el('section', 'shortcut-group') : el('details', 'lookup-detail shortcut-group');
+      wrap.append(el(index === 0 ? 'h3' : 'summary', 'shortcut-group-title', grp.group));
       const grid = el('div', `shortcut-grid cols-${grp.items.length}`);
       for (const item of grp.items) {
         const a = el('a', 'shortcut-btn');
@@ -24,9 +24,7 @@ window.Toolbox = (() => {
         a.target = '_blank';
         a.rel = 'noopener noreferrer';
 
-        const top = el('div', 'shortcut-top');
-        top.append(el('strong', 'shortcut-title', `${item.title} ↗`), el('span', 'rc-tag is-live', item.source));
-        a.append(top, el('span', 'shortcut-desc', item.desc));
+        a.append(el('strong', '', `${item.title} ↗`), el('span', 'panel-meta', item.source));
         grid.append(a);
       }
       wrap.append(grid);
@@ -50,7 +48,7 @@ window.Toolbox = (() => {
     wbTabs.querySelectorAll('.filter-chip').forEach(btn => {
       btn.setAttribute('aria-pressed', String(btn.dataset.toolId === tool.id));
     });
-    wbTitle.textContent = `來源：${tool.name}（${tool.url}）`;
+    wbTitle.textContent = tool.name;
     wbLink.href = tool.url;
     wbFrame.title = tool.name;
     wbFrame.src = tool.url;
@@ -78,45 +76,29 @@ window.Toolbox = (() => {
     const { el } = app;
     const list = COMMUNITY_TOOLS.filter(t => t.category === activeCategory);
 
-    toolCount.textContent = `目前分類「${activeCategory}」共 ${list.length} 個網站（所有工具版權均歸原開發者所有）`;
+    toolCount.textContent = `${list.length} 項工具`;
     toolGrid.replaceChildren();
 
     const frag = document.createDocumentFragment();
     for (const t of list) {
-      const card = el('article', 'rune-card');
-
-      const head = el('div', 'rc-head');
-      head.append(el('h3', 'rc-title', t.name));
-      card.append(head);
-
-      const tags = el('div', 'rc-tags');
-      if (t.s1Status) {
-        const cls = t.s1Status.includes('S1 支援') || t.s1Status.includes('即時')
-          ? 'rc-tag is-verified'
-          : t.s1Status.includes('S1') ? 'rc-tag is-draft' : 'rc-tag';
-        tags.append(el('span', cls, t.s1Status));
-      }
-      for (const tg of (t.tags || [])) {
-        tags.append(el('span', tg === '可站內預覽' ? 'rc-tag is-live' : 'rc-tag', tg));
-      }
-      card.append(tags);
-
-      card.append(el('p', 'rc-effect', t.desc));
-
-      const actions = el('div', 'tool-card-actions');
-      const openA = el('a', 'action-link', '開啟網站 ↗');
+      const card = el('article', 'tool-directory-row');
+      const head = el('div', 'tool-directory-name');
+      const openA = el('a', '', `${t.name} ↗`);
       openA.href = t.url;
       openA.target = '_blank';
       openA.rel = 'noopener noreferrer';
-      actions.append(openA);
+      const heading = el('h3', '');
+      heading.append(openA);
+      head.append(heading);
+      if (t.s1Status) head.append(el('span', 'panel-meta', t.s1Status));
+      card.append(head, el('p', '', t.desc));
 
       if (t.embeddable) {
         const prevBtn = el('button', 'tool-btn', '站內預覽');
         prevBtn.type = 'button';
         prevBtn.onclick = () => loadEmbedTool(t.id, true);
-        actions.append(prevBtn);
+        card.append(prevBtn);
       }
-      card.append(actions);
       frag.append(card);
     }
     toolGrid.append(frag);

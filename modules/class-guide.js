@@ -124,99 +124,72 @@ window.ClassGuide = (() => {
     if (updateHash) app.syncHash();
   }
 
-  function renderS1Systems() {
-    if (!systemsRoot || typeof S1_SYSTEM_GUIDES === 'undefined') return;
+  function makeSourceLinks(sources) {
     const { el } = app;
-    const data = S1_SYSTEM_GUIDES;
+    const links = el('div', 'reference-links');
+    for (const source of sources) {
+      const a = el('a', '', source.label + ' ↗');
+      a.href = source.url;
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      links.append(a);
+    }
+    return links;
+  }
+
+  function renderS1Systems() {
+    const { el } = app;
     systemsRoot.replaceChildren();
+    const sections = Object.values(S1_SYSTEM_GUIDES);
+    for (const system of sections) {
+      const article = el('article', 'lookup-row');
+      const heading = el('div', 'lookup-head');
+      heading.append(el('h3', '', system.title), el('span', 'panel-meta', system.status));
+      article.append(heading, el('p', '', system.summary));
 
-    // ① 聖騎士變身與 5 格聖物
-    const sec1 = el('section', 'sys-section');
-    const h1 = el('div', 'sys-section-head');
-    h1.append(el('h2', '', data.paladin.title), el('p', 'panel-meta', data.paladin.subtitle));
-    const g1 = el('div', 'two-col-cards');
-    g1.style.marginBottom = '0';
-    for (const c of data.paladin.cards) {
-      const card = el('div', 'guide-card');
-      card.append(el('h3', '', c.heading));
+      const details = el('details', 'lookup-detail');
+      details.append(el('summary', '', system.detailLabel));
       const ul = el('ul');
-      for (const item of c.items) ul.append(el('li', '', item));
-      card.append(ul);
-      g1.append(card);
-    }
-    sec1.append(h1, g1);
-
-    // ② 8★ 超越刻印與記憶刻印防呆
-    const sec2 = el('section', 'sys-section');
-    const h2 = el('div', 'sys-section-head');
-    h2.append(el('h2', '', data.transcendence.title), el('p', 'panel-meta', data.transcendence.subtitle));
-
-    const priGrid = el('div', 'priority-grid');
-    for (const p of data.transcendence.priorityOrder) {
-      const pc = el('div', 'priority-card');
-      const pt = el('div', 'priority-top');
-      pt.append(el('span', 'spec-rank', p.rank), el('strong', '', p.slot));
-      pc.append(pt, el('p', 'priority-desc', p.reason));
-      priGrid.append(pc);
-    }
-
-    const tblWrap = el('div', 'rw-table-wrap');
-    const tbl = el('table', 'rw-table');
-    const thead = tbl.createTHead();
-    const hr = thead.insertRow();
-    for (const col of ['超越階段', '適用部位', '所需精華', '所需裝飾', '消耗金幣']) {
-      const th = el('th', '', col);
-      th.scope = 'col';
-      hr.append(th);
-    }
-    const tb = tbl.createTBody();
-    for (const r of data.transcendence.costRows) {
-      const tr = tb.insertRow();
-      tr.append(
-        el('td', '', r.stage),
-        el('td', '', r.target),
-        el('td', 'num-col', r.essence),
-        el('td', '', r.ornament),
-        el('td', 'num-col', r.gold)
-      );
-    }
-    tblWrap.append(tbl);
-
-    const memCard = el('div', 'guide-card');
-    memCard.append(el('h3', '', '記憶刻印換裝防呆與符文之語連動'));
-    const memUl = el('ul');
-    for (const tip of data.transcendence.memoryTips) memUl.append(el('li', '', tip));
-    memCard.append(memUl);
-
-    sec2.append(h2, priGrid, tblWrap, memCard);
-
-    // ③ 職業大師徽章與精靈痕跡／秘藥
-    const sec3 = el('section', 'sys-section');
-    const h3 = el('div', 'sys-section-head');
-    h3.append(el('h2', '', data.mastery.title), el('p', 'panel-meta', data.mastery.subtitle));
-    const g3 = el('div', 'sys-three-grid');
-    for (const c of data.mastery.cards) {
-      const card = el('div', 'guide-card sys-flex-card');
-      card.append(el('h3', '', c.heading));
-      const ul = el('ul');
-      for (const item of c.items) ul.append(el('li', '', item));
-      card.append(ul);
-      if (c.link) {
-        const aWrap = el('div', 'tool-card-actions');
-        aWrap.style.marginTop = 'auto';
-        aWrap.style.paddingTop = '10px';
-        const a = el('a', 'action-link', c.link.label);
-        a.href = c.link.url;
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        aWrap.append(a);
-        card.append(aWrap);
+      for (const point of system.points) ul.append(el('li', '', point));
+      details.append(ul);
+      if (system.costs) {
+        const costs = el('dl', 'system-costs');
+        for (const cost of system.costs) {
+          costs.append(el('dt', '', cost.slot));
+          const steps = el('dd');
+          steps.append(el('span', '', '傳說＋｜' + cost.plus), el('span', '', '傳說＋＋｜' + cost.plusPlus));
+          costs.append(steps);
+        }
+        details.append(costs);
       }
-      g3.append(card);
+      details.append(makeSourceLinks(system.sources));
+      article.append(details);
+      systemsRoot.append(article);
     }
-    sec3.append(h3, g3);
+  }
 
-    systemsRoot.append(sec1, sec2, sec3);
+  function renderMasterBadge(job, preview) {
+    const { el } = app;
+    const note = S1_MASTER_BADGE_NOTES[job];
+    const box = el('details', 'rules-collapse master-badge');
+    const title = el('span', '', '職業大師徽章');
+    const summary = el('summary');
+    const status = preview ? '台服尚未開放' : note?.status || '台服專屬效果待實機';
+    summary.append(title, el('span', 'panel-meta', status));
+    box.append(summary);
+
+    const body = el('div', 'master-badge-body');
+    if (!preview) {
+      body.append(el('p', '', note?.effect || '裝上後可強化或替換該職的一項被動。進階效果可在裝備前後比對職業技能頁。'));
+      if (note?.use) body.append(el('p', '', note.use));
+      body.append(el('p', 'panel-meta', S1_MASTER_BADGE_UNLOCK));
+      body.append(el('p', 'panel-meta', '換裝時先解鎖目標徽章，確認是同職業，並逐項比對性能改善預覽的強化與符文。'));
+      body.append(makeSourceLinks(note?.source ? [note.source, S1_UPDATE_SOURCE] : [S1_UPDATE_SOURCE]));
+    } else {
+      body.append(el('p', '', '台服推出此職業後，再核對被動效果與艾頓商店的兌換。'));
+    }
+    box.append(body);
+    return box;
   }
 
   function renderCommunityNotes(notes) {
@@ -280,7 +253,7 @@ window.ClassGuide = (() => {
     };
     tools.append(jumpRuneBtn, shareBtn);
     head.append(titleWrap, tools);
-    panel.append(head);
+    panel.append(head, renderMasterBadge(job, data.status === 'kr_preview'));
     if (data.communityNotes?.length) panel.append(renderCommunityNotes(data.communityNotes));
 
     // 6 大養成模組格線（2×3 對稱卡片）

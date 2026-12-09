@@ -1,22 +1,29 @@
 // 模組 5：台韓版本未來視（改版時間軸對照、暗黑術士／騎士預覽、S1→S2 規劃與時裝入口）
 window.RoadmapView = (() => {
   let app = null;
-  let filterMode = 'all'; // 'all' | 'upcoming'
+  let filterMode = 'current';
 
   let filterBar, timelineEl, classesGrid, tipsList, fashionGrid;
 
   const filters = [
-    { id: 'all', label: '全部改版歷程' },
-    { id: 'upcoming', label: '僅看台服尚未開放（未來視）' }
+    { id: 'current', label: '台服近況與下一步' },
+    { id: 'history', label: '台服已開放' },
+    { id: 'upcoming', label: '台服尚未開放' },
+    { id: 'kr-only', label: '韓服最新公告' }
   ];
 
   function renderTimeline() {
     const { el } = app;
-    const list = ROADMAP_MILESTONES.filter(m => filterMode === 'all' || m.status === 'upcoming');
+    const list = ROADMAP_MILESTONES.filter(m => {
+      if (filterMode === 'current') return m.status === 'current' || m.status === 'upcoming';
+      if (filterMode === 'history') return m.status === 'current' || m.status === 'released';
+      return m.status === filterMode;
+    });
+    if (filterMode === 'history') list.reverse();
     timelineEl.replaceChildren();
 
     for (const m of list) {
-      const card = el('article', `roadmap-card is-${m.status}`);
+      const card = el('article', `lookup-row is-${m.status}`);
 
       const head = el('div', 'rm-head');
       const badgeCls = m.status === 'current'
@@ -24,28 +31,34 @@ window.RoadmapView = (() => {
         : m.status === 'released' ? 'rc-tag is-verified' : 'rc-tag is-draft';
       head.append(
         el('span', badgeCls, m.statusLabel),
-        el('span', 'rm-dates', `台服：${m.twDate} ｜ ${m.krRef}`)
+        el('span', 'rm-dates', m.status === 'kr-only' ? m.krRef : `台服 ${m.twDate}`)
       );
 
       const title = el('h3', 'rm-title', m.title);
+      const details = el('details', 'lookup-detail');
+      details.append(el('summary', '', m.status === 'kr-only' ? '公告與來源' : '版本細節與來源'));
       const ul = el('ul', 'rm-list');
-      for (const h of m.highlights) {
+      for (const h of [m.krRef, ...m.highlights.slice(1)]) {
+        if (m.status === 'kr-only' && h === m.krRef) continue;
         ul.append(el('li', '', h));
       }
 
-      card.append(head, title, ul);
+      card.append(head, title, el('p', '', m.highlights[0]));
+      details.append(ul);
       if (Array.isArray(m.links) && m.links.length) {
-        const actions = el('div', 'tool-card-actions');
-        actions.style.marginTop = '10px';
+        const actions = el('div', 'reference-links');
         for (const item of m.links) {
-          const a = el('a', 'action-link', item.label);
+          const a = el('a', '', item.label);
           a.href = item.url;
-          a.target = '_blank';
-          a.rel = 'noopener noreferrer';
+          if (!item.url.startsWith('#')) {
+            a.target = '_blank';
+            a.rel = 'noopener noreferrer';
+          }
           actions.append(a);
         }
-        card.append(actions);
+        details.append(actions);
       }
+      card.append(details);
       timelineEl.append(card);
     }
   }

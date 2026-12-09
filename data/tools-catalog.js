@@ -1,8 +1,27 @@
-// 瑪奇 Mobile 中文社群工具箱目錄（2026-12-04 實地驗證各站子頁 URL）
-// FEATURED_SHORTCUTS: 精選 6 大熱門特色功能一鍵直達（外觀紙娃娃 3＋配裝模擬 3，3＋3 對稱）
+// 瑪奇 Mobile 社群工具與官方查詢入口
 // embeddable: true 代表可於「站內沙盒工作台」嘗試 iframe 載入，一律附原作者網址與新分頁降級按鈕。
 
 const FEATURED_SHORTCUTS = [
+  {
+    group: "機率、開放條件與公告",
+    items: [
+      {
+        title: "查刻印與寶石官方機率",
+        source: "NEXON NOW 台服",
+        url: "https://now.nexon.com/service/mabimobile-tw"
+      },
+      {
+        title: "查副本和商店怎麼解鎖",
+        source: "瑪奇Mobile Wiki DB",
+        url: "https://mabinogimobile.nipponhashi.com/guides/unlock-gates/"
+      },
+      {
+        title: "查台服遊戲更新日誌",
+        source: "NEXON 台服",
+        url: "https://tw.nexon.com/mabinogimobile/home/news/update"
+      }
+    ]
+  },
   {
     group: "外觀與紙娃娃",
     items: [
@@ -60,7 +79,7 @@ const COMMUNITY_TOOLS = [
     category: "符文與配裝",
     s1Status: "S0 客戶端校對（待更 S1）",
     tags: ["客戶端圖鑑", "採用率", "戰力榜", "黑洞"],
-    desc: "台服最完整的綜合入口：逐字符文圖鑑、30 天職業採用趨勢、42 萬+ 角色排行、市場、紙娃娃與 MML 搜尋。",
+    desc: "查台服符文原文、角色排行、市場和紙娃娃。",
     embeddable: false
   },
   {
@@ -70,7 +89,7 @@ const COMMUNITY_TOOLS = [
     category: "符文與配裝",
     s1Status: "S1 支援（韓翻中）",
     tags: ["Tier 表", "S0/S1/S2", "韓中切換"],
-    desc: "收錄 S0／S1／S2 全賽季符文與各職業 Tier 表，支援部位、品階篩選與翻譯錯誤回報。",
+    desc: "依賽季和部位找符文，對照韓中名稱與各職搭配。",
     embeddable: false
   },
   {
@@ -80,7 +99,7 @@ const COMMUNITY_TOOLS = [
     category: "符文與配裝",
     s1Status: "S1 預覽（暫譯）",
     tags: ["10 格模擬", "戰力精算", "分享連結"],
-    desc: "10 格符文＋21 格寶石配裝戰力模擬器，支援透明公式明細、社群榜單、傳送門倒數與 S1 機制指南。",
+    desc: "試算 10 格符文與 21 格寶石，查看公式並分享配裝。",
     embeddable: false
   },
   {
@@ -90,7 +109,7 @@ const COMMUNITY_TOOLS = [
     category: "符文與配裝",
     s1Status: "S1 支援（台服 19 職）",
     tags: ["單流派參考", "10 格沙盒", "16 屬性複選", "免登入"],
-    desc: "台服 S1 19 職打王單流派速查（附韓服排行與台服技改來源），內建「符文庫・自由搭配」10 格沙盒、一鍵隱藏缺陷與 16 屬性 AND 篩選（註：最大值加總偶有漏算覺醒／疊層，實戰數值仍以遊戲為主）。",
+    desc: "找台服打王流派，或用屬性複選和 10 格沙盒試配。",
     embeddable: false
   },
   {
@@ -137,6 +156,42 @@ const COMMUNITY_TOOLS = [
   },
 
   // ===== 物資與製作（多款純靜態工具支援站內沙盒預覽） =====
+  {
+    id: "official-probability",
+    name: "台服 NEXON NOW",
+    url: "https://now.nexon.com/service/mabimobile-tw",
+    category: "版本與機率",
+    s1Status: "台服官方",
+    desc: "查符文晉階、刻印重設、寶石雕琢與商品機率。",
+    embeddable: false
+  },
+  {
+    id: "alice-patches",
+    name: "台服改版與維護紀錄",
+    url: "https://mabinogimobile.nipponhashi.com/patches/",
+    category: "版本與機率",
+    s1Status: "繁中整理",
+    desc: "按日期回查台服改版、維護與活動，附對應官方公告。",
+    embeddable: false
+  },
+  {
+    id: "moanogi-updates",
+    name: "摩亞奇・跨服版本對照",
+    url: "https://moanogi.vercel.app/zh/guide/updates/",
+    category: "版本與機率",
+    s1Status: "台港澳／韓／日",
+    desc: "看不同伺服器何時開放同一項內容，並跳原文查證。",
+    embeddable: false
+  },
+  {
+    id: "yenyen-barter",
+    name: "瑪奇 Mobile 繁中資料庫",
+    url: "https://mabi.yenyen.dev/",
+    category: "物資與製作",
+    s1Status: "繁中查表",
+    desc: "依 NPC、地區或品名查交換材料、產出與每日限購。",
+    embeddable: false
+  },
   {
     id: "exchange-guide",
     name: "瑪奇mobile物資兌換手冊",
@@ -216,6 +271,15 @@ const COMMUNITY_TOOLS = [
   },
 
   // ===== 新手與日常 =====
+  {
+    id: "alice-unlock",
+    name: "台服內容解鎖總表",
+    url: "https://mabinogimobile.nipponhashi.com/guides/unlock-gates/",
+    category: "新手與日常",
+    s1Status: "台服 S1",
+    desc: "商店或副本沒出現時，查角色等級、主線及引導任務門檻。",
+    embeddable: false
+  },
   {
     id: "mabi-life",
     name: "Mabi-Life 新手冒險手冊",

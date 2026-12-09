@@ -34,10 +34,11 @@ const ROADMAP_MILESTONES = [
     krRef: "韓服 2025/09/25（S1 開季）",
     title: "Season 1「光之神話！聖騎士」大型改版",
     highlights: [
-      "等級上限提升至 85，開放主線第 3 章、聖騎士變身與 5 格聖物、職業大師徽章與新主城艾明馬夏。",
+      "等級上限提升至 85，開放主線第 3 章、聖騎士變身、職業大師徽章與新主城艾明馬夏。",
       "開放秘術地下城，導入黃星 2★～8★ 傳說／神話符文（262 顆台服實機已核對）、覺醒／缺陷機制、記憶刻印與 8★ 飾品符文之語。",
       "註：巴里深淵已於 12/2 開放、暗黑術士預告 12/16；塔巴勒塔斯團本、超越刻印與團本唯一防具（蒼白閃光／搖曳之火）為後續版本。"
-    ]
+    ],
+    links: [{ label: "台服 S1 更新日誌 ↗", url: "https://tw.nexon.com/mabinogimobile/home/news/update/3586805" }]
   },
   {
     id: "tw-bari-abyss",
@@ -52,14 +53,14 @@ const ROADMAP_MILESTONES = [
       "三王開荒重點：留意同色球處理、異空間互動機制與回場拆水晶節奏（韓服首日素材供開荒對照，實際數值依台服體驗為準）。"
     ],
     links: [
-      { label: "韓服巴里三王攻略 ↗", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
-      { label: "韓服首日實戰影片 ↗", url: "https://www.youtube.com/watch?v=WDyfOkVUaT8" }
+      { label: "台服巴里開放公告 ↗", url: "https://erinn.tw/notices/3582716" },
+      { label: "站內｜巴里三區機制速查", url: "#tab=dungeons&ids=bari-cavern,bari-temple,bari-altar" }
     ]
   },
   {
     id: "future-dark-warlock",
     status: "upcoming",
-    statusLabel: "已公告日期",
+    statusLabel: "台服官方預告",
     twDate: "2026/12/16（已預告）",
     krRef: "韓服 2025/10/16（開季 +3 週）",
     title: "新轉職：暗黑術士（治癒師系列第 4 職）",
@@ -68,6 +69,7 @@ const ROADMAP_MILESTONES = [
       "飾品分流為「束縛＋墮落＋狂氣（泛用常駐憑依）」與「深淵＋奈落＋祭司長（堆憑依高點）」；實裝後優先核對 3 技標籤、1／4 技速度吃法及 6 技是否解除憑依（不套用韓服 S2 8/13 改動）。"
     ],
     links: [
+      { label: "台服官方｜S1 暗黑術士預告 ↗", url: "https://tw.nexon.com/mabinogimobile/20261125s1/" },
       { label: "首發技能機制（Ggyu 1:31）↗", url: "https://www.youtube.com/watch?v=bwX8tcvy01U&t=91s" },
       { label: "滿層絕招示範（Ggyu 8:26）↗", url: "https://www.youtube.com/watch?v=bwX8tcvy01U&t=506s" },
       { label: "韓服 10/27 技能實測模板 ↗", url: "https://mabinogimobile.nexon.com/Community/Tip/3199019" }
@@ -82,7 +84,12 @@ const ROADMAP_MILESTONES = [
     title: "塔巴勒塔斯 8 人團本、超越刻印與團本唯一防具",
     highlights: [
       "新增 8 人團隊副本「塔巴勒塔斯」，實裝巨神碎片唯一防具「蒼白閃光」與「搖曳之火」（台服 11/25 圖鑑尚未收錄）。",
-      "同步開放 8★「超越刻印（傳說 → 傳說++）」強化系統，8★ 傳說飾品每超越 1 階額外獲得 +1.5% 最終傷害。"
+      "韓服初次開放只到傳說＋；傳說＋＋隨 2025/11/27 日誌推出。兩階台服日期均待公告。"
+    ],
+    links: [
+      { label: "站內｜塔巴勒塔斯機制預覽", url: "#tab=dungeons&id=tabartas-raid" },
+      { label: "韓服官方｜11/13 團本與傳說＋ ↗", url: "https://mabinogimobile.nexon.com/News/Update/3219468" },
+      { label: "韓服官方｜11/27 傳說＋＋ ↗", url: "https://mabinogimobile.nexon.com/News/Update/3272485" }
     ]
   },
   {
@@ -95,19 +102,34 @@ const ROADMAP_MILESTONES = [
     highlights: [
       "歸屬於「戰士系列」，手持塔盾與長柄武器，兼顧前排承傷、破防與隊伍士氣／治療輔助。",
       "韓服後期主流為「波動之刃（125 實戰）」或「遺忘+／無限（145 高點）」＋遙遠之光＋壓倒／細膩／解決者+。"
-    ]
+    ],
+    links: [{ label: "韓服官方｜騎士首發 ↗", url: "https://mabinogimobile.nexon.com/News/Update/3428325" }]
   },
   {
     id: "future-s2",
     status: "upcoming",
     statusLabel: "台服未來視",
     twDate: "待台服公告",
-    krRef: "韓服 2026/06（Season 2 光與暗）",
+    krRef: "韓服 2026/06/25",
     title: "Season 2「光與暗」大型賽季",
     highlights: [
       "等級上限提升至 100，符文星級上限由 8★ 擴展至 10★。",
       "引入「魔導抗性／魔導壓力」副本檢定與倫達深淵、卡布拉克等終局團隊副本。"
-    ]
+    ],
+    links: [{ label: "韓服官方｜S2 光與暗 ↗", url: "https://mabinogimobile.nexon.com/Events2026/0625/Update_Season2" }]
+  },
+  {
+    id: "kr-s3",
+    status: "kr-only",
+    statusLabel: "韓服公告",
+    twDate: "未公布",
+    krRef: "韓服 2026/12/17 預定更新",
+    title: "韓服 Season 3「龍之血」",
+    highlights: [
+      "12/03 開放韓服事前登錄，更新日為 12/17。",
+      "此項是韓服最新進度。台服仍處 S1，台服時程以台服公告為準。"
+    ],
+    links: [{ label: "韓服官方｜S3 事前登錄與更新日 ↗", url: "https://mabinogimobile.nexon.com/events2026/1203/PreReservation_Season3" }]
   }
 ];
 
@@ -131,7 +153,7 @@ const UPCOMING_CLASSES = [
 const S1_TO_S2_TIPS = [
   "S1 開放初期先穩拿 8★ 核心武器與 3 顆職業關鍵飾品，再逐步補齊覺醒防具與 8★ 徽章。",
   "舊白星 6★ 傳說（如「絢爛」徽章、滿等千把劍）在過渡期數值常優於新版 6★ 菁英，未湊齊 8★ 畢業前勿急著全拆。",
-  "S1 裝備基底與高強化等級可透過「性能改善」保留至新基底，放心投資高潛力基底與核心刻印。",
+  "換裝前先確認性能改善的部位、稀有度與預覽結果，把強化與刻印資源留給會長期使用的裝備。",
   "展望 S2（10★ 符文與魔導抗性檢定）時，建議預留金幣、催化劑與德卡，避免在過渡裝上過度洗詞條。"
 ];
 

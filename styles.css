@@ -1451,6 +1451,53 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   gap: 12px;
   margin-bottom: 22px;
 }
+.lookup-row {
+  min-width: 0;
+  padding: 12px 2px;
+  border-bottom: 1px solid var(--border-soft);
+}
+.lookup-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 2px 12px;
+}
+.lookup-row h3, .lookup-section h3 { margin: 0; font-size: 16px; }
+.lookup-row p, .master-badge-body p { margin: 4px 0; }
+.lookup-detail > summary,
+.master-badge > summary {
+  cursor: pointer;
+  padding-block: 5px;
+  color: var(--link);
+  font-weight: 650;
+}
+.lookup-detail > ul {
+  margin: 4px 0 8px;
+  padding-left: 20px;
+}
+.lookup-section { margin-bottom: 10px; }
+.lookup-section > div { margin-block: 8px 12px; }
+.reference-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 14px;
+  margin: 8px 0 2px;
+  overflow-wrap: anywhere;
+}
+.master-badge > summary .panel-meta {
+  display: inline-block;
+  margin: 0 0 0 9px;
+}
+.system-costs {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 7px 12px;
+  padding: 9px 12px;
+  background: var(--surface-sub);
+  font-size: 14px;
+}
+.system-costs dt { font-weight: 700; }
+.system-costs dd { display: grid; gap: 2px; margin: 0; }
 .roadmap-card {
   min-width: 0;
   background: var(--card-bg);
@@ -1716,6 +1763,7 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   gap: 7px;
 }
 .shortcut-group-title {
+  margin: 0;
   font-size: 13px;
   font-weight: 700;
   color: var(--muted);
@@ -1739,6 +1787,26 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   text-decoration: none;
   color: var(--text);
   transition: border-color .14s ease, background-color .14s ease;
+}
+.shortcut-group[open] .shortcut-grid { margin-top: 6px; }
+.shortcut-btn > .panel-meta { margin: 0; }
+#tool-grid {
+  display: block;
+}
+.tool-directory-row {
+  display: grid;
+  grid-template-columns: minmax(175px, 1fr) minmax(0, 2fr) auto;
+  align-items: baseline;
+  gap: 4px 14px;
+  padding: 9px 0;
+  border-top: 1px solid var(--border-soft);
+}
+.tool-directory-row h3, .tool-directory-row p { margin: 0; font-size: 14px; }
+@media (max-width: 620px) {
+  .tool-directory-row { grid-template-columns: minmax(0, 1fr); }
+  .tool-directory-row .tool-btn { justify-self: start; }
+  .system-costs { grid-template-columns: minmax(0, 1fr); }
+  .system-costs dd + dt { border-top: 1px solid var(--border-soft); padding-top: 7px; }
 }
 .shortcut-btn:hover {
   border-color: var(--accent);

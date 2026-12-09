@@ -19,7 +19,7 @@
   - `index.html`、`styles.css`
   - `runes.js`（S1 280 顆、開季／季末兩套 21 職表、`s1StageDiffs`、別名與 16 組符文之語）、`data/runes-s0.js`（S0 110 顆、19 職）
   - `data/class-guides.js`（全 21 職 S1 Lv.85 六大養成模組、17 張等級卡、分列實戰循環與 6 職巴哈 S1 心得）
-  - `data/s1-systems.js`（聖騎士變身＆5 格聖物、8★ 超越＆記憶刻印、職業大師徽章＆精靈痕跡／秘藥）
+  - `data/s1-systems.js`（S1 系統速查、韓服超越刻印兩階成本、職業大師徽章共用條件與已查證被動）
   - `data/dungeons.js`（深淵與團本機制懶人包 9 篇：巴里 3 區、格里斯貝恩、白魅魔、塔巴勒塔斯前瞻、S0 瑪斯 3 區封存）
   - `data/schedule.js`、`data/barter.js`、`data/roadmap.js`、`data/tools-catalog.js`
   - `modules/timer-board.js`、`modules/rune-center.js`、`modules/class-guide.js`、`modules/dungeon-guide.js`、`modules/build-checker.js`、`modules/barter-finder.js`、`modules/calculators.js`、`modules/roadmap-view.js`、`modules/toolbox.js`
