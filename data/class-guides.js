@@ -674,6 +674,8 @@ const CLASS_GROWTH_GUIDES = {
       sources: [
         { label: "韓服 S1 雷鳴階段與木樁", url: "https://www.youtube.com/watch?v=LsWIVhJrtJI&t=402s" },
         { label: "韓服 S1 魔法師手順", url: "https://theqoo.net/mabinogi/4087115736" },
+        { label: "台服 4.8w 魔法師 13 秒白魔（快技隕石連發）", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3989" },
+        { label: "台服魔法師 3 技常駐觸發 8★ 雪山", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=4001" },
       ]
     },
     communityNotes: [
@@ -685,6 +687,15 @@ const CLASS_GROWTH_GUIDES = {
         ],
         label: "なつはくえい · 11/30 半自動實測留言",
         url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3769"
+      },
+      {
+        title: "山崩隕石連發與 8★ 雪山常駐｜12/09 台服實測",
+        points: [
+          "4.8 萬戰力台服魔法師實測「山崩+／隕石+／霜刺+」配置 13 秒速通白魔；開大招後想連續砸出多顆隕石，核心在於堆高「快速技能」與「施法速度」。",
+          "另有台服玩家實測確認，魔法師 3 技冰刺／霜刺可無限常駐觸發 8★ 冰霜防具「雪山」（+16% 追擊機率），抽到時可納入後期畢業防具候選。"
+        ],
+        label: "巴哈魔法師專區 · 12/09 速通與雪山實測",
+        url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3989"
       }
     ],
     engravingReset: {
@@ -1032,6 +1043,7 @@ const CLASS_GROWTH_GUIDES = {
       sources: [
         { label: "台服治癒師生命連結與防護", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1856" },
         { label: "韓服 S1 治癒師手順", url: "https://theqoo.net/mabinogi/4087117159" },
+        { label: "Raymond S1 治癒師配裝懶人包（12/08）", url: "https://www.youtube.com/watch?v=MkRvoRD_cNc" },
       ]
     },
     communityNotes: [
@@ -1043,6 +1055,15 @@ const CLASS_GROWTH_GUIDES = {
         ],
         label: "白弦、迷因貓 · 12/01 符文心得",
         url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3805"
+      },
+      {
+        title: "台服 S1 治癒師配裝懶人包｜五部位選配時間軸",
+        points: [
+          "Raymond遊戲頻道 12/08 釋出繁中 S1 治癒師完整配裝解說，依序涵蓋職業定位（00:00）、防具符文（00:46）、武器（05:03）、徽章（08:10）、飾品（10:47）與符文稜鏡（15:51）。",
+          "配裝時可對照本站主補（2／3／5 技）與兼輸出（1／3／5 技）雙向特化，依隊伍血線壓力在輔助冷卻與輸出傷害之間彈性調整。"
+        ],
+        label: "Raymond遊戲頻道 · 12/08 S1 治癒師攻略",
+        url: "https://www.youtube.com/watch?v=MkRvoRD_cNc"
       }
     ],
     engravingReset: {
@@ -1323,9 +1344,32 @@ const CLASS_GROWTH_GUIDES = {
         { label: "韓服首發技能", url: "https://mabinogimobile.nexon.com/News/Update/3181933" },
         { label: "首發技能機制（Ggyu 1:31）", url: "https://www.youtube.com/watch?v=bwX8tcvy01U&t=91s" },
         { label: "滿層絕招示範（Ggyu 8:26）", url: "https://www.youtube.com/watch?v=bwX8tcvy01U&t=506s" },
+        { label: "韓服 S1 全符文實測與連段（Ggyu 10/16）", url: "https://www.youtube.com/watch?v=C-Ou55c8jD4" },
+        { label: "韓服 S1 召喚物攻速 3 技流（Ggyu 10/19）", url: "https://www.youtube.com/watch?v=rTPi3WK0gZE" },
         { label: "韓服 10/27 技能實測模板", url: "https://mabinogimobile.nexon.com/Community/Tip/3199019" },
+        { label: "台服 12/16 暗黑術士當主職討論", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=4003" },
       ]
     },
+    communityNotes: [
+      {
+        title: "韓服 S1 實測雙流派｜常駐憑依 vs 召喚物攻速 3 技",
+        points: [
+          "Ggyu 韓服 S1 首發實測（10/16）完整拆解技能改造與寶石（01:20）、配裝（02:36）、連段木樁（05:58）與團本實戰（09:26），示範束縛／墮落／狂氣常駐憑依與高爆發軸。",
+          "後續 10/19 另測出「召喚物攻速流」無限 3 技配法，實測攻速對召喚物頻率的影響（05:43）及該流派不推薦「祭司長」的原因（12:36）。以上皆為韓服 S1 首發環境，台服 12/16 上線後仍須複核實際版本，不套用韓服 S2 8/13 改動。"
+        ],
+        label: "Ggyu · 韓服 S1 首發全符文與連段實測",
+        url: "https://www.youtube.com/watch?v=C-Ou55c8jD4"
+      },
+      {
+        title: "12/16 台服轉職前瞻｜手動取向與開服囤貨要點",
+        points: [
+          "台服 12/09 討論提醒：暗黑術士屬高操作回報職業，手動控憑依層數與耗血上限高，但自動與手動落差明顯，不像大劍等老牌職容易站樁輕鬆打。",
+          "預計 12/16 轉職的玩家（歸屬治癒師系、武器為儀式短劍）可先留存巴里「深淵的魔石」（開服直換 900 魔石暗黑術士飾品壺）與「精靈痕跡」（重衝職業 Lv.65 大師徽章）；8★ 防具記憶庫全角通用，但基底後續需轉智力向布衣。"
+        ],
+        label: "巴哈暗黑術士討論 · 12/09 轉職整備",
+        url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=4003"
+      }
+    ],
     engravingReset: {
       offenseT0: ["暴擊", "追擊"],
       offenseT1: ["連擊強化", "強擊強化", "技能威力"],
@@ -1496,8 +1540,20 @@ const CLASS_GROWTH_GUIDES = {
         { label: "台服紅藍換拍與連段", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=2937" },
         { label: "韓服 S1 轉換／腳步手順", url: "https://theqoo.net/mabinogi/4087117159" },
         { label: "韓服 S1 轉換+／腳步+ 配裝示範（1:37:18）", url: "https://www.youtube.com/watch?v=lDk4HfzJfK4&t=5838s" },
+        { label: "台服 S1 舞者飾品表（C.K.魁桑 02:36）", url: "https://www.youtube.com/watch?v=v1v8CMvgvqk&t=156s" },
       ]
     },
+    communityNotes: [
+      {
+        title: "轉換+／腳步+ 位移環境對策與過渡建議",
+        points: [
+          "S1 舞者傷害上限主流為「轉換+／腳步+／喝采+」（1 技轉紅接強化 3 技），但高頻位移在狹窄或密集地板環境（如巴里深淵術士＋魔方）容易誤踩傷害或打斷輸出節奏。",
+          "開季飾品若仍為 6★／7★ 混星、或強制位移導致實戰掉傷嚴重，可先以「蝴蝶+／清爽+」體系穩打，待 8★ 主力飾品湊齊成套再透過記憶刻印切換；註：截至 12/10 台服尚無同機體「遺忘+ vs 劍舞+」實測對照。"
+        ],
+        label: "C.K.魁桑與巴哈整理 · 12/10 S1 實戰備註",
+        url: "https://www.youtube.com/watch?v=v1v8CMvgvqk&t=156s"
+      }
+    ],
     engravingReset: {
       offenseT0: ["暴擊", "連擊強化"],
       offenseT1: ["追擊", "快速技能", "技能威力"],
@@ -1839,8 +1895,20 @@ const CLASS_GROWTH_GUIDES = {
       sources: [
         { label: "台服格鬥家接技", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=2473" },
         { label: "韓服 S1 空翻踢手順", url: "https://theqoo.net/mabinogi/4087117159" },
+        { label: "台服 Lv.85 S1 格鬥家手動實戰（阿凡）", url: "https://www.youtube.com/watch?v=czmY_PLVKxY" },
       ]
     },
+    communityNotes: [
+      {
+        title: "台服 S1 手動實戰與 8★ 防具聯動要點",
+        points: [
+          "台服 Lv.85 手動實戰展示前進+貼身、破防條壓制與空翻踢連段手感；深淵與團本建議手控迎擊減冷卻，日常與狩獵場再交給自動。",
+          "防具聯動提醒：8★「幻影+」需搭配武器「無意識 ★6」提供穩定恐懼才能吃滿增傷；尚無穩定恐懼來源時，單刷可先留「巨人之臂」補護甲破壞。日常短戰「獵人」覆蓋率優於需 50 次施技疊滿的「蒼翠巨木」，長戰王房再切蒼翠巨木實測。"
+        ],
+        label: "阿凡的遊戲頻道 · 11/29 台服 S1 實戰與防具對照",
+        url: "https://www.youtube.com/watch?v=czmY_PLVKxY"
+      }
+    ],
     engravingReset: {
       offenseT0: ["暴擊", "強擊強化"],
       offenseT1: ["連擊強化", "追擊", "技能威力", "破防"],
