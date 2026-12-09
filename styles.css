@@ -1159,238 +1159,146 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 }
 
 /* ===== 查表分組小表系統（商店每週必買／貨幣／漁夫／自動採集） ===== */
-.econ-kpi-bar {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 10px;
-  margin: 0 0 18px;
-}
-.econ-kpi-card {
-  background: var(--surface-sub);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  padding: 11px 14px;
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-.econ-kpi-card.is-total {
-  background: var(--gold-soft);
-  border-color: var(--gold-border);
-}
-.econ-kpi-label {
-  font-size: 12.5px;
-  font-weight: 700;
+.econ-budget {
+  margin: 0;
+  border-block: 1px solid var(--border-soft);
+  padding: 9px 0;
+  font-size: 13px;
   color: var(--muted);
 }
-.econ-kpi-card.is-total .econ-kpi-label {
-  color: var(--gold-text);
+.econ-budget summary {
+  cursor: pointer;
+  line-height: 1.55;
 }
-.econ-kpi-val {
-  font-size: 19px;
-  font-weight: 700;
+.econ-budget summary span {
+  margin-inline: 4px 8px;
+}
+.econ-budget summary strong {
   color: var(--text);
+  font-size: 15px;
   font-variant-numeric: tabular-nums;
-  line-height: 1.25;
+  white-space: nowrap;
 }
-.econ-kpi-card.is-total .econ-kpi-val {
-  color: var(--gold-text);
+.econ-budget-breakdown {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 24px;
+  margin: 10px 0 0 17px;
 }
-.econ-kpi-sub {
-  font-size: 12px;
-  color: var(--muted);
-  line-height: 1.4;
+.econ-budget-breakdown dd {
+  margin: 2px 0 0;
+  color: var(--text);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.econ-budget p {
+  margin: 8px 0 0 17px;
 }
 
 .econ-sheet-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 18px;
-  margin-top: 18px;
+  display: grid;
+  gap: 26px;
+  margin-top: 20px;
 }
 .econ-sheet {
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  background: var(--card-bg);
-  overflow: hidden;
+  min-width: 0;
+  border-bottom: 1px solid var(--border-soft);
 }
 .econ-sheet-head {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 8px 14px;
-  padding: 10px 15px;
-  background: var(--ukiyo-indigo);
-  color: var(--accent-on);
-}
-[data-theme="dark"] .econ-sheet-head {
-  background: #173445;
-  color: #f4f3ee;
-  border-bottom: 1px solid rgba(133, 201, 220, .22);
-}
-.econ-sheet.is-token .econ-sheet-head,
-.econ-sheet.is-life .econ-sheet-head {
-  background: var(--ukiyo-pine);
-}
-[data-theme="dark"] .econ-sheet.is-token .econ-sheet-head,
-[data-theme="dark"] .econ-sheet.is-life .econ-sheet-head {
-  background: #1a3f32;
-  border-bottom-color: rgba(77, 184, 140, .25);
-}
-.econ-sheet.is-currency .econ-sheet-head,
-.econ-sheet.is-gather .econ-sheet-head {
-  background: #5a4622;
-}
-[data-theme="dark"] .econ-sheet.is-currency .econ-sheet-head,
-[data-theme="dark"] .econ-sheet.is-gather .econ-sheet-head {
-  background: #3d3017;
-  border-bottom-color: rgba(226, 186, 98, .25);
+  gap: 3px 12px;
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--border);
 }
 .econ-sheet-title {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 16px;
   font-weight: 700;
-  letter-spacing: .01em;
-  color: inherit;
-}
-.econ-sheet-badge {
-  font-size: 12.5px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  padding: 2px 10px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, .18);
-  color: inherit;
-  white-space: nowrap;
-}
-.econ-sheet-sub {
-  padding: 8px 15px;
-  font-size: 13px;
-  line-height: 1.55;
-  color: var(--muted);
-  background: var(--surface-sub);
-  border-bottom: 1px solid var(--border-soft);
-}
-.econ-sheet-callout {
-  padding: 9px 15px;
-  font-size: 13.5px;
-  line-height: 1.6;
   color: var(--text);
-  background: var(--live-bg);
-  border-bottom: 1px solid var(--border-soft);
-  border-left: 4px solid var(--live-border);
 }
-.econ-sheet-wrap {
-  overflow-x: auto;
-  -webkit-overflow-scrolling: touch;
+.econ-sheet-total {
+  color: var(--muted);
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+}
+.econ-sheet-sub,
+.econ-sheet-callout,
+.econ-sheet-foot {
+  padding: 8px 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--muted);
+}
+.econ-sheet-callout strong,
+.econ-sheet-foot strong {
+  color: var(--text);
 }
 .econ-sheet-table {
   width: 100%;
+  table-layout: fixed;
   border-collapse: collapse;
   font-size: 13.5px;
   font-variant-numeric: tabular-nums;
 }
 .econ-sheet-table th,
 .econ-sheet-table td {
-  padding: 9px 12px;
+  padding: 9px 10px;
   border-bottom: 1px solid var(--border-soft);
-  border-right: 1px solid var(--border-soft);
   text-align: left;
   vertical-align: top;
-  line-height: 1.5;
-}
-.econ-sheet-table th:last-child,
-.econ-sheet-table td:last-child {
-  border-right: none;
+  line-height: 1.55;
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .econ-sheet-table thead th {
   background: var(--surface-head);
   color: var(--text);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 700;
-  border-bottom: 1px solid var(--border);
-  white-space: nowrap;
-}
-.econ-sheet-table tbody tr:nth-child(even) td {
-  background: rgba(127, 127, 127, .035);
-}
-[data-theme="dark"] .econ-sheet-table tbody tr:nth-child(even) td {
-  background: rgba(255, 255, 255, .02);
 }
 .econ-sheet-table tbody tr:last-child td {
-  border-bottom: none;
+  border-bottom: 0;
 }
-.econ-sheet-table tbody tr.is-today td {
+.econ-sheet-table tbody tr.is-today {
   background: var(--gold-soft);
 }
-
-/* 欄寬對齊（讓上下堆疊的分組小表像試算表般整齊對齊） */
-.econ-sheet-table.is-shop-grid { min-width: 720px; }
-.econ-sheet-table.is-shop-grid th:nth-child(1) { width: 15%; }
+.econ-sheet-table.is-shop-grid th:nth-child(1) { width: 25%; }
 .econ-sheet-table.is-shop-grid th:nth-child(2) { width: 18%; }
-.econ-sheet-table.is-shop-grid th:nth-child(3) { width: 23%; }
-.econ-sheet-table.is-shop-grid th:nth-child(4) { width: 17%; }
-.econ-sheet-table.is-shop-grid th:nth-child(5) { width: 27%; }
-
-.econ-sheet-table.is-token-grid { min-width: 640px; }
+.econ-sheet-table.is-shop-grid th:nth-child(3) { width: 14%; }
+.econ-sheet-table.is-shop-grid th:nth-child(4) { width: 18%; }
+.econ-sheet-table.is-shop-grid th:nth-child(5) { width: 25%; }
 .econ-sheet-table.is-token-grid th:nth-child(1) { width: 28%; }
-.econ-sheet-table.is-token-grid th:nth-child(2) { width: 18%; }
-.econ-sheet-table.is-token-grid th:nth-child(3) { width: 16%; }
-.econ-sheet-table.is-token-grid th:nth-child(4) { width: 38%; }
-
-.econ-sheet-table.is-currency-grid { min-width: 560px; }
-.econ-sheet-table.is-currency-grid th:nth-child(1) { width: 15%; }
+.econ-sheet-table.is-token-grid th:nth-child(2),
+.econ-sheet-table.is-token-grid th:nth-child(3) { width: 17%; }
+.econ-sheet-table.is-currency-grid th:nth-child(1) { width: 17%; }
 .econ-sheet-table.is-currency-grid th:nth-child(2) { width: 28%; }
-.econ-sheet-table.is-currency-grid th:nth-child(3) { width: 57%; }
-
-.econ-sheet-table.is-fisher-grid { min-width: 620px; }
-.econ-sheet-table.is-fisher-grid th:nth-child(1) { width: 20%; }
-.econ-sheet-table.is-fisher-grid th:nth-child(2) { width: 16%; }
-.econ-sheet-table.is-fisher-grid th:nth-child(3) { width: 32%; }
-.econ-sheet-table.is-fisher-grid th:nth-child(4) { width: 32%; }
-
-.econ-sheet-table.is-gather-grid { min-width: 660px; }
-.econ-sheet-table.is-gather-grid th:nth-child(1) { width: 13%; }
-.econ-sheet-table.is-gather-grid th:nth-child(2) { width: 26%; }
+.econ-sheet-table.is-fisher-grid th:nth-child(1),
+.econ-sheet-table.is-fisher-grid th:nth-child(2) { width: 20%; }
+.econ-sheet-table.is-gather-grid th:nth-child(1) { width: 24%; }
+.econ-sheet-table.is-gather-grid th:nth-child(2) { width: 14%; }
 .econ-sheet-table.is-gather-grid th:nth-child(3) { width: 17%; }
-.econ-sheet-table.is-gather-grid th:nth-child(4) { width: 21%; }
-.econ-sheet-table.is-gather-grid th:nth-child(5) { width: 23%; }
 
 .econ-cell-main {
   font-weight: 700;
   color: var(--text);
-  margin-bottom: 4px;
+}
+.econ-cell-meta,
+.econ-cost-sub {
+  font-size: 12.5px;
+  color: var(--muted);
 }
 .econ-cost-sub {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--gold-text);
-  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
 }
-.econ-multiline {
+.econ-sheet-table .econ-multiline {
   white-space: pre-line;
-  font-size: 13px;
-  line-height: 1.5;
-  color: var(--text);
 }
 .econ-trigger-pill {
-  display: inline-block;
-  padding: 2px 8px;
-  border-radius: 5px;
-  font-size: 12.5px;
   font-weight: 700;
-  background: var(--gold-soft);
-  border: 1px solid var(--gold-border);
-  color: var(--gold-text);
-}
-.econ-sheet-foot {
-  padding: 9px 15px;
-  background: var(--surface-sub);
-  border-top: 1px solid var(--border-soft);
-  font-size: 13px;
-  line-height: 1.6;
-  color: var(--muted);
+  color: var(--text);
 }
 .econ-sheet-foot p {
   margin: 0;
@@ -1398,21 +1306,55 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 .econ-sheet-foot p + p {
   margin-top: 4px;
 }
-.econ-sheet-foot strong {
-  color: var(--text);
-}
 
 @media (max-width: 760px) {
-  .econ-kpi-bar {
-    grid-template-columns: 1fr;
+  .econ-sheet-stack {
+    gap: 22px;
   }
-  .econ-sheet-head {
-    padding: 9px 12px;
+  .econ-sheet-table,
+  .econ-sheet-table tbody {
+    display: block;
   }
-  .econ-sheet-title {
+  .econ-sheet-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .econ-sheet-table tbody tr {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 3px 12px;
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border-soft);
+  }
+  .econ-sheet-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+  .econ-sheet-table td {
+    display: block;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+  .econ-sheet-table td:first-child {
+    grid-column: 1 / -1;
     font-size: 14.5px;
   }
+  .econ-sheet-table .note-text,
+  .econ-sheet-table.is-shop-grid td:nth-child(4),
+  .econ-sheet-table.is-fisher-grid td:nth-child(3),
+  .econ-sheet-table.is-currency-grid td:nth-child(2),
+  .econ-sheet-table.is-gather-grid td:last-child {
+    grid-column: 1 / -1;
+  }
+  .econ-sheet-table .note-text {
+    color: var(--muted);
+  }
 }
+
 
 /* ===== 計算機卡片與 KPI（Phase 3） ===== */
 .calc-grid {

@@ -503,8 +503,7 @@ const NPC_SHOP_GROUPS = [
   {
     id: "weekly-core",
     filterKey: "weekly",
-    title: "每週必買 ①｜日常門票、免費領取與每角色補貨",
-    subtitle: "每角色獨立額度會隨上方「角色數」倍增試算。",
+    title: "日常門票與補貨",
     items: [
       {
         name: "商城精選・每日免費商品",
@@ -583,8 +582,7 @@ const NPC_SHOP_GROUPS = [
   {
     id: "weekly-utility",
     filterKey: "weekly",
-    title: "每週必買 ②｜淨化聖水、回聲笛共鳴板與船艦／召喚椅材料",
-    subtitle: "標註「伺服器」者同伺服器共用額度，固定 ×1 不隨角色數倍增。",
+    title: "聖水、共鳴板與製作材料",
     items: [
       {
         name: "聖水 ×1",
@@ -651,8 +649,8 @@ const NPC_SHOP_GROUPS = [
   {
     id: "weekly-myhome-parts",
     filterKey: "myhome",
-    title: "每週必買 ③｜My Home 家具製作零件（伺服器共用）",
-    subtitle: "裝飾分數達 1,900 解鎖「零件+」、5,500 解鎖「高級零件」；真的很缺可用以物易物或釣魚機率補。",
+    title: "My Home 製作零件",
+    subtitle: "裝飾分數 1,900 解鎖零件+，5,500 解鎖高級零件。也可透過以物易物或釣魚補充。",
     items: [
       {
         name: "高級裝飾製作零件 ×1",
@@ -695,8 +693,7 @@ const NPC_SHOP_GROUPS = [
   {
     id: "weekly-myhome-saplings",
     filterKey: "myhome",
-    title: "每週必買 ④｜My Home 造景類家具幼苗（伺服器共用）",
-    subtitle: "專門用於製作 My Home 造景類家具，四種幼苗全清每週共 185,000 金幣。",
+    title: "My Home 造景幼苗",
     items: [
       {
         name: "圓葉幼苗 ×1",
@@ -751,8 +748,7 @@ const NPC_SHOP_GROUPS = [
   {
     id: "once-unlock",
     filterKey: "myhome",
-    title: "單次解鎖｜生活 3 級設計圖與家園功能裝置（不計入週預算）",
-    subtitle: "學會或解鎖一次即可永久受用，固定不計入每週常態金幣試算。",
+    title: "生活設備與家園解鎖",
     items: [
       {
         name: "生活設備設計圖（加工台／製作台 3 級）",

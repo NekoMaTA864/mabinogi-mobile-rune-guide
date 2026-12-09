@@ -8,17 +8,17 @@ window.BarterFinder = (() => {
 
   let searchInput, dirGroup, townGroup, catGroup, countEl, tableBody;
   let lifeRoot, gatherRoot;
-  let multInput, shopFilterGroup, shopGroupsRoot, goldTotalEl;
+  let multInput, shopFilterGroup, shopGroupsRoot, goldTotalEl, perCharacterGoldEl, serverGoldEl;
 
   const towns = ['全部', '提爾克納', '杜加德走廊', '杜巴頓', '班克爾', '艾明馬夏', '庫漢'];
   const cats = ['全部', '3 級設計圖', '催化劑與聖水', '生活材料', '戰鬥消耗品'];
   const dirs = [
-    { id: 'all', label: '搜尋全部欄位' },
-    { id: 'give', label: '手上有材料（查投入）' },
-    { id: 'get', label: '想換此產物（查目標）' }
+    { id: 'all', label: '全部欄位' },
+    { id: 'give', label: '查投入' },
+    { id: 'get', label: '查產物' }
   ];
   const shopSections = [
-    { id: 'all', label: '全部區塊' },
+    { id: 'all', label: '全部' },
     { id: 'weekly', label: '每週必買' },
     { id: 'myhome', label: 'My Home 與解鎖' },
     { id: 'tokens', label: '貨幣與代幣' },
@@ -27,6 +27,19 @@ window.BarterFinder = (() => {
 
   const numFmt = new Intl.NumberFormat('zh-Hant');
   const normalizeQuery = text => text.toLowerCase().replace(/煉/g, '鍊');
+
+  function appendSheetTable(wrap, table) {
+    // Preserve table semantics when narrow layouts reflow the rows with CSS grid.
+    table.setAttribute('role', 'table');
+    for (const section of table.children) section.setAttribute('role', 'rowgroup');
+    for (const row of table.rows) {
+      row.setAttribute('role', 'row');
+      for (const cell of row.cells) {
+        cell.setAttribute('role', cell.tagName === 'TH' ? 'columnheader' : 'cell');
+      }
+    }
+    wrap.append(table);
+  }
 
   function getTaipeiWeekdayName() {
     try {
@@ -89,10 +102,7 @@ window.BarterFinder = (() => {
       lifeRoot.replaceChildren();
       const card = el('article', 'econ-sheet is-life');
       const head = el('div', 'econ-sheet-head');
-      head.append(
-        el('h3', 'econ-sheet-title', '生活技能每週衝等與每日愛心幣（庫漢漁夫＆貓商人）'),
-        el('span', 'econ-sheet-badge', '5 主城佈告欄 ＋ 茶類經驗加成')
-      );
+      head.append(el('h3', 'econ-sheet-title', '生活週常與每日交魚'));
       card.append(head);
 
       const tip = el('div', 'econ-sheet-callout');
@@ -103,7 +113,7 @@ window.BarterFinder = (() => {
       const tbl = el('table', 'econ-sheet-table is-fisher-grid');
       const thead = el('thead');
       const hr = el('tr');
-      for (const label of ['星期（台北時間）', '庫漢漁夫需要魚種', '推薦釣場', '每日交魚獎勵']) {
+      for (const label of ['庫漢漁夫需要魚種', '星期（台北時間）', '推薦釣場', '每日交魚獎勵']) {
         const th = el('th', '', label);
         th.scope = 'col';
         hr.append(th);
@@ -125,11 +135,11 @@ window.BarterFinder = (() => {
         const needTd = el('td', 'num-col', row.need);
         const spotTd = el('td', 'econ-multiline', row.spots.join('\n'));
         const rewTd = el('td', 'note-text', row.reward);
-        tr.append(dayTd, needTd, spotTd, rewTd);
+        tr.append(needTd, dayTd, spotTd, rewTd);
         tbody.append(tr);
       }
       tbl.append(tbody);
-      wrap.append(tbl);
+      appendSheetTable(wrap, tbl);
       card.append(wrap);
 
       const foot = el('div', 'econ-sheet-foot');
@@ -148,10 +158,7 @@ window.BarterFinder = (() => {
       gatherRoot.replaceChildren();
       const card = el('article', 'econ-sheet is-gather');
       const head = el('div', 'econ-sheet-head');
-      head.append(
-        el('h3', 'econ-sheet-title', '自動採集跳板對照表（鎖定稀有副產物集中掛採）'),
-        el('span', 'econ-sheet-badge', `共 ${AUTO_GATHER_GUIDE.rows.length} 條掛採路線`)
-      );
+      head.append(el('h3', 'econ-sheet-title', '自動採集對照表'));
       card.append(head);
 
       const sub = el('div', 'econ-sheet-sub', AUTO_GATHER_GUIDE.intro);
@@ -161,7 +168,7 @@ window.BarterFinder = (() => {
       const tbl = el('table', 'econ-sheet-table is-gather-grid');
       const thead = el('thead');
       const hr = el('tr');
-      for (const label of ['生活分類', '目標採集材料', '推薦地圖', '推薦位置', '鎖定指定道具（黃金／稀有）']) {
+      for (const label of ['目標採集材料', '生活分類', '推薦地圖', '推薦位置', '鎖定指定道具（黃金／稀有）']) {
         const th = el('th', '', label);
         th.scope = 'col';
         hr.append(th);
@@ -180,11 +187,11 @@ window.BarterFinder = (() => {
         const spotTd = el('td', 'note-text', row.spot);
         const trigTd = el('td');
         trigTd.append(el('span', 'econ-trigger-pill', row.trigger));
-        tr.append(grpTd, matTd, mapTd, spotTd, trigTd);
+        tr.append(matTd, grpTd, mapTd, spotTd, trigTd);
         tbody.append(tr);
       }
       tbl.append(tbody);
-      wrap.append(tbl);
+      appendSheetTable(wrap, tbl);
       card.append(wrap);
 
       const foot = el('div', 'econ-sheet-foot');
@@ -214,35 +221,9 @@ window.BarterFinder = (() => {
     }
     const totalGold = perCharGold + serverGold;
 
-    // 頂部 3 格金幣預算摘要條
-    goldTotalEl.replaceChildren();
-    const kpiItems = [
-      {
-        label: `每角色限購小計（×${mult} 角色）`,
-        value: `${numFmt.format(perCharGold)} 金幣`,
-        sub: '吉爾摩生皮／蜘蛛網 ＋ 蜂蠟等每角色額度'
-      },
-      {
-        label: '同伺服器共用（固定 ×1）',
-        value: `${numFmt.format(serverGold)} 金幣`,
-        sub: '聖水、共鳴板、砂紙、My Home 零件與幼苗'
-      },
-      {
-        label: `每週已知金幣總預算（${mult} 角色）`,
-        value: `${numFmt.format(totalGold)} 金幣`,
-        sub: '不含單次解鎖、免費與浮動標價項目',
-        highlight: true
-      }
-    ];
-    for (const k of kpiItems) {
-      const box = el('div', k.highlight ? 'econ-kpi-card is-total' : 'econ-kpi-card');
-      box.append(
-        el('div', 'econ-kpi-label', k.label),
-        el('div', 'econ-kpi-val', k.value),
-        el('div', 'econ-kpi-sub', k.sub)
-      );
-      goldTotalEl.append(box);
-    }
+    goldTotalEl.textContent = `${numFmt.format(totalGold)} 金幣`;
+    perCharacterGoldEl.textContent = `${numFmt.format(perCharGold)} 金幣（${mult} 角色）`;
+    serverGoldEl.textContent = `${numFmt.format(serverGold)} 金幣`;
 
     // 分組表格渲染
     shopGroupsRoot.replaceChildren();
@@ -263,10 +244,9 @@ window.BarterFinder = (() => {
       const head = el('div', 'econ-sheet-head');
       head.append(el('h3', 'econ-sheet-title', group.title));
 
-      let badgeText = '依實機／免費';
-      if (group.id === 'once-unlock') badgeText = '單次解鎖・不計入週預算';
-      else if (groupGold > 0) badgeText = `本組週計 ${numFmt.format(groupGold)} 金幣`;
-      head.append(el('span', 'econ-sheet-badge', badgeText));
+      if (groupGold > 0) {
+        head.append(el('span', 'econ-sheet-total', `週計 ${numFmt.format(groupGold)} 金幣`));
+      }
       sheet.append(head);
 
       if (group.subtitle) {
@@ -277,7 +257,7 @@ window.BarterFinder = (() => {
       const tbl = el('table', 'econ-sheet-table is-shop-grid');
       const thead = el('thead');
       const hr = el('tr');
-      for (const label of ['次數與歸屬', '需要道具／單價', '兌換道具', '城市／NPC', '說明']) {
+      for (const label of ['兌換道具', '需要道具／單價', '限購', '城市／NPC', '說明']) {
         const th = el('th', '', label);
         th.scope = 'col';
         hr.append(th);
@@ -296,12 +276,10 @@ window.BarterFinder = (() => {
 
         // 1. 次數與歸屬
         const cadTd = el('td');
-        const scopeCls = scope === 'per-char' ? 'rc-tag is-live'
-          : scope === 'server' ? 'rc-tag is-draft' : 'rc-tag';
         const scopeTxt = item.scopeLabel || (scope === 'server' ? '伺服器共用' : scope === 'once' ? '單次限購' : '每角色');
         cadTd.append(
           el('div', 'econ-cell-main', item.cadence),
-          el('span', scopeCls, scopeTxt)
+          el('span', 'econ-cell-meta', scopeTxt)
         );
 
         // 2. 需要道具／單價（加試算小計）
@@ -314,12 +292,8 @@ window.BarterFinder = (() => {
 
         // 3. 兌換道具 ＋ 優先度標籤
         const nameTd = el('td');
-        const priCls = item.priority === '必拿' ? 'rc-tag is-verified'
-          : item.priority === '生活優先' ? 'rc-tag is-draft' : 'rc-tag';
-        nameTd.append(
-          el('div', 'econ-cell-main', item.name),
-          el('span', priCls, item.priority)
-        );
+        nameTd.append(el('div', 'econ-cell-main', item.name));
+        if (item.priority === '必拿') nameTd.append(el('span', 'econ-cell-meta', '必拿'));
 
         // 4. 城市／NPC
         const npcTd = el('td', 'econ-multiline', item.npc || '—');
@@ -327,12 +301,12 @@ window.BarterFinder = (() => {
         // 5. 說明
         const noteTd = el('td', 'note-text', item.note);
 
-        tr.append(cadTd, costTd, nameTd, npcTd, noteTd);
+        tr.append(nameTd, costTd, cadTd, npcTd, noteTd);
         tbody.append(tr);
       }
 
       tbl.append(tbody);
-      wrap.append(tbl);
+      appendSheetTable(wrap, tbl);
       sheet.append(wrap);
       shopGroupsRoot.append(sheet);
     }
@@ -342,10 +316,7 @@ window.BarterFinder = (() => {
       for (const group of TOKEN_EXCHANGE_GROUPS) {
         const sheet = el('article', 'econ-sheet is-token');
         const head = el('div', 'econ-sheet-head');
-        head.append(
-          el('h3', 'econ-sheet-title', group.title),
-          el('span', 'econ-sheet-badge', `共 ${group.rows.length} 項`)
-        );
+        head.append(el('h3', 'econ-sheet-title', group.title));
         sheet.append(head);
 
         const wrap = el('div', 'econ-sheet-wrap');
@@ -373,7 +344,7 @@ window.BarterFinder = (() => {
           tbody.append(tr);
         }
         tbl.append(tbody);
-        wrap.append(tbl);
+        appendSheetTable(wrap, tbl);
         sheet.append(wrap);
         shopGroupsRoot.append(sheet);
       }
@@ -383,10 +354,7 @@ window.BarterFinder = (() => {
     if ((activeShopSection === 'all' || activeShopSection === 'currencies') && typeof CURRENCY_GUIDE_DATA !== 'undefined') {
       const sheet = el('article', 'econ-sheet is-currency');
       const head = el('div', 'econ-sheet-head');
-      head.append(
-        el('h3', 'econ-sheet-title', '遊戲主要幣種速查（7 大貨幣定位與避坑）'),
-        el('span', 'econ-sheet-badge', '新手／回鍋速查')
-      );
+      head.append(el('h3', 'econ-sheet-title', '幣種速查'));
       sheet.append(head);
 
       const wrap = el('div', 'econ-sheet-wrap');
@@ -412,10 +380,18 @@ window.BarterFinder = (() => {
         tbody.append(tr);
       }
       tbl.append(tbody);
-      wrap.append(tbl);
+      appendSheetTable(wrap, tbl);
       sheet.append(wrap);
       shopGroupsRoot.append(sheet);
     }
+  }
+
+  function setShopSection(section) {
+    activeShopSection = shopSections.some(item => item.id === section) ? section : 'all';
+    shopFilterGroup.querySelectorAll('.filter-chip').forEach(button => {
+      button.setAttribute('aria-pressed', String(button.dataset.section === activeShopSection));
+    });
+    renderShopCalc();
   }
 
   function init(ctx) {
@@ -432,6 +408,8 @@ window.BarterFinder = (() => {
     shopFilterGroup = document.querySelector('#shop-section-filters');
     shopGroupsRoot = document.querySelector('#shop-groups-root');
     goldTotalEl = document.querySelector('#shop-gold-total');
+    perCharacterGoldEl = document.querySelector('#shop-gold-per-character');
+    serverGoldEl = document.querySelector('#shop-gold-server');
 
     for (const d of dirs) {
       const b = app.el('button', 'filter-chip', d.label);
@@ -480,9 +458,8 @@ window.BarterFinder = (() => {
         b.dataset.section = s.id;
         b.setAttribute('aria-pressed', String(s.id === activeShopSection));
         b.onclick = () => {
-          activeShopSection = s.id;
-          shopFilterGroup.querySelectorAll('.filter-chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.section === s.id)));
-          renderShopCalc();
+          setShopSection(s.id);
+          app.syncHash();
         };
         shopFilterGroup.append(b);
       }
@@ -496,5 +473,5 @@ window.BarterFinder = (() => {
     renderShopCalc();
   }
 
-  return { init };
+  return { init, setShopSection, getShopSection: () => activeShopSection };
 })();
