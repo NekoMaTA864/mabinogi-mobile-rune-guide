@@ -2879,6 +2879,86 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 .dg-src-link { color: var(--link); font-weight: 600; text-decoration: none; }
 .dg-src-link:hover { text-decoration: underline; }
 
+.dg-quick-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+  line-height: 1.55;
+  text-align: left;
+}
+.dg-quick-table caption {
+  padding-bottom: 7px;
+  color: var(--accent);
+  font-weight: 700;
+  text-align: left;
+}
+.dg-quick-table th,
+.dg-quick-table td {
+  padding: 9px 12px;
+  border-bottom: 1px solid var(--border-soft);
+  vertical-align: top;
+}
+.dg-quick-table th { background: var(--surface-sub); }
+.dg-quick-table th:first-child { width: 6em; }
+.dg-quick-table th:nth-child(2) { width: 33%; }
+.dg-quick-room span {
+  display: inline-block;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--surface-sub);
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.dg-quick-table .is-boss .dg-quick-room span {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.dg-quick-action { font-weight: 650; }
+.dg-detail {
+  border: 1px solid var(--border-soft);
+  border-radius: 7px;
+}
+.dg-detail summary {
+  padding: 9px 12px;
+  cursor: pointer;
+  color: var(--link);
+  font-weight: 650;
+}
+.dg-detail summary:hover { background: var(--surface-sub); }
+.dg-detail-content {
+  display: grid;
+  gap: 10px;
+  padding: 3px 12px 12px;
+}
+
+@media (max-width: 620px) {
+  .dg-quick-table,
+  .dg-quick-table caption,
+  .dg-quick-table tbody { display: block; }
+  .dg-quick-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .dg-quick-table tbody tr {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: start;
+    gap: 4px 8px;
+    padding: 9px 2px;
+    border-top: 1px solid var(--border-soft);
+  }
+  .dg-quick-table tbody tr:last-child { border-bottom: 1px solid var(--border-soft); }
+  .dg-quick-table td { padding: 0; border: 0; }
+  .dg-quick-cue { color: var(--muted); }
+  .dg-quick-action { grid-column: 1 / -1; }
+}
+
 @media (max-width: 860px) {
   .schedule-split, .calc-grid, .two-col-cards, .growth-grid, .extras-cols, .sys-three-grid { grid-template-columns: minmax(0, 1fr); }
   .dg-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }

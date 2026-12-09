@@ -184,6 +184,54 @@ window.DungeonGuide = (() => {
     }
   }
 
+  function renderQuickTable(d) {
+    const { el } = app;
+    const table = el('table', 'dg-quick-table');
+    table.setAttribute('role', 'table');
+    table.append(el('caption', '', '三房速查'));
+    const head = el('thead');
+    head.setAttribute('role', 'rowgroup');
+    const headings = el('tr');
+    headings.setAttribute('role', 'row');
+    for (const label of ['房間', '看到什麼', '立刻做什麼']) {
+      const th = el('th', '', label);
+      th.scope = 'col';
+      th.setAttribute('role', 'columnheader');
+      headings.append(th);
+    }
+    head.append(headings);
+    table.append(head);
+
+    const body = el('tbody');
+    body.setAttribute('role', 'rowgroup');
+    for (const { room, cue, action } of d.quickRows) {
+      const row = el('tr', room === '王房' ? 'is-boss' : '');
+      row.setAttribute('role', 'row');
+      const cells = [
+        el('td', 'dg-quick-room'),
+        el('td', 'dg-quick-cue', cue),
+        el('td', 'dg-quick-action', action)
+      ];
+      cells[0].append(el('span', '', room));
+      for (const cell of cells) cell.setAttribute('role', 'cell');
+      row.append(...cells);
+      body.append(row);
+    }
+    table.append(body);
+    return table;
+  }
+
+  function addDisclosure(card, key, label, wasOpen) {
+    const { el } = app;
+    const details = el('details', 'dg-detail');
+    details.dataset.detail = key;
+    details.open = wasOpen;
+    const content = el('div', 'dg-detail-content');
+    details.append(el('summary', '', label), content);
+    card.append(details);
+    return content;
+  }
+
   function renderPanel() {
     const { el } = app;
     syncButtonStates();
@@ -204,7 +252,8 @@ window.DungeonGuide = (() => {
     }
 
     panelEl.hidden = false;
-    cardsEl.replaceChildren();
+    const openDetails = new Set(Array.from(cardsEl.querySelectorAll('.dg-detail[open]'),
+      details => `${details.closest('.dg-card').id}/${details.dataset.detail}`));
     const frag = document.createDocumentFragment();
 
     for (const id of selectedIds) {
@@ -224,10 +273,11 @@ window.DungeonGuide = (() => {
         : d.status === 'upcoming' ? 'rc-tag is-draft' : 'rc-tag';
       badges.append(
         el('span', stCls, d.statusLabel),
-        el('span', 'rc-tag is-verified', d.typeLabel),
-        el('span', 'rc-tag', d.seasonTag)
+        el('span', 'rc-tag is-verified', d.typeLabel)
       );
-      headLeft.append(badges, el('h3', 'dg-title', d.name), el('p', 'dg-summary', d.summary));
+      if (!d.quickRows) badges.append(el('span', 'rc-tag', d.seasonTag));
+      headLeft.append(badges, el('h3', 'dg-title', d.quickTitle || d.name));
+      if (!d.quickRows) headLeft.append(el('p', 'dg-summary', d.summary));
 
       const aside = el('div', 'dg-head-aside');
       const catSpec = DUNGEON_CATS[d.id] || { file: 'nekomata-stretch.png', flip: true };
@@ -247,6 +297,16 @@ window.DungeonGuide = (() => {
       head.append(headLeft, aside);
       card.append(head);
 
+      let entryContent = card;
+      let guideContent = card;
+      if (d.quickRows) {
+        card.append(renderQuickTable(d));
+        entryContent = addDisclosure(card, 'entry', '入場門檻與獎勵', openDetails.has(`${card.id}/entry`));
+        guideContent = addDisclosure(card, 'guide', '完整機制與參考來源', openDetails.has(`${card.id}/guide`));
+        entryContent.append(el('p', 'dg-summary', d.seasonTag));
+        guideContent.append(el('p', 'dg-summary', d.summary));
+      }
+
       // 4 格門檻與配置 KPI
       const metaGrid = el('div', 'dg-meta-grid');
       const metaItems = [
@@ -260,13 +320,13 @@ window.DungeonGuide = (() => {
         cell.append(el('span', 'dg-meta-k', m.k), el('span', 'dg-meta-v', m.v));
         metaGrid.append(cell);
       }
-      card.append(metaGrid);
+      entryContent.append(metaGrid);
 
       // 一句話 30 秒口訣
       if (d.chant) {
         const chantBox = el('div', 'dg-chant');
         chantBox.append(el('span', 'dg-chant-badge', '速講口訣'), el('span', 'dg-chant-text', d.chant));
-        card.append(chantBox);
+        guideContent.append(chantBox);
       }
 
       // 必記滅團點（開麥前直接唸這裡）
@@ -275,7 +335,7 @@ window.DungeonGuide = (() => {
       const wipeUl = el('ul', 'dg-wipe-list');
       for (const pt of d.quickCallout) wipeUl.append(el('li', '', pt));
       wipeBox.append(wipeUl);
-      card.append(wipeBox);
+      guideContent.append(wipeBox);
 
       // 分階段機制速查
       const phaseBox = el('div', 'dg-phase-box');
@@ -285,7 +345,7 @@ window.DungeonGuide = (() => {
         dl.append(el('dt', '', p.stage), el('dd', '', p.text));
       }
       phaseBox.append(dl);
-      card.append(phaseBox);
+      guideContent.append(phaseBox);
 
       // 來源列
       if (Array.isArray(d.sources) && d.sources.length) {
@@ -298,12 +358,12 @@ window.DungeonGuide = (() => {
           a.rel = 'noopener noreferrer';
           srcRow.append(a);
         }
-        card.append(srcRow);
+        guideContent.append(srcRow);
       }
 
       frag.append(card);
     }
-    cardsEl.append(frag);
+    cardsEl.replaceChildren(frag);
   }
 
   function init(ctx) {
