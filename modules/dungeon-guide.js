@@ -186,14 +186,15 @@ window.DungeonGuide = (() => {
 
   function renderQuickTable(d) {
     const { el } = app;
+    const isRaid = d.category === 'raid';
     const table = el('table', 'dg-quick-table');
     table.setAttribute('role', 'table');
-    table.append(el('caption', '', '三房速查'));
+    table.append(el('caption', '', isRaid ? '機制速查' : '三房速查'));
     const head = el('thead');
     head.setAttribute('role', 'rowgroup');
     const headings = el('tr');
     headings.setAttribute('role', 'row');
-    for (const label of ['房間', '看到什麼', '立刻做什麼']) {
+    for (const label of [isRaid ? '機制／階段' : '房間', '看到什麼', '立刻做什麼']) {
       const th = el('th', '', label);
       th.scope = 'col';
       th.setAttribute('role', 'columnheader');
@@ -275,9 +276,7 @@ window.DungeonGuide = (() => {
         el('span', stCls, d.statusLabel),
         el('span', 'rc-tag is-verified', d.typeLabel)
       );
-      if (!d.quickRows) badges.append(el('span', 'rc-tag', d.seasonTag));
-      headLeft.append(badges, el('h3', 'dg-title', d.quickTitle || d.name));
-      if (!d.quickRows) headLeft.append(el('p', 'dg-summary', d.summary));
+      headLeft.append(badges, el('h3', 'dg-title', d.quickTitle));
 
       const aside = el('div', 'dg-head-aside');
       const catSpec = DUNGEON_CATS[d.id] || { file: 'nekomata-stretch.png', flip: true };
@@ -297,15 +296,11 @@ window.DungeonGuide = (() => {
       head.append(headLeft, aside);
       card.append(head);
 
-      let entryContent = card;
-      let guideContent = card;
-      if (d.quickRows) {
-        card.append(renderQuickTable(d));
-        entryContent = addDisclosure(card, 'entry', '入場門檻與獎勵', openDetails.has(`${card.id}/entry`));
-        guideContent = addDisclosure(card, 'guide', '完整機制與參考來源', openDetails.has(`${card.id}/guide`));
-        entryContent.append(el('p', 'dg-summary', d.seasonTag));
-        guideContent.append(el('p', 'dg-summary', d.summary));
-      }
+      card.append(renderQuickTable(d));
+      const entryContent = addDisclosure(card, 'entry', '入場門檻與獎勵', openDetails.has(`${card.id}/entry`));
+      const guideContent = addDisclosure(card, 'guide', '完整機制與參考來源', openDetails.has(`${card.id}/guide`));
+      entryContent.append(el('p', 'dg-summary', d.seasonTag));
+      guideContent.append(el('p', 'dg-summary', d.summary));
 
       // 4 格門檻與配置 KPI
       const metaGrid = el('div', 'dg-meta-grid');

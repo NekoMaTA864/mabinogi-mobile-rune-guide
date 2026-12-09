@@ -1,6 +1,5 @@
 // 瑪奇 Mobile｜深淵與團本機制懶人包資料庫（現行 S1 ＋ 現行團本 ＋ 韓服前瞻 ＋ S0 歷史封存）
-// 定位：開團前 30 秒快速點選展開（支援多副本同時對照）與一鍵複製講解懶人包，並完整留存各賽季歷史機制。
-// 最後查核日期：2026-12-07
+// 定位：開團前快速查看應對，支援多副本對照並保留各賽季機制與來源。
 
 const DUNGEON_GUIDES = [
   // ==================== 現行 S1 深淵（2026/12/02 開放） ====================
@@ -42,9 +41,11 @@ const DUNGEON_GUIDES = [
       { stage: "破球與分攤", text: "打爆魔法球後立刻集火斷手破防；出現分攤圈全隊主動靠攏，遠程與近戰不要各跑各的。" }
     ],
     sources: [
+      { label: "PTT｜台服巴里三區實戰心得", url: "https://www.pttweb.cc/bbs/mobile-game/M.1796376117.A.16D" },
+      { label: "YouTube｜C.K.魁桑繁中解說・地下大空洞（韓服畫面）", url: "https://www.youtube.com/watch?v=YBzTbvFQNAY&t=54s" },
       { label: "台服 12/2 巴里深淵開放公告", url: "https://erinn.tw/notices/3582716" },
-      { label: "韓服巴里三王開荒攻略（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
-      { label: "Namu Wiki 巴里深淵百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%B0%94%EB%A6%AC" },
+      { label: "韓文｜巴里三區開荒（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
+      { label: "韓文｜巴里深淵百科（Namu Wiki）", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%B0%94%EB%A6%AC" },
       { label: "韓服首日實戰影片參考", url: "https://www.youtube.com/watch?v=WDyfOkVUaT8" }
     ]
   },
@@ -86,9 +87,11 @@ const DUNGEON_GUIDES = [
       { stage: "水晶與收尾", text: "帶光狀態優先拆掉紫盾水晶防生強怪；血量壓到約 10% 觸發回血大招就專心躲技能，不要硬貪輸出。" }
     ],
     sources: [
+      { label: "PTT｜台服巴里三區實戰心得", url: "https://www.pttweb.cc/bbs/mobile-game/M.1796376117.A.16D" },
+      { label: "YouTube｜C.K.魁桑繁中解說・混沌神殿（韓服畫面）", url: "https://www.youtube.com/watch?v=YBzTbvFQNAY&t=124s" },
       { label: "台服 12/2 巴里深淵開放公告", url: "https://erinn.tw/notices/3582716" },
-      { label: "韓服巴里三王開荒攻略（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
-      { label: "Namu Wiki 巴里深淵百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%B0%94%EB%A6%AC" }
+      { label: "韓文｜巴里三區開荒（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
+      { label: "韓文｜巴里深淵百科（Namu Wiki）", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%B0%94%EB%A6%AC" }
     ]
   },
   {
@@ -105,9 +108,9 @@ const DUNGEON_GUIDES = [
     quickTitle: "復活祭壇・內弗隆",
     quickRows: [
       { room: "第一房", cue: "守門員輪流結晶化、出扇形吐息", action: "集火沒結晶的守門員，被吐息點名就往沒隊友的一側帶。" },
-      { room: "第二房", cue: "前置方塊怪、王房外營火", action: "清完方塊怪與小怪，進王房前在營火補復活與變身次數。" },
-      { room: "王房", cue: "啟示之槍落地", action: "先躲落點，再撿槍擲向王削破防條。" },
-      { room: "王房", cue: "王開始放旋轉雷射", action: "沿外側跟著雷射的旋轉方向跑，避開掃線。" }
+      { room: "第二房", cue: "方塊怪與十字雷射", action: "打滿方塊的破防條，讓十字雷射避開隊友。進王前坐營火補復活與變身。" },
+      { room: "王房", cue: "啟示之槍落地", action: "先躲落點，撿槍後按 1 技擲向王，累計命中 3 次可破防。" },
+      { room: "王房", cue: "煉獄與旋轉雷射", action: "退到外圈跟著雷射方向跑，順路拆 3 座祭壇。" }
     ],
     meta: {
       entry: "Lv.85＋主線第 3 章｜入門 20K／困難 30K／非困 35K",
@@ -128,9 +131,11 @@ const DUNGEON_GUIDES = [
       { stage: "內弗隆尾王", text: "閃避旋轉雷射（煉獄）與大範圍紅圈，看準時機撿取「啟示之槍」投擲破防後集中灌傷。" }
     ],
     sources: [
+      { label: "PTT｜台服巴里三區實戰心得", url: "https://www.pttweb.cc/bbs/mobile-game/M.1796376117.A.16D" },
+      { label: "YouTube｜C.K.魁桑繁中解說・復活祭壇（韓服畫面）", url: "https://www.youtube.com/watch?v=YBzTbvFQNAY&t=209s" },
       { label: "台服 12/2 巴里深淵開放公告", url: "https://erinn.tw/notices/3582716" },
-      { label: "韓服巴里三王開荒攻略（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
-      { label: "Namu Wiki 巴里深淵百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%B0%94%EB%A6%AC" }
+      { label: "韓文｜巴里三區開荒（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
+      { label: "韓文｜巴里深淵百科（Namu Wiki）", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%B0%94%EB%A6%AC" }
     ]
   },
 
@@ -146,6 +151,14 @@ const DUNGEON_GUIDES = [
     typeLabel: "8 人團本",
     seasonTag: "S0 延續至 S1｜★6 武器附魔來源",
     summary: "經典 8 人團本。非常困難共用僅 6 復活，最大翻車點是「紅落雷交疊即死」與「沒輪流撞黃球」。",
+    quickTitle: "格里斯貝恩・非常困難",
+    quickRows: [
+      { room: "分攤", cue: "飢渴之刃鎖定最遠的人", action: "被點名者站在人群後方，讓隊伍一起分攤扇形傷害。" },
+      { room: "接烙印", cue: "玩家被紅色五芒星點名", action: "由坦或硬前排接烙印，其餘人保持距離。" },
+      { room: "散開", cue: "身上出紅色落雷圈", action: "立刻散開，避免 3 人以上的圈重疊。" },
+      { room: "清球", cue: "隕石落地後留黃色光球", action: "把隕石引到場邊，隊員輪流清球，避免同一人連撞疊層。" },
+      { room: "破防", cue: "石像鬼死後留下暗紅地毯", action: "立刻踩地毯疊層，王破防後交覺醒、絕招與酸彈。" }
+    ],
     meta: {
       entry: "8 人團隊副本（入門／困難／非常困難）",
       limits: "限時約 10 分鐘｜非常困難全隊共用復活僅 6 次",
@@ -165,8 +178,10 @@ const DUNGEON_GUIDES = [
       { stage: "石像鬼破防", text: "出灰色石像鬼立刻清掉，2～3 秒內搶踩暗紅地毯拿「預定的終末」逼王下跪；破防後負面轉高額增傷，全隊交覺醒、大招與酸彈。" }
     ],
     sources: [
-      { label: "巴哈姆特團本攻略討論區", url: "https://forum.gamer.com.tw/B.php?bsn=32564&subbsn=14" },
-      { label: "Namu Wiki 全團本百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EB%A0%88%EC%9D%B4%EB%93%9C" }
+      { label: "YouTube｜非常困難機制解說：紅圈、隕石地雷", url: "https://www.youtube.com/watch?v=mCNmxpztVPk" },
+      { label: "巴哈｜台服困難 8 人分階段攻略", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=2373" },
+      { label: "巴哈｜台服入門／困難單人與 8 人圖文", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1781&tnum=11" },
+      { label: "韓文｜團本百科（Namu Wiki）", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EB%A0%88%EC%9D%B4%EB%93%9C" }
     ]
   },
   {
@@ -180,6 +195,14 @@ const DUNGEON_GUIDES = [
     typeLabel: "4 人團本",
     seasonTag: "S0 延續至 S1｜★8 防具附魔掉落",
     summary: "高強度 4 人機制本。核心不是純搶傷害，而是「AB 兩組輪流入夢」＋「內外場同步破防」。",
+    quickTitle: "白魅魔／黑魅魔",
+    quickRows: [
+      { room: "開打前", cue: "4 人團進場", action: "先分 A、B 兩組，每組 2 人並安排能打破防的人。" },
+      { room: "入夢", cue: "夢境的邀請、紅玫瑰圈出現", action: "輪到的兩人進圈入夢，另一組留外場。下一輪換組。" },
+      { room: "外場", cue: "出現惡夢之影、紫玫瑰飛向睡著隊友", action: "先清兩隻惡夢之影，並替睡著的隊友擋紫玫瑰。" },
+      { room: "夢境", cue: "外場清掉惡夢之影", action: "內場集中打滿黑魅魔的破防條，破防後會回到現實。" },
+      { room: "回場", cue: "白魅魔碎鏡並詠唱召喚", action: "全隊在 20 秒內把破防打滿，打斷召喚。" }
+    ],
     meta: {
       entry: "4 人團隊副本（建議開麥或進場先報 AB 組）",
       limits: "8 分鐘強制狂暴召喚黑魅魔｜出夢後 90 秒「失眠」無法連進",
@@ -199,8 +222,10 @@ const DUNGEON_GUIDES = [
       { stage: "20 秒斷招", text: "白魅魔碎鏡進入「惡夢的顯現」（只吃破防），全隊 20 秒內打滿破防打斷召喚；若王剩極少血且黑魅魔已出來，可拼發呆期硬灌尾血。" }
     ],
     sources: [
-      { label: "巴哈姆特團本攻略討論區", url: "https://forum.gamer.com.tw/B.php?bsn=32564&subbsn=14" },
-      { label: "Namu Wiki 全團本百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EB%A0%88%EC%9D%B4%EB%93%9C" }
+      { label: "YouTube｜C.K.魁桑台服實戰機制解說", url: "https://www.youtube.com/watch?v=7Inoocc-BN0" },
+      { label: "巴哈｜黑白魅魔攻略與台服 9/21 實戰", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=2967&tnum=1" },
+      { label: "繁中圖文｜白魅魔台服第一週實測", url: "https://mabinogimobile.nipponhashi.com/guides/white-succubus-raid/" },
+      { label: "韓文｜團本百科（Namu Wiki）", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EB%A0%88%EC%9D%B4%EB%93%9C" }
     ]
   },
 
@@ -216,6 +241,13 @@ const DUNGEON_GUIDES = [
     typeLabel: "8 人團本",
     seasonTag: "台服未開放｜韓服 2025/11/13",
     summary: "S1 中後期 8 人大型團本（巨神碎片唯一防具＆超越刻印來源）。韓服機制先備查，台服開放後再核對數值。",
+    quickTitle: "塔巴勒塔斯・韓服前瞻",
+    quickRows: [
+      { room: "開打前", cue: "8 人組隊", action: "先排好扛圈輪序，並分左、右各 4 人。" },
+      { room: "扛圈", cue: "王蓄力，地上出大紅／黃圈", action: "照順序派人進圈扛，身上已有崩潰層數的人先換下。" },
+      { room: "約 70%", cue: "王回中央無敵，灑出魔力球", action: "全隊停手分頭撿球，近戰清內側，遠程清外圍。" },
+      { room: "後半", cue: "紅線把場地切成兩半", action: "按預分的左右隊站位，各側先清小怪，再拆解除無敵的裝置。" }
+    ],
     meta: {
       entry: "8 人團隊副本（入門／困難；台服開放日待公告）",
       limits: "限時約 10 分鐘（超時狂暴）｜共用復活 20 次",
@@ -235,8 +267,9 @@ const DUNGEON_GUIDES = [
       { stage: "常規與困難", text: "遠程擴散砲擊須前後調距離或貼近王身盲區（左右跑躲不掉）；困難模式另增紫圈外放、藍線貼近等進階聯動。" }
     ],
     sources: [
+      { label: "巴哈｜塔巴勒塔斯機制繁中試翻（韓服前瞻）", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=2485&tnum=2" },
       { label: "韓服 2025/11/13 塔巴勒塔斯更新公告", url: "https://mabinogimobile.nexon.com/News/Update/3219468" },
-      { label: "Namu Wiki 全團本百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EB%A0%88%EC%9D%B4%EB%93%9C" }
+      { label: "韓文｜團本百科（Namu Wiki）", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EB%A0%88%EC%9D%B4%EB%93%9C" }
     ]
   },
 
@@ -252,6 +285,14 @@ const DUNGEON_GUIDES = [
     typeLabel: "4 人深淵",
     seasonTag: "S0｜2026/12/02 已由巴里接棒",
     summary: "S0 瑪斯深淵第一區（韓：가라앉은 유적）。重點是全程必須有人貼王防全滅技、最遠毒圈外放與 2 房走廊躲大招。",
+    quickTitle: "沉沒的遺跡・雷布納克",
+    quickRows: [
+      { room: "第一房", cue: "第二波出現跳舞鼠人", action: "先殺跳舞的狂亂拳鬥鼠人，切掉小怪的攻防光環。" },
+      { room: "第二房", cue: "亡靈劍士與咒術師同場", action: "一人拉住劍士，其餘人先打咒術師。" },
+      { room: "第二房", cue: "任一隻降到約三分之二血", action: "往 12 點或 6 點方向的窄走廊躲大招。" },
+      { room: "王房", cue: "坦被擊飛；最遠玩家被毒點名", action: "隊友立刻補位貼王，被點名的人把毒帶到外圍。" },
+      { room: "王房", cue: "殘血鑽地，地上出直線預警", action: "朝預警線兩側閃，等王出土再輸出。" }
+    ],
     meta: {
       entry: "S0 Lv.65＋［向那深邃黑暗的彼端］（已於 2026/12/02 下架封存）",
       limits: "限時 10 分鐘｜因尾王遁地無敵時間長，為三區中 DPS 壓力最高關",
@@ -271,9 +312,10 @@ const DUNGEON_GUIDES = [
       { stage: "尾王雷布納克", text: "近戰／坦死貼王身防遠距秒殺，遠程把溶解液毒圈引到場邊；殘血鑽地 5 次直線衝撞看地面預警線橫向閃躲，把握落地窗全灌輸出防超時。" }
     ],
     sources: [
+      { label: "YouTube｜台服深淵遺跡通關教學", url: "https://www.youtube.com/watch?v=dhGkn8sU5ys" },
+      { label: "巴哈｜瑪斯深淵三關攻略", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1560" },
       { label: "台服 12/2 瑪斯結束與巴里開放公告", url: "https://erinn.tw/notices/3582716" },
       { label: "台服瑪斯深淵改版官方公告", url: "https://tw.nexon.com/mabinogimobile/home/news/update/3510984" },
-      { label: "巴哈姆特瑪斯三關攻略（snA=1560）", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1560" },
       { label: "巴哈姆特尾王機制心得（snA=1333）", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1333" },
       { label: "SouNova 瑪斯深淵圖文筆記", url: "https://forum.sounova.com/game/T3W5mYCXyIPC" },
       { label: "韓媒 Gameple 深淵三區通關指南", url: "https://www.gameple.co.kr/news/articleView.html?idxno=212532" },
@@ -291,6 +333,13 @@ const DUNGEON_GUIDES = [
     typeLabel: "4 人深淵",
     seasonTag: "S0｜2026/12/02 已由巴里接棒",
     summary: "S0 瑪斯深淵第二區（韓：무너진 제단／트리울）。核心是只打血量最高本體鼠、黑水借刀清小怪與頭頂雷雲全員散開。",
+    quickTitle: "崩塌的祭壇・特里烏爾",
+    quickRows: [
+      { room: "第一房", cue: "後排審判者與鼠人分身", action: "先殺審判者。第二波清鋼鐵魚叉，鼠人只打血量最高的本體。" },
+      { room: "第二房", cue: "毒蛇上黃箭靶、場上出蛛網", action: "被點名的人繞場拉蛇，其餘人避開蛛網清怪。" },
+      { room: "王房", cue: "黑水出現，小怪追最遠的人", action: "被追的人繞黑水走，把小怪引進黑水清掉。" },
+      { room: "王房", cue: "頭頂出現雷雲", action: "全員立刻四散，避免落雷範圍相疊。" }
+    ],
     meta: {
       entry: "S0 Lv.65＋［向那深邃黑暗的彼端］（已於 2026/12/02 下架封存）",
       limits: "限時 10 分鐘｜野團最容易在「錯殺分身鼠」與「雷雲重疊秒殺」翻車",
@@ -310,10 +359,11 @@ const DUNGEON_GUIDES = [
       { stage: "審判雷雲散開", text: "全員頭頂冒雷雲即刻停手四散，保持個人安全半徑不交疊；搭配王房前營火重置復活次數保留容錯。" }
     ],
     sources: [
+      { label: "巴哈｜瑪斯深淵三關攻略", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1560" },
+      { label: "YouTube｜崩塌的祭壇短片", url: "https://www.youtube.com/shorts/abIJvbnVZ1c" },
       { label: "台服 12/2 瑪斯結束與巴里開放公告", url: "https://erinn.tw/notices/3582716" },
       { label: "台服瑪斯深淵改版官方公告", url: "https://tw.nexon.com/mabinogimobile/home/news/update/3510984" },
       { label: "韓服崩塌祭壇特里烏爾專文（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/170" },
-      { label: "巴哈姆特瑪斯三關攻略（snA=1560）", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1560" },
       { label: "SouNova 瑪斯深淵解鎖與規則整理", url: "https://forum.sounova.com/game/DOgBRohkluZ1" },
       { label: "MabiTW 瑪斯深淵速查頁", url: "https://mabitw.com/abyss" },
       { label: "Namu Wiki 瑪斯深淵百科", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%A7%88%EC%8A%A4" }
@@ -330,6 +380,14 @@ const DUNGEON_GUIDES = [
     typeLabel: "4 人深淵",
     seasonTag: "S0｜2026/12/02 已由巴里接棒",
     summary: "S0 瑪斯深淵最終區（韓：파멸의 전당／적월의 스카스）。重點是飛錘撞怪破盾、雙王拉開打、繞背躲紅霜與殘血甜甜圈集合。",
+    quickTitle: "毀滅的殿堂・斯卡斯",
+    quickRows: [
+      { room: "第一房", cue: "旋轉飛錘、小怪有減傷盾", action: "先清咒術師，引飛錘撞小怪破盾再清場。" },
+      { room: "第二房", cue: "巨魔與另一隻小王同場", action: "一人拉開巨魔，其他人先集火另一隻。" },
+      { room: "王房", cue: "王後退或瞬移，準備放紅霜", action: "立刻繞背或拉遠，避開正面半月斬。" },
+      { room: "王房", cue: "出現暗影分身", action: "立刻轉火清分身，避免多隻一起放招。" },
+      { room: "王房", cue: "殘血出外紅內空的甜甜圈", action: "往空心安全區集合，留意外圈爆炸範圍。" }
+    ],
     meta: {
       entry: "S0 Lv.65＋［向那深邃黑暗的彼端］（已於 2026/12/02 下架封存）",
       limits: "限時 10 分鐘｜瑪斯三區中機制最密集、走位容錯要求最高關卡",
@@ -349,10 +407,12 @@ const DUNGEON_GUIDES = [
       { stage: "分身與甜甜圈", text: "場上出現暗影分身優先清理防越疊越多；殘血階段出現甜甜圈紅圈／多重炸彈時，全隊（或坦外 3 人）統一於安全核心集合或同步位移保命。" }
     ],
     sources: [
+      { label: "YouTube｜毀滅的殿堂通關畫面", url: "https://www.youtube.com/watch?v=kypouhTp2ok" },
+      { label: "巴哈｜毀滅殿堂機制討論", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=2068" },
+      { label: "巴哈｜瑪斯深淵三關攻略", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1560" },
       { label: "台服 12/2 瑪斯結束與巴里開放公告", url: "https://erinn.tw/notices/3582716" },
       { label: "台服瑪斯深淵改版官方公告", url: "https://tw.nexon.com/mabinogimobile/home/news/update/3510984" },
       { label: "韓服毀滅殿堂斯卡斯專文（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/171" },
-      { label: "巴哈姆特毀滅殿堂機制討論（snA=2068）", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=2068" },
       { label: "巴哈姆特尾王機制心得（snA=1333）", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1333" },
       { label: "SouNova 瑪斯深淵圖文筆記", url: "https://forum.sounova.com/game/T3W5mYCXyIPC" },
       { label: "韓媒 Gameple 深淵三區通關指南", url: "https://www.gameple.co.kr/news/articleView.html?idxno=212532" },
