@@ -1456,6 +1456,34 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   padding: 12px 2px;
   border-bottom: 1px solid var(--border-soft);
 }
+.lookup-selector {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 10px;
+  margin-block: 6px 12px;
+}
+.lookup-selector label {
+  color: var(--text);
+  font-size: 14px;
+  font-weight: 650;
+}
+.lookup-selector select {
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: var(--card-bg);
+  color: var(--text);
+  font: inherit;
+}
+[data-theme="dark"] .lookup-selector select { color-scheme: dark; }
+.lookup-selector .panel-meta { margin: 0; }
+.toolbox-views { margin-bottom: 12px; }
+@media (max-width: 620px) {
+  .lookup-selector { display: grid; grid-template-columns: minmax(0, 1fr); }
+}
 .lookup-head {
   display: flex;
   flex-wrap: wrap;

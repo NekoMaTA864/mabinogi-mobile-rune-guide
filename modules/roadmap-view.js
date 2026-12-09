@@ -2,8 +2,9 @@
 window.RoadmapView = (() => {
   let app = null;
   let filterMode = 'current';
+  let currentEntry = null;
 
-  let filterBar, timelineEl, classesGrid, tipsList, fashionGrid;
+  let filterBar, entrySelect, timelineEl, classesGrid, tipsList, fashionGrid;
 
   const filters = [
     { id: 'current', label: '台服近況與下一步' },
@@ -20,9 +21,22 @@ window.RoadmapView = (() => {
       return m.status === filterMode;
     });
     if (filterMode === 'history') list.reverse();
-    timelineEl.replaceChildren();
-
+    entrySelect.replaceChildren();
     for (const m of list) {
+      const option = el('option', '', m.menuLabel);
+      option.value = m.id;
+      entrySelect.append(option);
+    }
+    currentEntry = list.some(m => m.id === currentEntry) ? currentEntry : list[0].id;
+    entrySelect.value = currentEntry;
+    renderEntry();
+  }
+
+  function renderEntry() {
+    const { el } = app;
+    const m = ROADMAP_MILESTONES.find(entry => entry.id === currentEntry);
+    timelineEl.replaceChildren();
+    if (m) {
       const card = el('article', `lookup-row is-${m.status}`);
 
       const head = el('div', 'rm-head');
@@ -66,6 +80,7 @@ window.RoadmapView = (() => {
   function init(ctx) {
     app = ctx;
     filterBar = document.querySelector('#roadmap-filters');
+    entrySelect = document.querySelector('#roadmap-entry');
     timelineEl = document.querySelector('#roadmap-timeline');
     classesGrid = document.querySelector('#upcoming-classes');
     tipsList = document.querySelector('#s1-to-s2-tips');
@@ -80,6 +95,7 @@ window.RoadmapView = (() => {
         filterMode = f.id;
         filterBar.querySelectorAll('.filter-chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.filter === f.id)));
         renderTimeline();
+        app.syncHash();
       };
       filterBar.append(b);
     }
@@ -122,8 +138,25 @@ window.RoadmapView = (() => {
       fashionGrid.append(a);
     }
 
+    entrySelect.onchange = () => {
+      currentEntry = entrySelect.value;
+      renderEntry();
+      app.syncHash();
+    };
     renderTimeline();
   }
 
-  return { init };
+  return {
+    init,
+    getHashParams() {
+      return new URLSearchParams({ tab: 'roadmap', view: filterMode, id: currentEntry });
+    },
+    applyHashParams(params) {
+      const view = params.get('view');
+      filterMode = filters.some(filter => filter.id === view) ? view : 'current';
+      currentEntry = params.get('id');
+      for (const b of filterBar.children) b.setAttribute('aria-pressed', String(b.dataset.filter === filterMode));
+      renderTimeline();
+    }
+  };
 })();

@@ -12,12 +12,13 @@ window.ClassGuide = (() => {
 
   let app = null;
   let currentSub = 'guides'; // 'guides' | 'systems'
+  let currentTopic = Object.keys(S1_SYSTEM_GUIDES)[0];
   let currentJob = null;
   let selectedBtn = null;
   const jobButtons = new Map();
 
   // DOM 節點
-  let viewGuides, viewSystems, rulesGrid, jobsNav, panel, systemsRoot;
+  let viewGuides, viewSystems, rulesGrid, jobsNav, panel, systemsRoot, topicSelect;
 
   function makeTagRow(labelText, items, tagClass) {
     const { el } = app;
@@ -140,9 +141,12 @@ window.ClassGuide = (() => {
   function renderS1Systems() {
     const { el } = app;
     systemsRoot.replaceChildren();
-    const sections = Object.values(S1_SYSTEM_GUIDES);
-    for (const system of sections) {
+    for (const [key, system] of Object.entries(S1_SYSTEM_GUIDES)) {
+      const option = el('option', '', system.title);
+      option.value = key;
+      topicSelect.append(option);
       const article = el('article', 'lookup-row');
+      article.dataset.topic = key;
       const heading = el('div', 'lookup-head');
       heading.append(el('h3', '', system.title), el('span', 'panel-meta', system.status));
       article.append(heading, el('p', '', system.summary));
@@ -166,6 +170,17 @@ window.ClassGuide = (() => {
       article.append(details);
       systemsRoot.append(article);
     }
+    topicSelect.onchange = () => {
+      setSystemTopic(topicSelect.value);
+      app.syncHash();
+    };
+    setSystemTopic(currentTopic);
+  }
+
+  function setSystemTopic(topic) {
+    currentTopic = Object.hasOwn(S1_SYSTEM_GUIDES, topic) ? topic : Object.keys(S1_SYSTEM_GUIDES)[0];
+    topicSelect.value = currentTopic;
+    for (const article of systemsRoot.children) article.hidden = article.dataset.topic !== currentTopic;
   }
 
   function renderMasterBadge(job, preview) {
@@ -438,6 +453,7 @@ window.ClassGuide = (() => {
     jobsNav = document.querySelector('#growth-jobs');
     panel = document.querySelector('#growth-panel');
     systemsRoot = document.querySelector('#s1-systems-root');
+    topicSelect = document.querySelector('#s1-system-topic');
 
     document.querySelectorAll('#tab-growth .mode-tab').forEach(btn => {
       btn.onclick = () => setSubTab(btn.dataset.growth);
@@ -482,6 +498,7 @@ window.ClassGuide = (() => {
       p.set('tab', 'growth');
       if (currentSub !== 'guides') {
         p.set('sub', currentSub);
+      p.set('topic', currentTopic);
       } else if (currentJob) {
         p.set('job', currentJob);
       }
@@ -491,6 +508,7 @@ window.ClassGuide = (() => {
       const sub = params.get('sub');
       const job = params.get('job');
       if (sub === 'systems') {
+      setSystemTopic(params.get('topic'));
         setSubTab('systems', false);
       } else if (job && allJobs.includes(job)) {
         openJob(job, false);

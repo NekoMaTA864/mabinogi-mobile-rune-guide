@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2f0ea">
 <title>瑪奇 Mobile｜多功能工具站</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261209-06">
-<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261209-06">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261209-07">
+<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261209-07">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261209-06">
+<link rel="stylesheet" href="styles.css?v=20261209-07">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -21,7 +21,7 @@
     <div class="header-top">
       <div>
         <div class="title-lockup">
-          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261209-06" width="36" height="36" alt="">
+          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261209-07" width="36" height="36" alt="">
           <h1>瑪奇 Mobile｜多功能工具站</h1>
         </div>
         <p class="header-desc">免登入純功能查表站｜台北時間紫洞排程、S1／S0 符文與 21 職養成、深淵團本懶人包與物資商店試算。</p>
@@ -267,6 +267,10 @@
     </div>
 
     <section id="growth-view-systems" class="surface-box" hidden>
+      <div class="lookup-selector">
+        <label for="s1-system-topic">系統主題</label>
+        <select id="s1-system-topic" aria-controls="s1-systems-root"></select>
+      </div>
       <div id="s1-systems-root" class="sys-stack"></div>
     </section>
   </section>
@@ -274,7 +278,7 @@
   <!-- ===== 主分頁 4：副本機制（深淵／團本懶人包與歷史紀錄） ===== -->
   <section id="tab-dungeons" hidden>
     <div id="dungeon-empty" class="dg-empty-callout" role="status">
-      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261209-06" width="84" height="84" alt="" aria-hidden="true">
+      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261209-07" width="84" height="84" alt="" aria-hidden="true">
       <div class="dg-empty-copy">
         <div class="dg-empty-head">
           <span class="dg-empty-status">尚未展開副本</span>
@@ -531,6 +535,10 @@
       <div class="filter-row" id="roadmap-filters" aria-label="篩選改版進度"></div>
     </div>
 
+    <div class="lookup-selector">
+      <label for="roadmap-entry">改版項目</label>
+      <select id="roadmap-entry" aria-controls="roadmap-timeline"></select>
+    </div>
     <div id="roadmap-timeline" class="roadmap-list"></div>
 
     <details class="lookup-detail lookup-section">
@@ -548,49 +556,39 @@
 
   <!-- ===== 主分頁 5：社群工具箱 ===== -->
   <section id="tab-toolbox" class="surface-box" hidden>
-    <div class="featured-shortcuts-box">
-      <div class="panel-head" style="margin-bottom:10px;">
-        <div>
-          <h2>常用工具</h2>
-        </div>
-      </div>
+    <div class="filter-row toolbox-views" role="group" aria-label="工具箱顯示內容">
+      <button type="button" class="filter-chip" data-tool-view="directory" aria-controls="tool-directory" aria-pressed="true">工具目錄</button>
+      <button type="button" class="filter-chip" data-tool-view="featured" aria-controls="tool-featured" aria-pressed="false">常用工具</button>
+      <button type="button" class="filter-chip" data-tool-view="preview" aria-controls="workbench-box" aria-pressed="false">站內預覽</button>
+    </div>
+
+    <div id="tool-featured" class="featured-shortcuts-box" hidden>
       <div id="featured-shortcuts" class="featured-shortcuts"></div>
     </div>
 
-    <div id="workbench-box" class="workbench-box">
-      <div class="workbench-head">
-        <div>
-          <h2>站內預覽</h2>
+    <div id="workbench-box" class="workbench-box" hidden>
+      <div class="lookup-selector">
+        <label for="wb-tool">預覽工具</label>
+        <select id="wb-tool" aria-controls="wb-frame"></select>
+      </div>
+      <div class="workbench-meta">
+        <span id="wb-title"></span>
+        <div class="panel-tools">
+          <button id="wb-reload" class="tool-btn" type="button">重新載入</button>
+          <a id="wb-open-link" class="action-link" href="#" target="_blank" rel="noopener noreferrer">於新分頁開啟 ↗</a>
         </div>
-        <button id="wb-toggle" class="tool-btn" type="button" aria-pressed="false">展開站內預覽</button>
       </div>
-
-      <div id="wb-body" hidden>
-        <div id="wb-tabs" class="workbench-tabs" aria-label="可內嵌工具切換"></div>
-        <div class="workbench-meta">
-          <span id="wb-title"></span>
-          <div class="panel-tools">
-            <button id="wb-reload" class="tool-btn" type="button">重新載入</button>
-            <a id="wb-open-link" class="action-link" href="#" target="_blank" rel="noopener noreferrer">於新分頁開啟 ↗</a>
-          </div>
-        </div>
-        <iframe id="wb-frame" class="iframe-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>
-      </div>
+      <iframe id="wb-frame" class="iframe-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe>
     </div>
 
-    <div class="panel-head" style="margin-top:6px;">
-      <div>
-        <h2>工具目錄</h2>
+    <div id="tool-directory">
+      <div class="lookup-selector">
+        <label for="tool-category">工具分類</label>
+        <select id="tool-category" aria-controls="tool-grid"></select>
+        <span id="tool-count" class="panel-meta" aria-live="polite"></span>
       </div>
+      <div id="tool-grid" class="catalog-grid"></div>
     </div>
-
-    <div class="filter-bar">
-      <div class="filter-row" id="tool-cat-filters" aria-label="依工具分類篩選"></div>
-    </div>
-    <div class="catalog-meta">
-      <span id="tool-count"></span>
-    </div>
-    <div id="tool-grid" class="catalog-grid"></div>
   </section>
 
   <footer class="site-footer">
@@ -602,24 +600,24 @@
 <div id="rune-tooltip" class="rune-tooltip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="runes.js?v=20261209-06"></script>
-<script src="data/runes-s0.js?v=20261209-06"></script>
-<script src="data/class-guides.js?v=20261209-06"></script>
-<script src="data/s1-systems.js?v=20261209-06"></script>
-<script src="data/dungeons.js?v=20261209-06"></script>
-<script src="data/schedule.js?v=20261209-06"></script>
-<script src="data/tools-catalog.js?v=20261209-06"></script>
-<script src="data/barter.js?v=20261209-06"></script>
-<script src="data/roadmap.js?v=20261209-06"></script>
-<script src="modules/build-checker.js?v=20261209-06"></script>
-<script src="modules/rune-center.js?v=20261209-06"></script>
-<script src="modules/class-guide.js?v=20261209-06"></script>
-<script src="modules/dungeon-guide.js?v=20261209-06"></script>
-<script src="modules/barter-finder.js?v=20261209-06"></script>
-<script src="modules/calculators.js?v=20261209-06"></script>
-<script src="modules/roadmap-view.js?v=20261209-06"></script>
-<script src="modules/timer-board.js?v=20261209-06"></script>
-<script src="modules/toolbox.js?v=20261209-06"></script>
+<script src="runes.js?v=20261209-07"></script>
+<script src="data/runes-s0.js?v=20261209-07"></script>
+<script src="data/class-guides.js?v=20261209-07"></script>
+<script src="data/s1-systems.js?v=20261209-07"></script>
+<script src="data/dungeons.js?v=20261209-07"></script>
+<script src="data/schedule.js?v=20261209-07"></script>
+<script src="data/tools-catalog.js?v=20261209-07"></script>
+<script src="data/barter.js?v=20261209-07"></script>
+<script src="data/roadmap.js?v=20261209-07"></script>
+<script src="modules/build-checker.js?v=20261209-07"></script>
+<script src="modules/rune-center.js?v=20261209-07"></script>
+<script src="modules/class-guide.js?v=20261209-07"></script>
+<script src="modules/dungeon-guide.js?v=20261209-07"></script>
+<script src="modules/barter-finder.js?v=20261209-07"></script>
+<script src="modules/calculators.js?v=20261209-07"></script>
+<script src="modules/roadmap-view.js?v=20261209-07"></script>
+<script src="modules/timer-board.js?v=20261209-07"></script>
+<script src="modules/toolbox.js?v=20261209-07"></script>
 <script>
 (() => {
   const tabSections = {
@@ -704,6 +702,10 @@
       params = ClassGuide.getHashParams();
     } else if (currentPrimaryTab === 'dungeons') {
       params = DungeonGuide.getHashParams();
+    } else if (currentPrimaryTab === 'roadmap') {
+      params = RoadmapView.getHashParams();
+    } else if (currentPrimaryTab === 'toolbox') {
+      params = Toolbox.getHashParams();
     } else if (currentPrimaryTab === 'schedule') {
       params = new URLSearchParams();
     } else if (currentPrimaryTab === 'economy') {
@@ -834,7 +836,13 @@
     } else if (tab === 'dungeons') {
       setPrimaryTab('dungeons', false);
       DungeonGuide.applyHashParams(params);
-    } else if (tab === 'roadmap' || tab === 'toolbox' || tab === 'schedule') {
+    } else if (tab === 'roadmap') {
+      setPrimaryTab(tab, false);
+      RoadmapView.applyHashParams(params);
+    } else if (tab === 'toolbox') {
+      setPrimaryTab(tab, false);
+      Toolbox.applyHashParams(params);
+    } else if (tab === 'schedule') {
       setPrimaryTab(tab, false);
     } else if (tab === 'runes' || hasRuneParams) {
       setPrimaryTab('runes', false);

@@ -1,12 +1,12 @@
-// 模組 3：社群工具箱（移除「全部」與搜尋框，直接以 6 大分類按鈕挑選＋沙盒預覽工作台）
+// 模組 3：社群工具箱分類、常用入口與站內預覽
 window.Toolbox = (() => {
   let app = null;
   let activeCategory = '符文與配裝';
+  let activeView = 'directory';
   let activeEmbedId = null;
-  let workbenchLoaded = false;
 
-  let wbTabs, wbTitle, wbLink, wbFrame, wbReload, wbToggle, wbBody;
-  let shortcutsBox, catFilters, toolCount, toolGrid;
+  let wbSelect, wbTitle, wbLink, wbFrame;
+  let shortcutsBox, categorySelect, toolCount, toolGrid, viewButtons, views;
 
   const categories = ['符文與配裝', '即時與黑洞', '物資與製作', '新手與日常', '版本與機率', 'MML 音樂', '桌面工具'];
 
@@ -36,40 +36,31 @@ window.Toolbox = (() => {
     return COMMUNITY_TOOLS.filter(t => t.embeddable);
   }
 
-  function loadEmbedTool(toolId, scrollToBox = false) {
-    const tool = COMMUNITY_TOOLS.find(t => t.id === toolId && t.embeddable);
-    if (!tool) return;
+  function loadEmbedTool(toolId) {
+    const tools = getEmbeddableTools();
+    const tool = tools.find(t => t.id === toolId) || tools[0];
+    if (!tool || activeEmbedId === tool.id) return;
     activeEmbedId = tool.id;
-    workbenchLoaded = true;
-    wbBody.hidden = false;
-    wbToggle.textContent = '收合預覽視窗';
-    wbToggle.setAttribute('aria-pressed', 'true');
-
-    wbTabs.querySelectorAll('.filter-chip').forEach(btn => {
-      btn.setAttribute('aria-pressed', String(btn.dataset.toolId === tool.id));
-    });
+    wbSelect.value = tool.id;
     wbTitle.textContent = tool.name;
     wbLink.href = tool.url;
     wbFrame.title = tool.name;
     wbFrame.src = tool.url;
-
-    if (scrollToBox) {
-      document.querySelector('#workbench-box').scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
   }
 
-  function renderWorkbenchTabs() {
-    const { el } = app;
-    const embeds = getEmbeddableTools();
-    wbTabs.replaceChildren();
-    for (const tool of embeds) {
-      const b = el('button', 'filter-chip', tool.workbenchLabel || tool.name);
-      b.type = 'button';
-      b.dataset.toolId = tool.id;
-      b.setAttribute('aria-pressed', String(tool.id === activeEmbedId));
-      b.onclick = () => loadEmbedTool(tool.id, false);
-      wbTabs.append(b);
+  function setView(view, previewId = activeEmbedId) {
+    activeView = Object.hasOwn(views, view) ? view : 'directory';
+    for (const [id, panel] of Object.entries(views)) panel.hidden = id !== activeView;
+    for (const button of viewButtons) {
+      button.setAttribute('aria-pressed', String(button.dataset.toolView === activeView));
     }
+    if (activeView === 'preview') loadEmbedTool(previewId);
+  }
+
+  function setCategory(category) {
+    activeCategory = categories.includes(category) ? category : categories[0];
+    categorySelect.value = activeCategory;
+    renderDirectory();
   }
 
   function renderDirectory() {
@@ -96,7 +87,11 @@ window.Toolbox = (() => {
       if (t.embeddable) {
         const prevBtn = el('button', 'tool-btn', '站內預覽');
         prevBtn.type = 'button';
-        prevBtn.onclick = () => loadEmbedTool(t.id, true);
+        prevBtn.onclick = () => {
+          setView('preview', t.id);
+          app.syncHash();
+          wbSelect.focus();
+        };
         card.append(prevBtn);
       }
       frag.append(card);
@@ -106,63 +101,64 @@ window.Toolbox = (() => {
 
   function init(ctx) {
     app = ctx;
-    wbTabs = document.querySelector('#wb-tabs');
+    wbSelect = document.querySelector('#wb-tool');
     wbTitle = document.querySelector('#wb-title');
     wbLink = document.querySelector('#wb-open-link');
     wbFrame = document.querySelector('#wb-frame');
-    wbReload = document.querySelector('#wb-reload');
-    wbToggle = document.querySelector('#wb-toggle');
-    wbBody = document.querySelector('#wb-body');
     shortcutsBox = document.querySelector('#featured-shortcuts');
-    catFilters = document.querySelector('#tool-cat-filters');
+    categorySelect = document.querySelector('#tool-category');
     toolCount = document.querySelector('#tool-count');
     toolGrid = document.querySelector('#tool-grid');
 
-    renderFeaturedShortcuts();
-    renderWorkbenchTabs();
-
-    wbToggle.onclick = () => {
-      const opening = wbBody.hidden;
-      if (opening) {
-        if (!workbenchLoaded) {
-          const first = getEmbeddableTools()[0];
-          if (first) loadEmbedTool(first.id, false);
-        } else {
-          wbBody.hidden = false;
-          wbToggle.textContent = '收合預覽視窗';
-          wbToggle.setAttribute('aria-pressed', 'true');
-        }
-      } else {
-        wbBody.hidden = true;
-        wbToggle.textContent = '展開站內預覽';
-        wbToggle.setAttribute('aria-pressed', 'false');
-      }
+    views = {
+      directory: document.querySelector('#tool-directory'),
+      featured: document.querySelector('#tool-featured'),
+      preview: document.querySelector('#workbench-box')
     };
-
-    wbReload.onclick = () => {
-      if (activeEmbedId) {
-        const cur = wbFrame.src;
-        wbFrame.src = 'about:blank';
-        setTimeout(() => { wbFrame.src = cur; }, 40);
-      }
-    };
-
-    for (const c of categories) {
-      const cnt = COMMUNITY_TOOLS.filter(t => t.category === c).length;
-      const b = app.el('button', 'filter-chip', `${c} (${cnt})`);
-      b.type = 'button';
-      b.dataset.cat = c;
-      b.setAttribute('aria-pressed', String(c === activeCategory));
-      b.onclick = () => {
-        activeCategory = c;
-        catFilters.querySelectorAll('.filter-chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.cat === c)));
-        renderDirectory();
+    viewButtons = document.querySelectorAll('[data-tool-view]');
+    for (const button of viewButtons) {
+      button.onclick = () => {
+        setView(button.dataset.toolView);
+        app.syncHash();
       };
-      catFilters.append(b);
     }
 
-    renderDirectory();
+    renderFeaturedShortcuts();
+    for (const tool of getEmbeddableTools()) {
+      const option = app.el('option', '', tool.workbenchLabel || tool.name);
+      option.value = tool.id;
+      wbSelect.append(option);
+    }
+    wbSelect.onchange = () => {
+      loadEmbedTool(wbSelect.value);
+      app.syncHash();
+    };
+    document.querySelector('#wb-reload').onclick = () => {
+      if (activeEmbedId) wbFrame.src = wbLink.href;
+    };
+    for (const category of categories) {
+      const option = app.el('option', '', category);
+      option.value = category;
+      categorySelect.append(option);
+    }
+    categorySelect.onchange = () => {
+      setCategory(categorySelect.value);
+      app.syncHash();
+    };
+    setCategory(activeCategory);
   }
 
-  return { init };
+  return {
+    init,
+    getHashParams() {
+      const params = new URLSearchParams({ tab: 'toolbox', view: activeView });
+      if (activeView === 'preview' && activeEmbedId) params.set('tool', activeEmbedId);
+      if (activeView === 'directory') params.set('category', activeCategory);
+      return params;
+    },
+    applyHashParams(params) {
+      setCategory(params.get('category'));
+      setView(params.get('view'), params.get('tool'));
+    }
+  };
 })();

@@ -4,6 +4,7 @@
 const ROADMAP_MILESTONES = [
   {
     id: "tw-launch",
+    menuLabel: "07/22 台服正式開服",
     status: "released",
     statusLabel: "台服已實裝",
     twDate: "2026/07/22",
@@ -16,6 +17,7 @@ const ROADMAP_MILESTONES = [
   },
   {
     id: "tw-lightning",
+    menuLabel: "09/09 電擊術士與寶石改版",
     status: "released",
     statusLabel: "台服已實裝",
     twDate: "2026/09/09",
@@ -28,6 +30,7 @@ const ROADMAP_MILESTONES = [
   },
   {
     id: "tw-s1",
+    menuLabel: "11/25 S1 聖騎士",
     status: "released",
     statusLabel: "台服已實裝",
     twDate: "2026/11/25",
@@ -42,6 +45,7 @@ const ROADMAP_MILESTONES = [
   },
   {
     id: "tw-bari-abyss",
+    menuLabel: "12/02 巴里深淵",
     status: "current",
     statusLabel: "目前版本",
     twDate: "2026/12/02 06:00",
@@ -59,6 +63,7 @@ const ROADMAP_MILESTONES = [
   },
   {
     id: "future-dark-warlock",
+    menuLabel: "12/16 暗黑術士",
     status: "upcoming",
     statusLabel: "台服官方預告",
     twDate: "2026/12/16（已預告）",
@@ -77,6 +82,7 @@ const ROADMAP_MILESTONES = [
   },
   {
     id: "future-tabartas",
+    menuLabel: "待公告｜塔巴勒塔斯與超越刻印",
     status: "upcoming",
     statusLabel: "台服未來視",
     twDate: "待台服公告",
@@ -94,6 +100,7 @@ const ROADMAP_MILESTONES = [
   },
   {
     id: "future-knight",
+    menuLabel: "待公告｜騎士",
     status: "upcoming",
     statusLabel: "台服未來視",
     twDate: "待台服公告",
@@ -107,6 +114,7 @@ const ROADMAP_MILESTONES = [
   },
   {
     id: "future-s2",
+    menuLabel: "待公告｜S2 光與暗",
     status: "upcoming",
     statusLabel: "台服未來視",
     twDate: "待台服公告",
@@ -120,6 +128,7 @@ const ROADMAP_MILESTONES = [
   },
   {
     id: "kr-s3",
+    menuLabel: "12/17 韓服 S3 龍之血",
     status: "kr-only",
     statusLabel: "韓服公告",
     twDate: "未公布",
