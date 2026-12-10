@@ -7,7 +7,7 @@ window.RuneCenter = (() => {
     魔法師系列: ['魔法師', '火焰術士', '冰結術士', '電擊術士'],
     治癒師系列: ['治癒師', '祭司', '修道士', '暗黑術士'],
     吟遊詩人系列: ['吟遊詩人', '舞者', '樂師'],
-    盜賊系列: ['盜賊', '雙劍士', '格鬥家']
+    盜賊系列: ['盜賊', '雙刀客', '格鬥家']
   };
 
   const allJobs = Object.values(families).flat();
@@ -694,7 +694,7 @@ window.RuneCenter = (() => {
   function renderCatalog() {
     const { el } = app;
     const ds = getActiveViewIndex();
-    const q = quickSearch.value.trim().toLowerCase();
+    const q = quickSearch.value.trim().toLowerCase().replaceAll('雙劍士', '雙刀客');
     const matched = ds.keys.filter(key => {
       const info = ds.infoMap[key];
       const usage = ds.usage[key];

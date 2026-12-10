@@ -6,7 +6,7 @@ window.ClassGuide = (() => {
     魔法師系列: ['魔法師', '火焰術士', '冰結術士', '電擊術士'],
     治癒師系列: ['治癒師', '祭司', '修道士', '暗黑術士'],
     吟遊詩人系列: ['吟遊詩人', '舞者', '樂師'],
-    盜賊系列: ['盜賊', '雙劍士', '格鬥家']
+    盜賊系列: ['盜賊', '雙刀客', '格鬥家']
   };
   const allJobs = Object.values(families).flat();
 
@@ -244,9 +244,10 @@ window.ClassGuide = (() => {
       header.append(th);
     }
     const body = table.createTBody();
-    for (const [label, items, condition] of sheet.rows) {
+    const labels = ['核心飾品', '技能特化', '替換選擇', '實戰備註'];
+    for (const [index, [items, condition]] of sheet.rows.entries()) {
       const row = body.insertRow();
-      const th = el('th', '', label);
+      const th = el('th', '', labels[index]);
       th.scope = 'row';
       row.append(th, el('td', '', items), el('td', '', condition));
     }
