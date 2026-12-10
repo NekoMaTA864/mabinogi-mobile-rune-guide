@@ -14,6 +14,7 @@ window.ClassGuide = (() => {
   let currentSub = 'guides'; // 'guides' | 'systems'
   let currentTopic = Object.keys(S1_SYSTEM_GUIDES)[0];
   let currentJob = null;
+  let currentSheet = 'loadout';
   let selectedBtn = null;
   const jobButtons = new Map();
 
@@ -231,7 +232,29 @@ window.ClassGuide = (() => {
     return details;
   }
 
-  function renderPanel(job) {
+  function renderLoadout(sheet) {
+    const { el } = app;
+    const section = el('section', 'loadout-sheet');
+    const table = el('table');
+    table.append(el('caption', '', '配裝與替換條件'));
+    const header = table.createTHead().insertRow();
+    for (const title of ['用途', '配置', '怎麼選']) {
+      const th = el('th', '', title);
+      th.scope = 'col';
+      header.append(th);
+    }
+    const body = table.createTBody();
+    for (const [label, items, condition] of sheet.rows) {
+      const row = body.insertRow();
+      const th = el('th', '', label);
+      th.scope = 'row';
+      row.append(th, el('td', '', items), el('td', '', condition));
+    }
+    section.append(table, el('p', 'panel-meta', sheet.note), makeSourceLinks([sheet.source]));
+    return section;
+  }
+
+  function renderPanel(job, sheet = 'loadout') {
     const { el, showToast, syncHash } = app;
     const data = CLASS_GROWTH_GUIDES[job];
     panel.replaceChildren();
@@ -268,8 +291,10 @@ window.ClassGuide = (() => {
     };
     tools.append(jumpRuneBtn, shareBtn);
     head.append(titleWrap, tools);
-    panel.append(head, renderMasterBadge(job, data.status === 'kr_preview'));
-    if (data.communityNotes?.length) panel.append(renderCommunityNotes(data.communityNotes));
+    panel.append(head);
+    const references = document.createDocumentFragment();
+    references.append(renderMasterBadge(job, data.status === 'kr_preview'));
+    if (data.communityNotes?.length) references.append(renderCommunityNotes(data.communityNotes));
 
     // 6 大養成模組格線（2×3 對稱卡片）
     const grid = el('div', 'growth-grid');
@@ -410,11 +435,39 @@ window.ClassGuide = (() => {
     }
     cExtra.append(stack);
 
-    grid.append(cGem, cSpec, cEng, cEnc, cLv, cExtra);
-    panel.append(grid);
+    if (!data.loadoutSheet) {
+      grid.append(cGem, cSpec, cEng, cEnc, cLv, cExtra);
+      panel.append(references, grid);
+      return;
+    }
+
+    const label = el('label', 'growth-sheet-picker', '查看內容');
+    const select = el('select', 'tool-select');
+    const views = new Map([
+      ['loadout', ['配裝速查', renderLoadout(data.loadoutSheet)]],
+      ['rotation', ['實戰循環', cSpec]],
+      ['training', ['養成與徽章', grid]]
+    ]);
+    const levelDetails = el('details', 'rules-collapse');
+    levelDetails.append(el('summary', '', '等級卡（Lv.5～85）'), cLv);
+    grid.append(cGem, cEng, cEnc, cExtra, levelDetails, references);
+    const content = el('div', 'growth-sheet-content');
+    for (const [key, [name]] of views) select.add(new Option(name, key));
+    function showSheet(key) {
+      currentSheet = views.has(key) ? key : 'loadout';
+      select.value = currentSheet;
+      content.replaceChildren(views.get(currentSheet)[1]);
+    }
+    select.onchange = () => {
+      showSheet(select.value);
+      app.syncHash();
+    };
+    label.append(select);
+    panel.append(label, content);
+    showSheet(sheet);
   }
 
-  function openJob(job, updateHash = true) {
+  function openJob(job, updateHash = true, sheet = 'loadout') {
     if (!allJobs.includes(job)) return;
     app.setPrimaryTab('growth', false);
     setSubTab('guides', false);
@@ -425,7 +478,7 @@ window.ClassGuide = (() => {
     currentJob = job;
     btn.setAttribute('aria-pressed', 'true');
     panel.hidden = false;
-    renderPanel(job);
+    renderPanel(job, sheet);
     if (updateHash) app.syncHash();
   }
 
@@ -501,6 +554,7 @@ window.ClassGuide = (() => {
       p.set('topic', currentTopic);
       } else if (currentJob) {
         p.set('job', currentJob);
+        if (CLASS_GROWTH_GUIDES[currentJob].loadoutSheet && currentSheet !== 'loadout') p.set('view', currentSheet);
       }
       return p;
     },
@@ -511,7 +565,7 @@ window.ClassGuide = (() => {
       setSystemTopic(params.get('topic'));
         setSubTab('systems', false);
       } else if (job && allJobs.includes(job)) {
-        openJob(job, false);
+        openJob(job, false, params.get('view'));
       } else {
         setSubTab('guides', false);
       }
