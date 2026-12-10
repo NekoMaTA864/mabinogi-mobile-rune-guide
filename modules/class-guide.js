@@ -184,30 +184,6 @@ window.ClassGuide = (() => {
     for (const article of systemsRoot.children) article.hidden = article.dataset.topic !== currentTopic;
   }
 
-  function renderMasterBadge(job, preview) {
-    const { el } = app;
-    const note = S1_MASTER_BADGE_NOTES[job];
-    const box = el('details', 'rules-collapse master-badge');
-    const title = el('span', '', '職業大師徽章');
-    const summary = el('summary');
-    const status = preview ? '台服尚未開放' : note?.status || '台服專屬效果待實機';
-    summary.append(title, el('span', 'panel-meta', status));
-    box.append(summary);
-
-    const body = el('div', 'master-badge-body');
-    if (!preview) {
-      body.append(el('p', '', note?.effect || '裝上後可強化或替換該職的一項被動。進階效果可在裝備前後比對職業技能頁。'));
-      if (note?.use) body.append(el('p', '', note.use));
-      body.append(el('p', 'panel-meta', S1_MASTER_BADGE_UNLOCK));
-      body.append(el('p', 'panel-meta', '換裝時先解鎖目標徽章，確認是同職業，並逐項比對性能改善預覽的強化與符文。'));
-      body.append(makeSourceLinks(note?.source ? [note.source, S1_UPDATE_SOURCE] : [S1_UPDATE_SOURCE]));
-    } else {
-      body.append(el('p', '', '台服推出此職業後，再核對被動效果與艾頓商店的兌換。'));
-    }
-    box.append(body);
-    return box;
-  }
-
   function renderCommunityNotes(notes) {
     const { el } = app;
     const details = el('details', 'rules-collapse community-notes');
@@ -294,7 +270,6 @@ window.ClassGuide = (() => {
     head.append(titleWrap, tools);
     panel.append(head);
     const references = document.createDocumentFragment();
-    references.append(renderMasterBadge(job, data.status === 'kr_preview'));
     if (data.communityNotes?.length) references.append(renderCommunityNotes(data.communityNotes));
 
     // 6 大養成模組格線（2×3 對稱卡片）
@@ -447,11 +422,12 @@ window.ClassGuide = (() => {
     const views = new Map([
       ['loadout', ['配裝速查', renderLoadout(data.loadoutSheet)]],
       ['rotation', ['實戰循環', cSpec]],
-      ['training', ['養成與徽章', grid]]
+      ['training', ['養成', grid]]
     ]);
     const levelDetails = el('details', 'rules-collapse');
     levelDetails.append(el('summary', '', '等級卡（Lv.5～85）'), cLv);
-    grid.append(cGem, cEng, cEnc, cExtra, levelDetails, references);
+    grid.append(cGem, cEng, cEnc, cExtra, levelDetails);
+    if (references.childNodes.length) grid.append(references);
     const content = el('div', 'growth-sheet-content');
     for (const [key, [name]] of views) select.add(new Option(name, key));
     function showSheet(key) {
