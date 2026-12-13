@@ -3,12 +3,18 @@ window.RuneCenter = (() => {
   // 依使用者指定之確切標題與順序（2×3 整齊排列，每卡固定單排按鈕）
   const families = {
     戰士系列: ['戰士', '大劍戰士', '劍術士', '騎士'],
-    弓手系列: ['弓箭手', '長弓兵', '弩弓手'],
-    魔法師系列: ['魔法師', '火焰術士', '冰結術士', '電擊術士'],
+    弓手系列: ['弓手', '長弓兵', '弩手'],
+    魔法師系列: ['魔法師', '火焰術士', '冰霜術士', '電擊術士'],
     治癒師系列: ['治癒師', '祭司', '修道士', '暗黑術士'],
     吟遊詩人系列: ['吟遊詩人', '舞者', '樂師'],
     盜賊系列: ['盜賊', '雙刀客', '格鬥家']
   };
+
+  const oldNames = { 弓箭手: '弓手', 弩弓手: '弩手', 冰結術士: '冰霜術士', 雙劍士: '雙刀客' };
+  function normalizeJobNames(text) {
+    for (const [old, name] of Object.entries(oldNames)) text = text.replaceAll(old, name);
+    return text;
+  }
 
   const allJobs = Object.values(families).flat();
   const jobToFamily = {};
@@ -48,6 +54,47 @@ window.RuneCenter = (() => {
 
   // 雙賽季索引（s1 / s1Early / s0）
   const seasonData = {};
+  let jobPicker;
+
+  // 桌機按鈕與窄版選單共用同一份職系及選職行為。
+  function mountJobs(nav, panelId, buttons, onChoose) {
+    const label = app.el('label', 'job-picker', '切換職業');
+    const select = app.el('select', 'tool-select');
+    select.autocomplete = 'off';
+    select.setAttribute('aria-controls', panelId);
+    select.add(new Option('選擇職業', ''));
+    label.append(select);
+    nav.append(label);
+    for (const [family, names] of Object.entries(families)) {
+      const options = document.createElement('optgroup');
+      options.label = family;
+      select.append(options);
+      const group = app.el('section', 'family');
+      group.append(app.el('h2', '', family));
+      const row = app.el('div', 'job-btn-row');
+      for (const name of names) {
+        options.append(new Option(name, name));
+        const b = app.el('button', '', name);
+        b.type = 'button';
+        b.setAttribute('aria-controls', panelId);
+        b.setAttribute('aria-pressed', 'false');
+        b.onclick = () => onChoose(b, name, family);
+        buttons.set(name, b);
+        row.append(b);
+      }
+      group.append(row);
+      nav.append(group);
+    }
+
+    select.onchange = () => {
+      const job = select.value;
+      const btn = job ? buttons.get(job) : nav.querySelector('button[aria-pressed="true"]');
+      if (btn && (!job || btn.getAttribute('aria-pressed') !== 'true')) btn.click();
+      if (job) nav.scrollIntoView({block: 'start'});
+    };
+    return select;
+  }
+
   const jobButtons = new Map();
 
   // DOM 節點
@@ -56,6 +103,7 @@ window.RuneCenter = (() => {
 
   // 狀態
   let currentSeason = 's1';
+  let currentBuildId = '';
   let currentS1Stage = 'early'; // 'early'（開季／過渡，預設） | 'late'（季末／終局）
   let currentSubMode = 'jobs';
   let selectedBtn = null;
@@ -198,6 +246,7 @@ window.RuneCenter = (() => {
 
   function setSeasonAndStage(season, stage = null, updateHash = true) {
     if (!seasonData[season]) return;
+    if (season !== currentSeason || (stage && stage !== currentS1Stage)) currentBuildId = '';
     currentSeason = season;
     if (season === 's1' && (stage === 'early' || stage === 'late')) {
       currentS1Stage = stage;
@@ -352,6 +401,9 @@ window.RuneCenter = (() => {
     if (!ds.jobMap[job]) return `【瑪奇 Mobile ${currentSeason.toUpperCase()}｜${job}】此職業於 S1 才實裝。`;
     const stageTxt = currentSeason === 's1' ? (currentS1Stage === 'early' ? ' 開季過渡' : ' 季末終局') : '';
     const lines = [`【瑪奇 Mobile ${currentSeason.toUpperCase()}${stageTxt} 符文指南｜${job}】`];
+    if (currentSeason === 's1') {
+      lines.push(ClassBuilds.summary(ClassBuilds.get(job, currentS1Stage, job === currentJob ? currentBuildId : '')));
+    }
     for (const q of quadrants) {
       lines.push(`\n■ ${q.label}`);
       ds.jobMap[job][q.index].forEach((cell, idx) => {
@@ -365,12 +417,14 @@ window.RuneCenter = (() => {
   }
 
   function renderPanel(job, family) {
+    jobPicker.value = job;
     const { el, showToast, syncHash } = app;
     const ds = getActiveViewIndex();
     hideTooltip(true);
     panel.replaceChildren();
 
     const hasMainData = Boolean(ds.jobMap[job]);
+    const build = currentSeason === 's1' ? ClassBuilds.get(job,currentS1Stage,currentBuildId) : null;
     const validCompare = compareJob && ds.jobMap[compareJob] ? compareJob : null;
     const sharedSet = (hasMainData && validCompare)
       ? new Set([...ds.jobSets[job]].filter(k => ds.jobSets[validCompare].has(k)))
@@ -390,7 +444,10 @@ window.RuneCenter = (() => {
       const growthBtn = el('button', 'tool-btn is-primary', `養成指南 →`);
       growthBtn.type = 'button';
       growthBtn.title = `查看「${job}」寶石雕琢、技能特化、刻印重設與等級卡建議`;
-      growthBtn.onclick = () => ClassGuide.openJob(job, true);
+      growthBtn.onclick = () => {
+        ClassGuide.openJob(job, true, 'loadout', build?.stage, build?.id);
+        document.querySelector('#growth-panel').scrollIntoView({block:'start'});
+      };
       tools.append(growthBtn);
     }
 
@@ -473,20 +530,21 @@ window.RuneCenter = (() => {
         )
       );
 
-      if (currentSeason === 's1' && typeof CLASS_GROWTH_GUIDES !== 'undefined' && CLASS_GROWTH_GUIDES[job]) {
-        const g = CLASS_GROWTH_GUIDES[job];
+      if (build) {
         const bar = el('div', 'spec-banner');
         const info = el('div', 'spec-banner-text');
-        info.append(
-          el('strong', '', '飾品與技能特化速查：'),
-          document.createTextNode(`飾品「${g.skillSpec.runes.join(' ＋ ')}」→ ${g.skillSpec.specCombos.join(' ／ ')}`)
-        );
-        const goBtn = el('button', 'job-jump-btn', '看循環用法與 85 級養成 →');
-        goBtn.type = 'button';
-        goBtn.onclick = () => {
-          if (window.ClassGuide) ClassGuide.openJob(job, true);
-        };
-        bar.append(info, goBtn);
+        const picker = ClassBuilds.picker(app, job, currentS1Stage, build, next => {
+          currentBuildId = next.id;
+          renderPanel(job, family);
+          syncHash();
+          panel.querySelector('.build-select').focus({preventScroll: true});
+        });
+        info.append(el('strong', '', (build.preview ? '韓服前瞻 · ' : '') + build.names.join('、')),
+          document.createElement('br'), '特化　' + build.combos.join(' ／ '),
+          document.createElement('br'), build.tip);
+        const actions = el('div', 'panel-tools');
+        actions.append(ClassBuilds.rotation(app, build), ClassBuilds.tryButton(app, build));
+        bar.append(picker, info, actions);
         panel.append(bar);
       }
     }
@@ -552,6 +610,7 @@ window.RuneCenter = (() => {
   }
 
   function setSubMode(mode, updateHash = true) {
+    const previous = currentSubMode;
     currentSubMode = mode;
     hideTooltip(true);
     document.querySelectorAll('#tab-runes .mode-tab').forEach(btn => {
@@ -564,15 +623,20 @@ window.RuneCenter = (() => {
     if (mode === 'reverse') renderCatalog();
     if (mode === 'guide') renderRunewords();
     if (mode === 'builder' && window.BuildChecker) {
-      if (currentJob) BuildChecker.setJob(currentJob);
+      // 從圖鑑加入飾品時，試配已切到該職業，不能用先前瀏覽的職業蓋回去。
+      if (currentJob && previous === 'jobs') BuildChecker.setJob(currentJob);
       if (BuildChecker.syncStageUI) BuildChecker.syncStageUI();
     }
     if (updateHash) app.syncHash();
   }
 
-  function openJob(job, cmp = null, updateHash = true, highlightKey = null) {
+  function openJob(job, cmp = null, updateHash = true, highlightKey = null, build = null) {
     app.setPrimaryTab('runes', false);
     setSubMode('jobs', false);
+    if (build && (currentSeason !== 's1' || currentS1Stage !== build.stage)) {
+      setSeasonAndStage('s1', build.stage, false);
+    }
+    currentBuildId = build?.id || '';
     const btn = jobButtons.get(job);
     if (!btn) return;
     if (selectedBtn) selectedBtn.setAttribute('aria-pressed', 'false');
@@ -592,6 +656,7 @@ window.RuneCenter = (() => {
   }
 
   function choose(button, job, family) {
+    currentBuildId = '';
     const close = selectedBtn === button;
     if (selectedBtn) selectedBtn.setAttribute('aria-pressed', 'false');
     selectedBtn = close ? null : button;
@@ -600,6 +665,7 @@ window.RuneCenter = (() => {
     compareJob = null;
     highlightRuneKey = null;
     panel.hidden = close;
+    if (close) jobPicker.value = "";
     if (close) {
       hideTooltip(true);
       panel.replaceChildren();
@@ -691,10 +757,14 @@ window.RuneCenter = (() => {
     return true;
   }
 
+  function skillLabel(info) {
+    return info.skillNo ? `${info.skillNo} 技 ${info.skill}` : (info.skill || '');
+  }
+
   function renderCatalog() {
     const { el } = app;
     const ds = getActiveViewIndex();
-    const q = quickSearch.value.trim().toLowerCase().replaceAll('雙劍士', '雙刀客');
+    const q = normalizeJobNames(quickSearch.value.trim().toLowerCase());
     const matched = ds.keys.filter(key => {
       const info = ds.infoMap[key];
       const usage = ds.usage[key];
@@ -705,7 +775,7 @@ window.RuneCenter = (() => {
       const aliases = currentSeason === 's1' ? (safeAliases[key] || []).join(' ') : '';
       const hay = [
         key, info.zh, aliases, info.slot, info.tierTag || '',
-        info.job || '', info.skill || '', info.effect || '', info.defect || '', info.note || ''
+        info.job || '', skillLabel(info), info.effect || '', info.defect || '', info.note || ''
       ].join(' ').toLowerCase();
       return hay.includes(q);
     });
@@ -768,7 +838,7 @@ window.RuneCenter = (() => {
       );
       card.append(tags);
 
-      if (info.skill) card.append(el('p', 'rc-skill', `對應技能：${info.skill}`));
+      if (info.skill) card.append(el('p', 'rc-skill', `對應技能：${skillLabel(info)}`));
       card.append(el('p', 'rc-effect', info.effect));
       if (info.defect) card.append(el('p', 'rc-defect', `缺陷副作用：${info.defect}`));
       if (info.note) card.append(el('p', 'rc-note', info.note));
@@ -789,7 +859,15 @@ window.RuneCenter = (() => {
         for (const j of usage[td.k]) {
           const jb = el('button', 'job-jump-btn', j);
           jb.type = 'button';
-          jb.onclick = () => openJob(j, null, true, key);
+          jb.onclick = () => {
+            let build = null;
+            if (currentSeason === 's1' && info.slot === '飾品' && info.job === j) {
+              const matches = ClassBuilds.list(j, currentS1Stage).filter(b => b.keys.includes(key));
+              build = matches.find(b => j === currentJob && b.id === currentBuildId)
+                || matches.sort((a, b) => a.tier - b.tier)[0];
+            }
+            openJob(j, null, true, key, build);
+          };
           row.append(jb);
         }
         useBox.append(row);
@@ -824,10 +902,11 @@ window.RuneCenter = (() => {
   // ===== S1 符文之語 =====
   function renderRunewords() {
     const { el } = app;
-    const q = rwSearch.value.trim().toLowerCase();
+    const q = normalizeJobNames(rwSearch.value.trim().toLowerCase());
     rwBody.replaceChildren();
     const list = safeRunewords.filter(item => {
       if (!q) return true;
+      if (allJobs.includes(q)) return item.family.endsWith('（' + q + '）');
       const hay = [item.name, item.family, item.bonus, ...item.runes].join(' ').toLowerCase();
       return hay.includes(q);
     });
@@ -892,7 +971,7 @@ window.RuneCenter = (() => {
     );
     tooltip.append(tags);
 
-    if (info.skill) tooltip.append(el('p', 'tt-skill', `對應技能：${info.skill}`));
+    if (info.skill) tooltip.append(el('p', 'tt-skill', `對應技能：${skillLabel(info)}`));
     tooltip.append(el('p', 'tt-effect', info.effect));
     if (info.defect) tooltip.append(el('p', 'tt-defect', `缺陷副作用：${info.defect}`));
     if (diffNote) tooltip.append(el('p', 'tt-stage-diff', `S1 季末演變：${diffNote}`));
@@ -1024,7 +1103,15 @@ window.RuneCenter = (() => {
 
   function bindEvents() {
     document.querySelectorAll('#tab-runes .mode-tab').forEach(btn => {
-      btn.onclick = () => setSubMode(btn.dataset.mode);
+      btn.onclick = () => {
+        if (btn.dataset.mode === 'jobs' && currentSubMode === 'builder') {
+          const p = BuildChecker.getHashParams();
+          const job = p.get('job');
+          openJob(job, null, true, null, ClassBuilds.get(job, currentS1Stage, p.get('build')));
+          return;
+        }
+        setSubMode(btn.dataset.mode);
+      };
     });
 
     quickSearch.addEventListener('input', () => {
@@ -1082,22 +1169,7 @@ window.RuneCenter = (() => {
     buildIndexes();
 
     const nav = document.querySelector('#jobs');
-    for (const [family, names] of Object.entries(families)) {
-      const group = app.el('section', 'family');
-      group.append(app.el('h2', '', family));
-      const row = app.el('div', 'job-btn-row');
-      for (const name of names) {
-        const b = app.el('button', '', name);
-        b.type = 'button';
-        b.setAttribute('aria-controls', 'panel');
-        b.setAttribute('aria-pressed', 'false');
-        b.onclick = () => choose(b, name, family);
-        jobButtons.set(name, b);
-        row.append(b);
-      }
-      group.append(row);
-      nav.append(group);
-    }
+    jobPicker = mountJobs(nav, 'panel', jobButtons, choose);
 
     initCatalogFilters();
     updateSeasonUI();
@@ -1118,10 +1190,18 @@ window.RuneCenter = (() => {
 
   return {
     init,
+    mountJobs,
+    normalizeJobNames,
     allJobs,
     setSeason,
     setSubMode,
     openJob,
+    tryBuild(build) {
+      openJob(build.job, null, false, null, build);
+      setSubMode('builder', false);
+      BuildChecker.applyBuild(build);
+      document.querySelector('#view-builder').scrollIntoView({block:'start'});
+    },
     hideTooltip,
     getHashParams() {
       if (currentSubMode === 'builder' && window.BuildChecker) {
@@ -1135,6 +1215,7 @@ window.RuneCenter = (() => {
       if (currentSeason === 's1' && currentS1Stage === 'late') p.set('stage', 'late');
       if (currentSubMode === 'jobs') {
         if (currentJob) p.set('job', currentJob);
+        if (currentJob && currentSeason === 's1') p.set('build', ClassBuilds.get(currentJob,currentS1Stage,currentBuildId).id);
         if (currentJob && compareJob) p.set('cmp', compareJob);
       } else {
         p.set('mode', currentSubMode);
@@ -1161,7 +1242,8 @@ window.RuneCenter = (() => {
       } else if (mode === 'guide') {
         setSubMode('guide', false);
       } else if (job && allJobs.includes(job)) {
-        openJob(job, cmp && allJobs.includes(cmp) && cmp !== job ? cmp : null, false);
+        const build = season === 's1' ? ClassBuilds.get(job,stage,params.get('build')) : null;
+        openJob(job, cmp && allJobs.includes(cmp) && cmp !== job ? cmp : null, false, null, build);
       } else {
         setSubMode('jobs', false);
       }

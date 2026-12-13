@@ -6,9 +6,9 @@ const FEATURED_SHORTCUTS = [
     group: "機率、開放條件與公告",
     items: [
       {
-        title: "查刻印與寶石官方機率",
-        source: "NEXON NOW 台服",
-        url: "https://now.nexon.com/service/mabimobile-tw"
+        title: "查符文晉階與碎片",
+        source: "台服玩家整理",
+        url: "https://mabinogimobile.nipponhashi.com/guides/s1-rune-8star-route-1208/"
       },
       {
         title: "查副本和商店怎麼解鎖",
@@ -16,9 +16,9 @@ const FEATURED_SHORTCUTS = [
         url: "https://mabinogimobile.nipponhashi.com/guides/unlock-gates/"
       },
       {
-        title: "查台服遊戲更新日誌",
-        source: "NEXON 台服",
-        url: "https://tw.nexon.com/mabinogimobile/home/news/update"
+        title: "查台服公告與更新",
+        source: "愛爾琳網・公告存檔",
+        url: "https://erinn.tw/notices"
       }
     ]
   },
@@ -161,8 +161,8 @@ const COMMUNITY_TOOLS = [
     name: "台服 NEXON NOW",
     url: "https://now.nexon.com/service/mabimobile-tw",
     category: "版本與機率",
-    s1Status: "台服官方",
-    desc: "查符文晉階、刻印重設、寶石雕琢與商品機率。",
+    s1Status: "台服官方・連線異常",
+    desc: "若跳到錯誤頁，請從遊戲內開啟機率資訊。上方另有晉階與碎片整理。",
     embeddable: false
   },
   {
@@ -181,15 +181,6 @@ const COMMUNITY_TOOLS = [
     category: "版本與機率",
     s1Status: "台港澳／韓／日",
     desc: "看不同伺服器何時開放同一項內容，並跳原文查證。",
-    embeddable: false
-  },
-  {
-    id: "yenyen-barter",
-    name: "瑪奇 Mobile 繁中資料庫",
-    url: "https://mabi.yenyen.dev/",
-    category: "物資與製作",
-    s1Status: "繁中查表",
-    desc: "依 NPC、地區或品名查交換材料、產出與每日限購。",
     embeddable: false
   },
   {

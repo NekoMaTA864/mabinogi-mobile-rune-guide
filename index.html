@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2f0ea">
 <title>瑪奇 Mobile｜多功能工具站</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261211-06">
-<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261211-06">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261213-10">
+<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261213-10">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261211-06">
+<link rel="stylesheet" href="styles.css?v=20261213-10">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -21,7 +21,7 @@
     <div class="header-top">
       <div>
         <div class="title-lockup">
-          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261211-06" width="36" height="36" alt="">
+          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261213-10" width="36" height="36" alt="">
           <h1>瑪奇 Mobile｜多功能工具站</h1>
         </div>
         <p class="header-desc">免登入純功能查表站｜台北時間紫洞排程、S1／S0 符文與 21 職養成、深淵團本懶人包與物資商店試算。</p>
@@ -55,7 +55,7 @@
           版本未來視 <span class="tab-pill">台韓對照</span>
         </button>
         <button class="primary-tab" role="tab" data-primary="toolbox" aria-selected="false" type="button">
-          社群工具箱 <span class="tab-pill">21 站</span>
+          社群工具箱 <span class="tab-pill">分類查詢</span>
         </button>
       </nav>
       <span id="nav-nekomata" class="nav-nekomata" aria-hidden="true"></span>
@@ -79,7 +79,7 @@
     <section class="purple-hole-panel" aria-label="愛麗莎紫洞後續預測與校準">
       <div class="ph-panel-head">
         <div>
-          <h2 class="ph-panel-title">愛麗莎・紫洞未來 3 場預估（＋36 小時 15 分）</h2>
+          <h2 class="ph-panel-title">愛麗莎・紫洞後續預估（＋36 小時 15 分）</h2>
           <p id="ph-anchor-meta" class="ph-anchor-meta"></p>
         </div>
         <div class="ph-cal-controls">
@@ -159,6 +159,27 @@
         </div>
       </div>
 
+      <div id="builder-build" class="build-bar"></div>
+      <details id="armor-compare" class="rules-collapse">
+        <summary>防具替換比較｜地鳴、咒文繩結、西沉之月</summary>
+        <div class="ac-controls">
+          <label>從 <input id="ac-start" class="num-input" type="number" inputmode="numeric" min="0" max="3599" value="0"> 秒</label>
+          <label>到 <input id="ac-end" class="num-input" type="number" inputmode="numeric" min="1" max="3600" value="60"> 秒</label>
+          <div class="ac-presets"></div>
+        </div>
+        <p id="ac-status" role="status"></p>
+        <table aria-label="三款防具的攻擊力加成比較">
+          <thead><tr><th scope="col">比較基準</th><th scope="col">平均</th><th scope="col">結束時</th><th scope="col">平均差</th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p>點選符文改變基準。平均差以百分點表示。試配中的符文會標記，切換基準不會換裝。</p>
+        <details class="ac-notes">
+          <summary>觸發條件、基底與實測 DPS</summary>
+          <ul></ul>
+          <p>以開戰為 0 秒，按整秒等權平均，不含結束瞬間。三款都按持續戰鬥計算。遇到無敵或轉場，可單獨比較能輸出的時段，重新開戰則從 0 秒算。</p>
+          <p>只比較同基底的符文攻擊加成。跨星替換另看刻印預覽的防禦與副詞條。實測 DPS 請固定對手與時間，比較總傷害 ÷ 秒數，並記下絕招次數。</p>
+        </details>
+      </details>
       <div id="builder-report" class="builder-report" aria-live="polite"></div>
       <div id="builder-preview-chips" class="builder-preview-bar" aria-label="已選符文懸停預覽"></div>
       <div id="builder-slots" class="quad-grid"></div>
@@ -278,7 +299,7 @@
   <!-- ===== 主分頁 4：副本機制（深淵／團本懶人包與歷史紀錄） ===== -->
   <section id="tab-dungeons" hidden>
     <div id="dungeon-empty" class="dg-empty-callout" role="status">
-      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261211-06" width="84" height="84" alt="" aria-hidden="true">
+      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261213-10" width="84" height="84" alt="" aria-hidden="true">
       <div class="dg-empty-copy">
         <div class="dg-empty-head">
           <span class="dg-empty-status">尚未展開副本</span>
@@ -372,6 +393,7 @@
         <div class="filter-row" id="shop-section-filters" aria-label="篩選物資分組"></div>
       </div>
 
+      <div id="shop-current-budget" class="econ-current" aria-live="polite" hidden></div>
       <details class="econ-budget">
         <summary>
           <span>全分組每週買滿預算</span>
@@ -600,24 +622,26 @@
 <div id="rune-tooltip" class="rune-tooltip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="runes.js?v=20261211-06"></script>
-<script src="data/runes-s0.js?v=20261211-06"></script>
-<script src="data/class-guides.js?v=20261211-06"></script>
-<script src="data/s1-systems.js?v=20261211-06"></script>
-<script src="data/dungeons.js?v=20261211-06"></script>
-<script src="data/schedule.js?v=20261211-06"></script>
-<script src="data/tools-catalog.js?v=20261211-06"></script>
-<script src="data/barter.js?v=20261211-06"></script>
-<script src="data/roadmap.js?v=20261211-06"></script>
-<script src="modules/build-checker.js?v=20261211-06"></script>
-<script src="modules/rune-center.js?v=20261211-06"></script>
-<script src="modules/class-guide.js?v=20261211-06"></script>
-<script src="modules/dungeon-guide.js?v=20261211-06"></script>
-<script src="modules/barter-finder.js?v=20261211-06"></script>
-<script src="modules/calculators.js?v=20261211-06"></script>
-<script src="modules/roadmap-view.js?v=20261211-06"></script>
-<script src="modules/timer-board.js?v=20261211-06"></script>
-<script src="modules/toolbox.js?v=20261211-06"></script>
+<script src="runes.js?v=20261213-10"></script>
+<script src="data/runes-s0.js?v=20261213-10"></script>
+<script src="data/class-guides.js?v=20261213-10"></script>
+<script src="data/class-builds.js?v=20261213-10"></script>
+<script src="modules/class-builds.js?v=20261213-10"></script>
+<script src="data/s1-systems.js?v=20261213-10"></script>
+<script src="data/dungeons.js?v=20261213-10"></script>
+<script src="data/schedule.js?v=20261213-10"></script>
+<script src="data/tools-catalog.js?v=20261213-10"></script>
+<script src="data/barter.js?v=20261213-10"></script>
+<script src="data/roadmap.js?v=20261213-10"></script>
+<script src="modules/build-checker.js?v=20261213-10"></script>
+<script src="modules/rune-center.js?v=20261213-10"></script>
+<script src="modules/class-guide.js?v=20261213-10"></script>
+<script src="modules/dungeon-guide.js?v=20261213-10"></script>
+<script src="modules/barter-finder.js?v=20261213-10"></script>
+<script src="modules/calculators.js?v=20261213-10"></script>
+<script src="modules/roadmap-view.js?v=20261213-10"></script>
+<script src="modules/timer-board.js?v=20261213-10"></script>
+<script src="modules/toolbox.js?v=20261213-10"></script>
 <script>
 (() => {
   const tabSections = {
@@ -810,13 +834,15 @@
       setPrimaryTab('schedule', false);
       return;
     }
-    const decoded = decodeURIComponent(raw).replace(/^雙劍士$/, '雙刀客');
-    if (RuneCenter.allJobs.includes(decoded)) {
+    const params = new URLSearchParams(raw);
+    const decoded = RuneCenter.normalizeJobNames(params.keys().next().value || '');
+    if (!raw.includes('=') && RuneCenter.allJobs.includes(decoded)) {
       RuneCenter.openJob(decoded, null, false);
       return;
     }
-    const params = new URLSearchParams(raw);
-    if (params.get('job') === '雙劍士') params.set('job', '雙刀客');
+    for (const key of ['job', 'cmp']) {
+      if (params.has(key)) params.set(key, RuneCenter.normalizeJobNames(params.get(key)));
+    }
     const tab = params.get('tab');
     const sub = params.get('sub');
     const hasRuneParams = params.has('job') || params.has('mode') || params.has('season');
@@ -863,8 +889,23 @@
   TimerBoard.init(appCtx);
   Toolbox.init(appCtx);
 
-  restoreFromHash();
-  window.addEventListener('hashchange', restoreFromHash);
+  function openSharedView() {
+    restoreFromHash();
+    if (!matchMedia('(max-width: 860px)').matches) return;
+    const raw = location.hash.slice(1);
+    const params = new URLSearchParams(raw);
+    const job = raw.includes('=') ? params.get('job') : params.keys().next().value;
+    if (!job || !RuneCenter.allJobs.includes(RuneCenter.normalizeJobNames(job))) return;
+    requestAnimationFrame(() => {
+      for (const section of document.querySelectorAll('#growth-panel, #panel, #view-builder')) {
+        if (!section.getClientRects().length) continue;
+        section.scrollIntoView({ block: 'start', behavior: 'instant' });
+        break;
+      }
+    });
+  }
+  openSharedView();
+  window.addEventListener('hashchange', openSharedView);
 })();
 </script>
 </body>

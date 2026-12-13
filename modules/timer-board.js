@@ -83,7 +83,7 @@ window.TimerBoard = (() => {
       const saved = localStorage.getItem(PH_STORAGE_KEY);
       if (saved) {
         const parsed = Date.parse(saved);
-        if (!Number.isNaN(parsed)) {
+        if (Number.isFinite(parsed) && parsed <= Date.now()) {
           phAnchorMs = parsed;
           phIsCustom = true;
         }
@@ -157,21 +157,21 @@ window.TimerBoard = (() => {
       upcoming = [nextStart, nextStart + cycleMs, nextStart + cycleMs * 2];
     }
 
-    if (needsCalibration) {
-      const wasActiveWindow = card.active;
-      card.status = '維護後待校準';
+    const crossesMaintenance = upcoming.map(ts => maintenanceCheckpoint(ts) > anchorCheckpoint);
+    if (needsCalibration || (!card.active && crossesMaintenance[0])) {
+      card.status = needsCalibration ? '維護後待校準' : '下場跨維護';
       card.active = false;
       card.isPreAlert = false;
       card.isNeedsCal = true;
-      card.value = wasActiveWindow ? '待校準' : `推估 ${card.value}`;
-      card.detail = '倒數沿用維護前的基準，實際時間可能已重置；請依遊戲內或回報站的實測開啟時間重新校準。';
+      card.value = '待校準';
+      card.detail = '週三 06:00 為提醒節點。請等維護後實際開洞，再於下方校準。';
     }
 
     return {
       card,
       upcoming,
       needsCalibration,
-      crossesMaintenance: upcoming.map(ts => maintenanceCheckpoint(ts) > anchorCheckpoint),
+      crossesMaintenance,
       slotKey: `${phAnchorMs}_${upcoming[0]}_${needsCalibration}`
     };
   }
@@ -284,6 +284,10 @@ window.TimerBoard = (() => {
     phAnchorMetaEl.classList.toggle('is-maint-warn', phState.needsCalibration);
 
     phUpcomingEl.replaceChildren();
+    if (phState.needsCalibration) {
+      phUpcomingEl.append(el('strong', 'ph-slot-time', '待校準 · 暫停預告'));
+      return;
+    }
     phState.upcoming.forEach((ts, idx) => {
       const crosses = phState.crossesMaintenance[idx];
       const item = el('div', crosses ? 'ph-slot is-maint-warn' : 'ph-slot');
@@ -291,11 +295,11 @@ window.TimerBoard = (() => {
       const idxWrap = el('span', 'ph-slot-head');
       idxWrap.append(el('span', 'ph-slot-idx', label));
       if (crosses) {
-        idxWrap.append(el('span', 'ph-warn-badge', '跨維護，待校準'));
+        idxWrap.append(el('span', 'ph-warn-badge', '跨維護'));
       }
       item.append(
         idxWrap,
-        el('strong', 'ph-slot-time', formatTaipeiShort(ts))
+        el('strong', 'ph-slot-time', crosses ? '待校準' : formatTaipeiShort(ts))
       );
       phUpcomingEl.append(item);
     });
@@ -378,6 +382,10 @@ window.TimerBoard = (() => {
       const parsed = parseTaipeiDatetimeLocal(phInputEl.value);
       if (parsed === null) {
         app.showToast('請輸入有效的台北時間日期與時刻');
+        return;
+      }
+      if (parsed > Date.now()) {
+        app.showToast('請填已實際開洞的時間，不能使用未來時間');
         return;
       }
       saveAnchor(parsed, true);

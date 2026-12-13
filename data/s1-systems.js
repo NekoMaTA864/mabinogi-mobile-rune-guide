@@ -21,14 +21,84 @@ const S1_SYSTEM_GUIDES = {
   memory: {
     title: "記憶刻印與符文之語",
     status: "台服已開放",
-    summary: "先鑑定並在「記憶中的符文」確認已登錄。換流派時優先利用已強化、已附魔的合格基底。",
+    summary: "想換效果就用記憶刻印，想從 ★7 升到 ★8 則看符文晉階。先確認基底已刻印且目標符文已登錄。",
     detailLabel: "登錄、覆刻與符文之語",
     points: [
       "未鑑定的符文先鑑定。分解或覆刻前，逐顆確認圖鑑是否已有記憶，以及能否在所選部位、星級和稀有度的刻印介面選到。",
-      "★8 傳說與神話各自依同星級、同稀有度覆刻。記憶刻印會更換名稱與唯一效果；按下前先核對其他詞條與強化。S0 舊符文的回刻資格須另外確認。",
+      "★8 傳說與神話各自依同星級、同稀有度覆刻。例如用 ★8 傳說防具換另一顆同級防具效果，保留基底副詞條。確認預覽後再套用。S0 舊符文的回刻資格須另外確認。",
       "★8 傳說飾品記憶可湊符文之語。集滿一組後要手動選擇啟用，隨符文之語等級增加，最多啟用 5 組。"
     ],
-    sources: [S1_UPDATE_SOURCE]
+    sources: [S1_UPDATE_SOURCE, { label: "繁中整理｜記憶刻印與符文之語", url: "https://mabinogimobile.nipponhashi.com/guides/s1-memory-engrave-runewords-1208/" }]
+  },
+  synthesis: {
+    "title": "符文合成與晉階｜★7 → ★8",
+    "status": "台服 S1",
+    "summary": "先留好正在用的符文。湊同部位 3 顆 ★7 史詩，再到鍊金術晉階，目標是 ★8 傳說。",
+    "detailLabel": "成功率、退料與碎片",
+    "points": [
+      "不加催化劑時成功率 10%。失敗退回其中 1 顆，另得同部位的 ★8 未知符文碎片 5 片。",
+      "使用史詩催化劑，首次失敗會再試一次。合計成功或大成功 19%，兩次都失敗得 10 片。",
+      "同角色、同部位集滿 100 片可換未知符文，結果隨機。一般符文碎片不能抵用。"
+    ],
+    "sources": [
+      {
+        "label": "台服晉階與碎片實例",
+        "url": "https://mabinogimobile.nipponhashi.com/guides/s1-rune-8star-route-1208/"
+      }
+    ]
+  },
+  abyssStone: {
+    "title": "深淵魔石與化石兌換",
+    "status": "台服 12/2 起",
+    "summary": "巴里戰利品的「深淵的魔石」先看茉莉的遺物交換所。想買史帝華的商品，再按缺額換變異化石。",
+    "detailLabel": "先看商品，再換貨幣",
+    "points": [
+      "茉莉收深淵的魔石。想補特定部位，先確認箱子能否指定部位、能否自選符文，再決定是否抽隨機壺。",
+      "史帝華的深淵商品改收變異的深淵化石。普通深淵化石和魔石都是 1 換 1，赤紅深淵的化石是 3 換 5。"
+    ],
+    "sources": [
+      {
+        "label": "巴里深淵公告｜商店及貨幣",
+        "url": "https://erinn.tw/notices/3582716"
+      }
+    ]
+  },
+  changeJob: {
+    "title": "轉職與換裝",
+    "status": "同角色轉職",
+    "summary": "想試新職業，先備妥對應武器和徽章，再從角色的「職業」頁切換。先保留原職整套裝備。",
+    "detailLabel": "換職前後要檢查什麼",
+    "points": [
+      "先看目標職業的解鎖條件與職等，換上能用的武器、徽章後確認技能欄。",
+      "逐顆比對飾品改造的技能與特化。先試打一輪，再決定是否重洗防具、寶石或投入強化。"
+    ],
+    "sources": [
+      {
+        "label": "繁中指南｜換職與累計職等",
+        "url": "https://mabinogimobile.nipponhashi.com/guides/class-switch-rebirth/"
+      }
+    ]
+  },
+  pet: {
+    "title": "寵物標籤與技能",
+    "status": "同行寵物",
+    "summary": "先確認同行寵物的主動技，再決定要縮短冷卻或補異常狀態。本體標籤與技能分開洗。",
+    "detailLabel": "空白標籤、技能磁片與三反",
+    "points": [
+      "「變更標籤」用訓練用空白標籤改本體，不會重抽下面的技能。已有好技能時，可優先配合它的標籤。",
+      "「技能設定」用訓練用技能磁片重抽可變技能。先核對要換的欄位，技能標籤與本體相符可獲得額外加成。",
+      "「三反」是三格都用反射神經，搭配迅速標籤縮短寵物主動技冷卻。若靠寵物上毒觸發符文，先留中毒技能。"
+    ],
+    "sources": [
+      {
+        "label": "巴哈｜標籤與磁片操作",
+        "url": "https://forum.gamer.com.tw/Co.php?bsn=32564&sn=6437"
+      },
+      {
+        "label": "寵物與技能對照表",
+        "url": "https://mabi.hongkongfootprint.com/2026/09/mabi-mobile-pet.html"
+      }
+    ]
   },
   mystic: {
     title: "秘術地下城與神話符文",
@@ -45,7 +115,7 @@ const S1_SYSTEM_GUIDES = {
   mastery: {
     title: "職業等級與精靈的痕跡",
     status: "台服已開放",
-    summary: "主力職先升到職等 65，換大師徽章並取得該職的等級稱號。各職被動在對應的職業養成頁。",
+    summary: "主力職先升到職等 65，換大師徽章並取得該職的等級稱號。",
     detailLabel: "勳章來源與升職等",
     points: [
       "各職等級達 25／35／45／55／65 各領 1 枚職業大師勳章。也可透過轉生取得勳章。",
@@ -70,7 +140,7 @@ const S1_SYSTEM_GUIDES = {
     ],
     sources: [
       S1_UPDATE_SOURCE,
-      { label: "台服官方｜增幅與印章機率", url: "https://now.nexon.com/service/mabimobile-tw" },
+      { label: "NEXON NOW｜可能導向錯誤頁", url: "https://now.nexon.com/service/mabimobile-tw" },
       { label: "繁中整理｜藍月印章與增幅碎片來源", url: "https://mabinogimobile.nipponhashi.com/economy/" }
     ]
   },
@@ -97,11 +167,11 @@ const S1_SYSTEM_GUIDES = {
 };
 
 const S1_MASTER_BADGE_NOTES = {
-  "冰結術士": {
+  "冰霜術士": {
     status: "台服玩家實測",
     effect: "強化被動 4。用蓄力 1 技消耗冰霜時，全技冷卻縮短 1 秒。",
     use: "搭北風＋疊霜，加快蓄力 1 的循環，也更容易支撐 3 技護盾。",
-    source: { label: "巴哈｜台服冰結術士徽章與飾品實測", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3940" }
+    source: { label: "巴哈｜台服冰霜術士徽章與飾品實測", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=3940" }
   },
   "修道士": {
     status: "台服玩家實測",

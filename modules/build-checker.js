@@ -111,21 +111,11 @@ window.BuildChecker = (() => {
     const wTiers = extractTierKeys(state.job, 0);
     const eTiers = extractTierKeys(state.job, 1);
     const aTiers = extractTierKeys(state.job, 2);
-    const accTiers = extractTierKeys(state.job, 3);
 
     state.weapon = wTiers[0][0] || wTiers[1][0] || '';
     state.emblem = eTiers[0][0] || eTiers[1][0] || '';
 
-    // 飾品依序填入 T0 前 3 顆（不足補 T1）
-    const accPool = [...accTiers[0], ...accTiers[1], ...accTiers[2]];
-    const accPicked = [];
-    for (const k of accPool) {
-      if (runeInfo[k] && runeInfo[k].slot === '飾品' && !accPicked.includes(k)) {
-        accPicked.push(k);
-        if (accPicked.length === 3) break;
-      }
-    }
-    state.accessories = [accPicked[0] || '', accPicked[1] || '', accPicked[2] || ''];
+    state.accessories = [...ClassBuilds.get(state.job, getS1Stage()).keys];
 
     // 防具優先填滿 5 格，自動避開團本唯一雙裝衝突；開季模式對台服實裝職亦避開未實裝防具
     const isEarlyTwJob = getS1Stage() === 'early' && state.job !== '騎士' && state.job !== '暗黑術士';
@@ -175,6 +165,7 @@ window.BuildChecker = (() => {
     }
     sel.onchange = () => {
       onChange(sel.value);
+      renderBuild();
       renderReport();
       renderPreviewChips();
       app.syncHash();
@@ -282,7 +273,154 @@ window.BuildChecker = (() => {
     }
   }
 
+  // 戰鬥從 0 秒開始。區間平均只計 [start, end)，結束瞬間另列。
+  const armorCurves = [
+    { key: '땅울림', attack: t => 8 + Math.max(0, 30 - 2 * Math.floor(t / 3)) },
+    { key: '주문매듭', attack: () => 24 },
+    { key: '저무는 달', attack: t => 6 + 2 * Math.min(10, Math.floor(t / 30)) }
+  ];
+
+  function compareArmor(start, end) {
+    if (!Number.isInteger(start) || !Number.isInteger(end) ||
+        start < 0 || start >= end || end > 3600) return null;
+    return armorCurves.map(({ key, attack }) => {
+      let sum = 0;
+      for (let t = start; t < end; t++) sum += attack(t);
+      return { key, average: sum / (end - start), atEnd: attack(end) };
+    });
+  }
+
+  function armorChecks({ job, weapon, emblem, accessories, armors }) {
+    const alerts = [];
+    const worn = [...new Set(armors.filter(Boolean))];
+    const names = keys => keys.map(k => runeInfo[k].zh).join('、');
+    const doubles = worn.filter(k => AWAKEN_ARMORS.has(k));
+    const prophet = worn.includes('눈 먼 예언자');
+    if (AWAKEN_EMBLEMS.has(emblem)) {
+      const seconds = ['갈라진 땅', '흩날리는 검'].includes(emblem) ? 35 : 20;
+      const trigger = emblem === '무자비한 포식자' ? '攻擊無防備目標時觸發' : '攻擊時有 50% 機率觸發';
+      const parts = [trigger + (prophet ? '。盲眼預言者將冷卻從 90 秒縮至 52 秒。' : '。冷卻 90 秒。')];
+      if (doubles.length) parts.push(names(doubles) + '只在覺醒後 20 秒內翻倍。');
+      if (doubles.length && seconds === 35) parts.push('後 15 秒防具回到常駐值。');
+      alerts.push({ level: 'info', title: runeInfo[emblem].zh + '｜覺醒 ' + seconds + ' 秒', desc: parts.join('') });
+    } else if (doubles.length || prophet) {
+      const parts = [];
+      if (doubles.length) parts.push(names(doubles) + '保留常駐加成，缺少翻倍觸發。');
+      if (prophet) parts.push('盲眼預言者沒有可縮短的覺醒冷卻。');
+      alerts.push({ level: 'warn', title: '尚未搭配覺醒徽章', desc: parts.join('') });
+    }
+
+    const breakRules = {
+      '돌격대장': '挑釁敵人',
+      '환영': weapon === '밤+' ? '夜晚+施加恐懼持續傷害後再命中' : '命中帶有恐懼持續傷害的敵人，請確認自身或隊友能提供',
+      '쐐기': '攻擊無防備目標',
+      '닫힌 운명': '攻擊命中'
+    };
+    const breakers = worn.filter(k => breakRules[k]);
+    if (breakers.length) {
+      alerts.push({
+        level: breakers.length > 1 ? 'warn' : 'info',
+        title: '防具破壞｜目標受傷 +10%，持續 10 秒',
+        desc: breakers.map(k => runeInfo[k].zh + '需' + breakRules[k]).join('。')
+          + '。同一目標的防具破壞不重複疊加，隊友也算。其他個人加成仍按各自條件判定。'
+      });
+    }
+    function checkAilment(armor, ailment, bonus, source, specialist, mageRune, num) {
+      if (!worn.includes(armor)) return;
+      const fire = armor === '들불';
+      const sources = [];
+      if (weapon === source) sources.push(runeInfo[source].zh + '命中（冷卻 10 秒）');
+      if (weapon === '메아리치는 진노') sources.push('迴盪震怒的' + (fire ? '重擊命中' : '連擊命中'));
+      if (job === '魔法師') {
+        const skill = accessories.includes(mageRune) ? runeInfo[mageRune].zh : runeInfo[mageRune].skill;
+        sources.push('元素和諧下的 ' + num + ' 技' + skill);
+      }
+      if (job === specialist) sources.push('職業技能（確認有持續傷害）');
+      if (job === '冰霜術士' && !fire && accessories.includes('수정')) sources.push('水晶+暴擊命中');
+      if (job === '舞者' && accessories.includes('전환')) sources.push('轉換+依靈感切換，確認當次狀態');
+      if (job === '戰士' && fire && accessories.includes('참격')) sources.push('斬擊+的灼傷，請核對狀態圖示');
+      const hint = sources.length ? '自身可查' + sources.join('、') + '。'
+        : '試配未確認自身來源，可查技能或搭配' + runeInfo[source].zh + '。';
+      alerts.push({
+        level: 'info',
+        title: runeInfo[armor].zh + '｜確認' + ailment + '來源',
+        desc: hint + '隊友也可提供。命中帶有' + ailment + '持續傷害的目標才觸發' + bonus
+          + '，持續 5 秒（冷卻 3 秒）。單有屬性傷害不足以判定。'
+      });
+    }
+    checkAilment('들불', '灼燒', '暴擊率 +14%', '불길', '火焰術士', '운석', 2);
+    checkAilment('설산', '冰凍', '追擊機率 +16%', '결정', '冰霜術士', '서리가시', 3);
+    const timing = [];
+    if (worn.includes('땅울림')) timing.push('地鳴常駐攻擊力 +8%，開戰另加 30%，每 3 秒降 2 個百分點，第 45 秒仍有 +8%。');
+    if (worn.includes('주문매듭')) timing.push('咒文繩結攻擊力 +24%，絕招量條獲得量 -15%，永恆無法消除此代價。');
+    if (worn.includes('저무는 달')) timing.push('西沉之月攻防各 +6%，每 30 秒再加 2%，5 分鐘滿層各 +26%。');
+    if (timing.length) alerts.push({ level: 'info', title: '過渡防具｜看戰鬥長度與開大頻率', desc: timing.join('') });
+    return alerts;
+  }
+
+  let comparison, fromSec, toSec;
+
+  function rangeRows() {
+    return compareArmor(fromSec.valueAsNumber, toSec.valueAsNumber);
+  }
+
+  function renderComparison() {
+    const rows = rangeRows();
+    const status = comparison.querySelector('#ac-status');
+    const table = comparison.querySelector('table');
+    table.hidden = !rows;
+    if (!rows) {
+      status.textContent = '請輸入 0～3600 的整秒，結束時間要晚於開始時間。';
+      return;
+    }
+    const ref = comparison.querySelector('input:checked').value;
+    const base = rows.find(row => row.key === ref);
+    status.textContent = '攻擊力加成 · ' + (toSec.valueAsNumber - fromSec.valueAsNumber) + ' 秒平均，與' + runeInfo[ref].zh + '比較';
+    const fmt = n => (n > 0 ? '+' : '') + Number(n.toFixed(2));
+    rows.forEach(({ key, average, atEnd }, i) => {
+      const tr = table.tBodies[0].rows[i];
+      tr.querySelector('small').hidden = !state.armors.includes(key);
+      tr.cells[1].textContent = fmt(average) + '%';
+      tr.cells[2].textContent = fmt(atEnd) + '%';
+      tr.cells[3].textContent = key === ref ? '基準' : fmt(average - base.average);
+    });
+  }
+
+  function initComparison() {
+    const { el } = app;
+    comparison = document.querySelector('#armor-compare');
+    fromSec = comparison.querySelector('#ac-start');
+    toSec = comparison.querySelector('#ac-end');
+    const update = () => { renderComparison(); app.syncHash(); };
+    for (const [i, { key }] of armorCurves.entries()) {
+      const info = runeInfo[key];
+      const tr = comparison.querySelector('tbody').insertRow();
+      const th = el('th');
+      th.scope = 'row';
+      const label = el('label');
+      const radio = el('input');
+      radio.type = 'radio';
+      radio.name = 'armor-ref';
+      radio.value = key;
+      radio.checked = i === 0;
+      label.append(radio, info.zh);
+      th.append(label, el('small', '', '試配中'));
+      tr.append(th, el('td'), el('td'), el('td'));
+      comparison.querySelector('ul').append(el('li', '', info.zh + '｜' + info.effect));
+    }
+    for (const seconds of [30, 60, 180, 300]) {
+      const btn = el('button', 'tool-btn', seconds + ' 秒');
+      btn.type = 'button';
+      btn.onclick = () => { fromSec.value = 0; toSec.value = seconds; update(); };
+      comparison.querySelector('.ac-presets').append(btn);
+    }
+    comparison.oninput = update;
+    comparison.ontoggle = () => app.syncHash();
+    renderComparison();
+  }
+
   function renderReport() {
+    renderComparison();
     const { el } = app;
     reportBox.replaceChildren();
 
@@ -291,7 +429,7 @@ window.BuildChecker = (() => {
     const allChosen = [state.weapon, state.emblem, ...chosenAcc, ...chosenArm].filter(Boolean);
 
     if (!allChosen.length) {
-      reportBox.append(el('p', 'note-text', '先從下方填入符文，或點「帶入該職 T0 預設」即可即時執行 6 項聯動與衝突檢核。'));
+      reportBox.append(el('p', 'note-text', '填入符文或點「套用該職 T0 預設」，即可查看聯動與衝突提示。'));
       return;
     }
 
@@ -306,6 +444,23 @@ window.BuildChecker = (() => {
         level: 'warn',
         title: '重複裝備相同符文',
         desc: `偵測到重複放入「${names}」，同名符文無法疊加效果，建議替換其中一格。`
+      });
+    }
+
+    // 只使用逐顆核對過的改造技號。同名重複由上方處理。
+    const bySkill = new Map();
+    for (const key of new Set(chosenAcc)) {
+      const info = runeInfo[key];
+      if (!Number.isInteger(info.skillNo)) continue;
+      if (!bySkill.has(info.skillNo)) bySkill.set(info.skillNo, []);
+      bySkill.get(info.skillNo).push(info);
+    }
+    for (const [num, items] of bySkill) {
+      if (items.length < 2) continue;
+      alerts.push({
+        level: 'warn',
+        title: `兩種飾品都改造 ${num} 技「${[...new Set(items.map(item => item.skill))].join('／')}」`,
+        desc: `${items.map(item => item.zh).join('、')} 作用於同一招。建議擇一搭配，實際生效情況請看遊戲內技能說明。`
       });
     }
 
@@ -349,47 +504,10 @@ window.BuildChecker = (() => {
       });
     }
 
-    // 4. 覺醒防具與徽章檢核
-    const eqAwakenArm = [...new Set(chosenArm.filter(k => AWAKEN_ARMORS.has(k)))];
-    if (eqAwakenArm.length) {
-      if (state.emblem && AWAKEN_EMBLEMS.has(state.emblem)) {
-        alerts.push({
-          level: 'ok',
-          title: '覺醒套組聯動生效',
-          desc: `徽章「${runeInfo[state.emblem].zh}」可觸發覺醒，讓「${eqAwakenArm.map(k => runeInfo[k].zh).join('、')}」在覺醒期間數值翻倍。`
-        });
-      } else {
-        alerts.push({
-          level: 'warn',
-          title: '覺醒防具缺少覺醒徽章',
-          desc: `防具放了「${eqAwakenArm.map(k => runeInfo[k].zh).join('、')}」，但目前${state.emblem ? `徽章「${runeInfo[state.emblem].zh}」不具覺醒爆發` : '尚未選擇 8★ 覺醒徽章'}，會吃不到翻倍加成。`
-        });
-      }
-    }
+    // 4. 覺醒、破甲、狀態來源與過渡防具
+    alerts.push(...armorChecks(state));
 
-    // 5. 異常狀態聯動（野火／雪山）
-    if (chosenArm.includes('들불')) {
-      const hasBurn = state.weapon === '불길' || state.weapon === '메아리치는 진노' || state.job === '火焰術士';
-      alerts.push({
-        level: hasBurn ? 'ok' : 'info',
-        title: hasBurn ? '燃燒聯動到位（野火）' : '野火需確認燃燒來源',
-        desc: hasBurn
-          ? '自身配置或職業可穩定上燃燒，能吃滿「野火」暴擊率 +14%。'
-          : '「野火」需目標處於燃燒狀態才生效，確認武器改帶「烈焰」或隊伍有火系成員。'
-      });
-    }
-    if (chosenArm.includes('설산')) {
-      const hasFreeze = state.weapon === '결정' || state.weapon === '메아리치는 진노' || state.job === '冰結術士';
-      alerts.push({
-        level: hasFreeze ? 'ok' : 'info',
-        title: hasFreeze ? '冰凍聯動到位（雪山）' : '雪山需確認冰凍來源',
-        desc: hasFreeze
-          ? '自身配置或職業可穩定上冰凍，能吃滿「雪山」追加打擊機率 +16%。'
-          : '「雪山」需目標處於冰凍狀態才生效，確認武器改帶「結晶」或隊伍有冰系成員。'
-      });
-    }
-
-    // 6. 職業推薦吻合度、台服實裝提醒與飾品符文之語命中
+    // 5. 職業推薦吻合度、台服實裝提醒與飾品符文之語命中
     const unreleasedChosen = [...new Set(allChosen.filter(k => runeInfo[k].status !== '台服正式名'))];
     if (unreleasedChosen.length) {
       alerts.push({
@@ -451,10 +569,47 @@ window.BuildChecker = (() => {
     reportBox.append(list);
   }
 
+  function matchedBuild() {
+    return ClassBuilds.matching(state.job, getS1Stage(), state.accessories);
+  }
+
+  function applyBuild(build) {
+    state.accessories = [...build.keys];
+    perJobAccs.set(state.job, [...state.accessories]);
+    render();
+    app.syncHash();
+  }
+
+  function renderBuild() {
+    const bar = document.querySelector('#builder-build');
+    const build = matchedBuild();
+    bar.replaceChildren(ClassBuilds.picker(app, state.job, getS1Stage(), build, next => {
+      applyBuild(next);
+      bar.querySelector('select').focus({preventScroll: true});
+    }));
+    if (!build) {
+      bar.append(app.el('span', 'build-info', '選流派只更換三件飾品，保留武器、徽章與防具。'));
+      return;
+    }
+    const info = app.el('span', 'build-info', (build.preview ? '韓服前瞻 · ' : '') + build.names.join('、'));
+    info.append(document.createElement('br'), '特化　' + build.combos.join(' ／ '));
+    const runesBtn = app.el('button', 'tool-btn build-runes', '看符文推薦 →');
+    runesBtn.type = 'button';
+    runesBtn.onclick = () => {
+      RuneCenter.openJob(build.job, null, true, null, build);
+      document.querySelector('#panel').scrollIntoView({block: 'start'});
+    };
+    const actions = app.el('div', 'panel-tools');
+    actions.append(ClassBuilds.rotation(app, build), runesBtn);
+    bar.append(info, actions);
+  }
+
   function formatPlainSummary() {
+    const build = matchedBuild();
     const fmt = k => (k && runeInfo[k]) ? `${runeInfo[k].zh} (${k})` : '—';
     return [
-      `【瑪奇 Mobile S1 10 格試配｜${state.job}】`,
+      `【瑪奇 Mobile ${getStageLabel()} 10 格試配｜${state.job}】`,
+      ...(build ? [`■ ${build.label}｜特化 ${build.combos.join(' ／ ')}`] : []),
       `■ 武器：${fmt(state.weapon)}`,
       `■ 徽章：${fmt(state.emblem)}`,
       `■ 飾品：${state.accessories.map(fmt).join(' ＋ ')}`,
@@ -464,6 +619,7 @@ window.BuildChecker = (() => {
 
   function render() {
     renderStageBar();
+    renderBuild();
     jobSelect.value = state.job;
     renderSlots();
     renderPreviewChips();
@@ -479,6 +635,7 @@ window.BuildChecker = (() => {
     if (shared.setS1Stage) setS1Stage = shared.setS1Stage;
     if (shared.openCatalogForSlot) openCatalogForSlot = shared.openCatalogForSlot;
 
+    initComparison();
     builderStageBar = document.querySelector('#builder-stage-bar');
     jobSelect = document.querySelector('#builder-job');
     fillT0Btn = document.querySelector('#builder-fill-t0');
@@ -494,12 +651,7 @@ window.BuildChecker = (() => {
       jobSelect.append(new Option(j, j, false, j === state.job));
     }
     jobSelect.onchange = () => {
-      perJobAccs.set(state.job, [...state.accessories]);
-      state.job = jobSelect.value;
-      // 分職業暫存專屬飾品，切回原職業時自動還原，同時保留通用武器／徽章／防具
-      const savedAcc = perJobAccs.get(state.job);
-      state.accessories = savedAcc ? [...savedAcc] : ['', '', ''];
-      render();
+      setJob(jobSelect.value);
       app.syncHash();
     };
 
@@ -528,6 +680,10 @@ window.BuildChecker = (() => {
       }
     };
     shareBtn.onclick = async () => {
+      if (comparison.open && !rangeRows()) {
+        app.showToast('請先修正比較區間，或收合比較再分享');
+        return;
+      }
       app.syncHash();
       try {
         await navigator.clipboard.writeText(location.href);
@@ -549,6 +705,15 @@ window.BuildChecker = (() => {
       || state.armors.includes(key);
   }
 
+  function setJob(job) {
+    if (!allJobs.includes(job) || state.job === job) return;
+    perJobAccs.set(state.job, [...state.accessories]);
+    state.job = job;
+    const saved = perJobAccs.get(job);
+    state.accessories = saved ? [...saved] : ['', '', ''];
+    render();
+  }
+
   function equipRune(key) {
     const info = runeInfo[key];
     if (!info) return { ok: false, reason: '找不到此符文資料' };
@@ -557,12 +722,8 @@ window.BuildChecker = (() => {
     } else if (info.slot === '徽章') {
       state.emblem = key;
     } else if (info.slot === '飾品') {
-      if (info.job && allJobs.includes(info.job) && state.job !== info.job) {
-        perJobAccs.set(state.job, [...state.accessories]);
-        state.job = info.job;
-        const saved = perJobAccs.get(state.job);
-        state.accessories = saved ? [...saved] : ['', '', ''];
-      }
+      // 已選或滿格會提前返回，切職時先同步畫面與暫存。
+      setJob(info.job);
       if (state.accessories.includes(key)) {
         return { ok: true, already: true, msg: `「${info.zh}」已在 ${state.job} 試配中` };
       }
@@ -592,24 +753,24 @@ window.BuildChecker = (() => {
     init,
     hasRune,
     equipRune,
+    applyBuild,
     syncStageUI() {
       renderStageBar();
+      renderBuild();
       renderReport();
     },
-    setJob(job) {
-      if (allJobs.includes(job) && state.job !== job) {
-        perJobAccs.set(state.job, [...state.accessories]);
-        state.job = job;
-        const saved = perJobAccs.get(state.job);
-        state.accessories = saved ? [...saved] : ['', '', ''];
-        render();
-      }
-    },
+    setJob,
     getHashParams() {
       const p = new URLSearchParams();
       if (getS1Stage() === 'late') p.set('stage', 'late');
       p.set('mode', 'builder');
+      if (comparison.open && rangeRows()) {
+        p.set('time', fromSec.valueAsNumber + '-' + toSec.valueAsNumber);
+        p.set('ref', comparison.querySelector('input:checked').value);
+      }
       p.set('job', state.job);
+      const build = matchedBuild();
+      if (build) p.set('build', build.id);
       if (state.weapon) p.set('w', state.weapon);
       if (state.emblem) p.set('e', state.emblem);
       if (state.accessories.some(Boolean)) p.set('acc', state.accessories.join(','));
@@ -617,6 +778,12 @@ window.BuildChecker = (() => {
       return p;
     },
     applyHashParams(params) {
+      const span = /^(\d{1,4})-(\d{1,4})$/.exec(params.get('time') || '');
+      comparison.open = Boolean(span && compareArmor(+span[1], +span[2]));
+      fromSec.value = comparison.open ? +span[1] : 0;
+      toSec.value = comparison.open ? +span[2] : 60;
+      const refIndex = armorCurves.findIndex(curve => curve.key === params.get('ref'));
+      comparison.querySelectorAll('input[type=radio]')[Math.max(0, refIndex)].checked = true;
       const job = params.get('job');
       if (job && allJobs.includes(job)) state.job = job;
       const w = params.get('w');
@@ -628,6 +795,12 @@ window.BuildChecker = (() => {
         const k = accRaw[i] || '';
         return (k && runeInfo[k] && runeInfo[k].slot === '飾品' && runeInfo[k].job === state.job) ? k : '';
       });
+      // 舊網址及手動調整過的槽位優先，只有純流派網址才補三件。
+      if (!params.has('acc') && job === state.job && params.has('build')) {
+        const build = ClassBuilds.list(job, getS1Stage()).find(b => b.id === params.get('build'));
+        if (build) state.accessories = [...build.keys];
+      }
+      perJobAccs.set(state.job, [...state.accessories]);
       const armRaw = (params.get('arm') || '').split(',');
       state.armors = [0, 1, 2, 3, 4].map(i => {
         const k = armRaw[i] || '';

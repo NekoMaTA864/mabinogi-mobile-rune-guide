@@ -207,6 +207,7 @@ window.BarterFinder = (() => {
     const { el } = app;
     const mult = Math.max(1, Math.min(20, parseInt(multInput.value, 10) || 1));
 
+    const groupTotals = new Map();
     let perCharGold = 0;
     let serverGold = 0;
     for (const group of NPC_SHOP_GROUPS) {
@@ -214,13 +215,22 @@ window.BarterFinder = (() => {
         const scope = item.scope || 'per-char';
         const effectiveMult = scope === 'per-char' ? mult : 1;
         const subtotal = item.unitGold * item.defaultQty * effectiveMult;
-        if (subtotal > 0) {
+        if (subtotal > 0 && (scope === 'per-char' || scope === 'server')) {
+          groupTotals.set(group, (groupTotals.get(group) || 0) + subtotal);
           if (scope === 'per-char') perCharGold += subtotal;
           else if (scope === 'server') serverGold += subtotal;
         }
       }
     }
     const totalGold = perCharGold + serverGold;
+
+    const current = document.querySelector('#shop-current-budget');
+    const selected = NPC_SHOP_GROUPS.filter(group => group.filterKey === activeShopSection);
+    const selectedGold = selected.reduce((sum, group) => sum + (groupTotals.get(group) || 0), 0);
+    current.hidden = activeShopSection === 'all';
+    current.textContent = selected.length
+      ? '本組每週買滿 ' + numFmt.format(selectedGold) + ' 金幣'
+      : '本組為兌換速查，不計入金幣預算。';
 
     goldTotalEl.textContent = `${numFmt.format(totalGold)} 金幣`;
     perCharacterGoldEl.textContent = `${numFmt.format(perCharGold)} 金幣（${mult} 角色）`;
@@ -233,13 +243,7 @@ window.BarterFinder = (() => {
     for (const group of NPC_SHOP_GROUPS) {
       if (activeShopSection !== 'all' && activeShopSection !== group.filterKey) continue;
 
-      let groupGold = 0;
-      for (const item of group.items) {
-        const scope = item.scope || 'per-char';
-        if (scope === 'once') continue;
-        const effectiveMult = scope === 'per-char' ? mult : 1;
-        groupGold += item.unitGold * item.defaultQty * effectiveMult;
-      }
+      const groupGold = groupTotals.get(group) || 0;
 
       const sheet = el('article', 'econ-sheet');
       const head = el('div', 'econ-sheet-head');

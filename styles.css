@@ -584,6 +584,7 @@ a { color: var(--link); font-weight: 600; }
 }
 
 /* ===== 符文中心（2×3 整齊矩陣，每張職系卡統一單排 4 等寬格） ===== */
+.job-picker { display: none; }
 nav.jobs-nav {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1159,6 +1160,12 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
 }
 
 /* ===== 查表分組小表系統（商店每週必買／貨幣／漁夫／自動採集） ===== */
+.econ-current {
+  font-size: 15px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  margin-bottom: 6px;
+}
 .econ-budget {
   margin: 0;
   border-block: 1px solid var(--border-soft);
@@ -3060,7 +3067,21 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   .dg-meta-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .priority-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .ph-upcoming, .shortcut-grid.cols-3, .shortcut-grid.cols-2 { grid-template-columns: minmax(0, 1fr); }
-  nav.jobs-nav { grid-template-columns: minmax(0, 1fr); }
+  nav.jobs-nav.dg-nav { grid-template-columns: 1fr; }
+  nav.jobs-nav:not(.dg-nav) { display: block; margin-bottom: 12px; scroll-margin-top: 10px; }
+  .jobs-nav > .job-picker ~ .family { display: none; }
+  /* 導覽選單 44px + 下緣 12px + 頁頂留白 10px，跨頁跳轉也保留換職入口。 */
+  #growth-panel, #panel { scroll-margin-top: 66px; }
+  #panel .hover-hint { display: none; }
+  #panel .panel-tools > :is(button, select) { min-height: 40px; }
+  .job-picker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 15px;
+  }
+  .job-picker select { min-height: 44px; min-width: 0; flex: 1; font-size: 16px; }
 }
 @media (max-width: 780px) {
   .quad-grid { grid-template-columns: 1fr; }
@@ -3188,7 +3209,44 @@ body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img {
   margin-block: 1rem;
   font-weight: 600;
 }
-.growth-sheet-picker select { min-height: 44px; }
+.build-bar {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 14px;
+  margin-block: 1rem;
+}
+.growth-filters .growth-sheet-picker { margin: 0; }
+.build-picker {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  font-size: 14px;
+  font-weight: 600;
+}
+.build-bar select, .spec-banner select { min-height: 44px; min-width: 0; }
+.build-info, .spec-banner-text {
+  flex: 1 1 18rem;
+  min-width: 0;
+  font-size: 14px;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .growth-filters { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+  .growth-filters .growth-sheet-picker { gap: 6px; font-size: 14px; }
+  .build-picker { grid-column: 1 / -1; width: 100%; }
+  .build-picker select, .growth-sheet-picker select { flex: 1; }
+  .build-bar .tool-btn, .spec-banner .tool-btn { min-height: 44px; }
+  #growth-panel .panel-head .panel-tools {
+    display: grid;
+    width: 100%;
+    grid-template-columns: 1fr 1fr;
+  }
+  #growth-panel .panel-tools .is-primary { grid-column: 1 / -1; }
+  #growth-panel .panel-tools .tool-btn { min-height: 44px; margin-left: 0; }
+  #growth-panel .panel-tools .tool-btn::before { display: none; }
+}
 .growth-sheet-content { min-width: 0; }
 .loadout-sheet table { width: 100%; border-collapse: collapse; line-height: 1.6; }
 .loadout-sheet caption { text-align: start; font-weight: 700; margin-bottom: .6rem; }
@@ -3200,9 +3258,16 @@ body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img {
 }
 .loadout-sheet thead { background: var(--accent-soft); }
 .loadout-sheet th:first-child { width: 17%; }
-.loadout-sheet td:nth-child(2) { width: 32%; }
+.loadout-sheet td:nth-child(2) { width: 32%; white-space: pre-line; text-wrap: balance; }
+.loadout-sheet td:last-child { text-wrap: pretty; }
 .loadout-sheet .panel-meta { margin-block: .75rem; }
 @media (max-width: 600px) {
+  /* 實戰循環的三件組用整列寬度，避免符文名或尾端的 + 單獨換行。 */
+  .growth-sheet-content > .growth-card > .growth-kv {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .growth-sheet-content > .growth-card .g-tag { text-wrap: balance; }
   .loadout-sheet table, .loadout-sheet caption, .loadout-sheet tbody {
     display: block; width: 100%;
   }
@@ -3229,4 +3294,25 @@ body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img {
     animation-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+#armor-compare { margin-top: 12px; font-size: 14px; line-height: 1.6; }
+#armor-compare summary { cursor: pointer; font-weight: 700; color: var(--accent); }
+.ac-controls, .ac-presets { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.ac-controls { margin-top: 12px; }
+.ac-controls .num-input { width: 76px; padding-inline: 5px; font-size: 16px; }
+#armor-compare table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+#armor-compare :is(th,td) { text-align: right; padding: 8px 5px; border-bottom: 1px solid var(--border-soft); }
+#armor-compare th:first-child { text-align: left; }
+#armor-compare tr:has(:checked) { background: var(--accent-soft); }
+#armor-compare label { cursor: pointer; white-space: nowrap; }
+#armor-compare small { margin-left: 6px; color: var(--accent); }
+#armor-compare p { color: var(--muted); margin: 10px 0; font-size: 13px; }
+.ac-notes ul { padding-left: 1.3em; }
+@media (max-width: 560px) {
+  #armor-compare { font-size: 13px; padding-inline: 8px; }
+  #armor-compare :is(th,td) { padding: 9px 2px; }
+  #armor-compare small:not([hidden]) { display: block; margin-left: 20px; }
+  .ac-presets { gap: 4px; }
+  .ac-presets button { padding: 7px; }
 }

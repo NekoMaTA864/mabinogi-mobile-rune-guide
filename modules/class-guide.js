@@ -1,20 +1,13 @@
 // 模組 6：全 21 職業養成指南（S1 Lv.85，2×3 六卡整併台服 16 卷附魔）＋ S1 核心系統攻略（聖騎士／超越刻印／大師徽章）
 window.ClassGuide = (() => {
-  const families = {
-    戰士系列: ['戰士', '大劍戰士', '劍術士', '騎士'],
-    弓手系列: ['弓箭手', '長弓兵', '弩弓手'],
-    魔法師系列: ['魔法師', '火焰術士', '冰結術士', '電擊術士'],
-    治癒師系列: ['治癒師', '祭司', '修道士', '暗黑術士'],
-    吟遊詩人系列: ['吟遊詩人', '舞者', '樂師'],
-    盜賊系列: ['盜賊', '雙刀客', '格鬥家']
-  };
-  const allJobs = Object.values(families).flat();
-
+  const allJobs = RuneCenter.allJobs;
+  let jobPicker;
   let app = null;
   let currentSub = 'guides'; // 'guides' | 'systems'
   let currentTopic = Object.keys(S1_SYSTEM_GUIDES)[0];
   let currentJob = null;
   let currentSheet = 'loadout';
+  let currentBuild = null;
   let selectedBtn = null;
   const jobButtons = new Map();
 
@@ -208,7 +201,7 @@ window.ClassGuide = (() => {
     return details;
   }
 
-  function renderLoadout(sheet) {
+  function renderLoadout(sheet, build) {
     const { el } = app;
     const section = el('section', 'loadout-sheet');
     const table = el('table');
@@ -221,19 +214,42 @@ window.ClassGuide = (() => {
     }
     const body = table.createTBody();
     const labels = ['核心飾品', '技能特化', '替換選擇', '實戰備註'];
-    for (const [index, [items, condition]] of sheet.rows.entries()) {
+    const primary = ClassBuilds.get(build.job, build.stage);
+    const mainSheet = build.label === CLASS_GROWTH_GUIDES[build.job].skillSpec.runes[0].split('：')[0];
+    const rows = [
+      [build.names.join('、'), sheet.rows[0][1]],
+      [build.combos.join('\n'), sheet.rows[1][1]],
+      ...sheet.rows.slice(2)
+    ];
+    if (!mainSheet) {
+      const other = build === primary ? ClassBuilds.list(build.job, build.stage)[1] : primary;
+      const skills = build.keys.map(k => runeInfo[k]).map(r => r.skillNo ? r.skillNo + ' ' + r.skill : r.skill);
+      rows[0][1] = '依序改造 ' + skills.join('、') + '。';
+      rows[1][1] = build.specTip || (build.combos[0].includes('待確認')
+        ? '尚無這套的特化實例，先參考下方打法。'
+        : '特化是強化選項，按鍵先後請看實戰循環。');
+      const diff = (a,b) => a.names.filter(n => !b.names.includes(n)).join('、');
+      rows[2] = ['改用' + other.label, '將' + diff(build,other) + '換成' + diff(other,build) + '。'];
+      const example = build.lines.find(line => !/^(韓服前瞻|首發複核|共同疊拍)｜/.test(line));
+      rows[3] = (example || build.lines[0]).split('｜');
+    }
+    for (const [index, [items, condition]] of rows.entries()) {
       const row = body.insertRow();
       const th = el('th', '', labels[index]);
       th.scope = 'row';
       row.append(th, el('td', '', items), el('td', '', condition));
     }
-    section.append(table, el('p', 'panel-meta', sheet.note), makeSourceLinks([sheet.source]));
+    section.append(table);
+    if (mainSheet) section.append(el('p', 'panel-meta', sheet.note));
+    section.append(makeSourceLinks(mainSheet ? [sheet.source] : CLASS_GROWTH_GUIDES[build.job].skillSpec.sources));
     return section;
   }
 
-  function renderPanel(job, sheet = 'loadout') {
+  function renderPanel(job, sheet = 'loadout', stage = 'early', id = '') {
     const { el, showToast, syncHash } = app;
+    jobPicker.value = job;
     const data = CLASS_GROWTH_GUIDES[job];
+    const build = currentBuild = ClassBuilds.get(job, stage, id);
     panel.replaceChildren();
     if (!data) return;
 
@@ -246,13 +262,15 @@ window.ClassGuide = (() => {
       ? 'rc-tag is-verified'
       : data.status === 'kr_preview' ? 'rc-tag is-draft' : 'rc-tag';
     titleRow.append(el('span', stCls, data.statusLabel), el('span', 'rc-tag is-live', data.roleTag));
-    titleWrap.append(titleRow, el('p', 'panel-meta', data.summary));
+    const intro = el('p', 'panel-meta');
+    titleWrap.append(titleRow, intro);
 
     const tools = el('div', 'panel-tools');
     const jumpRuneBtn = el('button', 'tool-btn is-primary', `查看「${job}」符文配裝 →`);
     jumpRuneBtn.type = 'button';
     jumpRuneBtn.onclick = () => {
-      if (window.RuneCenter) RuneCenter.openJob(job, null, true);
+      RuneCenter.openJob(job, null, true, null, build);
+      document.querySelector('#panel').scrollIntoView({block: 'start'});
     };
 
     const shareBtn = el('button', 'tool-btn', '複製連結');
@@ -266,7 +284,7 @@ window.ClassGuide = (() => {
         showToast('已更新網址列，可直接複製網址分享');
       }
     };
-    tools.append(jumpRuneBtn, shareBtn);
+    tools.append(jumpRuneBtn, ClassBuilds.tryButton(app, build), shareBtn);
     head.append(titleWrap, tools);
     panel.append(head);
     const references = document.createDocumentFragment();
@@ -303,18 +321,18 @@ window.ClassGuide = (() => {
     const cSpec = el('article', 'growth-card');
     cSpec.append(
       el('h3', '', '② 技能特化（飾品符文對應與用法）'),
-      makeTagRow('搭配飾品符文', data.skillSpec.runes, 'is-t0')
+      makeTagRow('搭配飾品符文', [build.names.join('、')], 'is-t0')
     );
     const comboRow = el('div', 'growth-kv');
     comboRow.append(el('span', 'growth-k', '對應技能特化'));
     const comboWrap = el('div', 'tag-row');
-    for (const c of data.skillSpec.specCombos) {
+    for (const c of build.combos) {
       comboWrap.append(el('span', 'g-tag is-spec', c));
     }
     comboRow.append(comboWrap);
     const usageBox = el('div', 'usage-callout');
     const usageSteps = el('dl', 'usage-callout-steps');
-    for (const line of data.skillSpec.usage.split('\n')) {
+    for (const line of build.lines) {
       const [label, instruction] = line.split('｜');
       const detail = el('dd', 'usage-callout-text');
       for (const [index, part] of instruction.split(/(\d(?:\s*→\s*\d)+)/).entries()) {
@@ -420,7 +438,7 @@ window.ClassGuide = (() => {
     const label = el('label', 'growth-sheet-picker', '查看內容');
     const select = el('select', 'tool-select');
     const views = new Map([
-      ['loadout', ['配裝速查', renderLoadout(data.loadoutSheet)]],
+      ['loadout', ['配裝速查', renderLoadout(data.loadoutSheet, build)]],
       ['rotation', ['實戰循環', cSpec]],
       ['training', ['養成', grid]]
     ]);
@@ -432,6 +450,7 @@ window.ClassGuide = (() => {
     for (const [key, [name]] of views) select.add(new Option(name, key));
     function showSheet(key) {
       currentSheet = views.has(key) ? key : 'loadout';
+      intro.textContent = currentSheet === 'training' ? data.summary : build.tip;
       select.value = currentSheet;
       content.replaceChildren(views.get(currentSheet)[1]);
     }
@@ -440,11 +459,25 @@ window.ClassGuide = (() => {
       app.syncHash();
     };
     label.append(select);
-    panel.append(label, content);
+    const filters = el('div', 'build-bar growth-filters');
+    const phase = el('select', 'tool-select build-stage');
+    phase.setAttribute('aria-label', 'S1 配裝階段');
+    phase.add(new Option('S1 開季', 'early'));
+    phase.add(new Option('S1 季末', 'late'));
+    phase.value = stage;
+    function update(nextStage, nextId, selector) {
+      renderPanel(job, currentSheet, nextStage, nextId);
+      app.syncHash();
+      panel.querySelector(selector).focus({preventScroll: true});
+    }
+    phase.onchange = () => update(phase.value, '', '.build-stage');
+    const picker = ClassBuilds.picker(app, job, stage, build, b => update(stage,b.id,'.build-select'));
+    filters.append(label, phase, picker);
+    panel.append(filters, content);
     showSheet(sheet);
   }
 
-  function openJob(job, updateHash = true, sheet = 'loadout') {
+  function openJob(job, updateHash = true, sheet = 'loadout', stage = 'early', id = '') {
     if (!allJobs.includes(job)) return;
     app.setPrimaryTab('growth', false);
     setSubTab('guides', false);
@@ -455,7 +488,7 @@ window.ClassGuide = (() => {
     currentJob = job;
     btn.setAttribute('aria-pressed', 'true');
     panel.hidden = false;
-    renderPanel(job, sheet);
+    renderPanel(job, sheet, stage, id);
     if (updateHash) app.syncHash();
   }
 
@@ -465,6 +498,7 @@ window.ClassGuide = (() => {
     selectedBtn = close ? null : button;
     currentJob = close ? null : job;
     panel.hidden = close;
+    if (close) jobPicker.value = "";
     if (close) {
       panel.replaceChildren();
       app.syncHash();
@@ -498,23 +532,7 @@ window.ClassGuide = (() => {
       rulesGrid.append(card);
     }
 
-    for (const [family, names] of Object.entries(families)) {
-      const group = app.el('section', 'family');
-      group.append(app.el('h2', '', family));
-      const row = app.el('div', 'job-btn-row');
-      for (const name of names) {
-        const b = app.el('button', '', name);
-        b.type = 'button';
-        b.setAttribute('aria-controls', 'growth-panel');
-        b.setAttribute('aria-pressed', 'false');
-        b.onclick = () => choose(b, name);
-        jobButtons.set(name, b);
-        row.append(b);
-      }
-      group.append(row);
-      jobsNav.append(group);
-    }
-
+    jobPicker = RuneCenter.mountJobs(jobsNav, 'growth-panel', jobButtons, choose);
     renderS1Systems();
   }
 
@@ -531,6 +549,8 @@ window.ClassGuide = (() => {
       p.set('topic', currentTopic);
       } else if (currentJob) {
         p.set('job', currentJob);
+        p.set('build', currentBuild.id);
+        if (currentBuild.stage === 'late') p.set('stage', 'late');
         if (CLASS_GROWTH_GUIDES[currentJob].loadoutSheet && currentSheet !== 'loadout') p.set('view', currentSheet);
       }
       return p;
@@ -542,7 +562,7 @@ window.ClassGuide = (() => {
       setSystemTopic(params.get('topic'));
         setSubTab('systems', false);
       } else if (job && allJobs.includes(job)) {
-        openJob(job, false, params.get('view'));
+        openJob(job, false, params.get('view'), params.get('stage') === 'late' ? 'late' : 'early', params.get('build'));
       } else {
         setSubTab('guides', false);
       }
