@@ -285,7 +285,10 @@ window.TimerBoard = (() => {
 
     phUpcomingEl.replaceChildren();
     if (phState.needsCalibration) {
-      phUpcomingEl.append(el('strong', 'ph-slot-time', '待校準 · 暫停預告'));
+      const jump = el('button', 'tool-btn', '前往即時回報站查開洞時間 ↓');
+      jump.type = 'button';
+      jump.onclick = () => document.querySelector('#blackhole-links')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      phUpcomingEl.append(el('strong', 'ph-slot-time', '待校準 · 暫停預告'), jump);
       return;
     }
     phState.upcoming.forEach((ts, idx) => {

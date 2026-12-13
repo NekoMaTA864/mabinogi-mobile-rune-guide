@@ -160,8 +160,8 @@ const S1_SYSTEM_GUIDES = {
       { slot: "防具", plus: "精華 ×3、結附裝飾 ×1、20 萬", plusPlus: "精華 ×8、結附裝飾＋ ×1、50 萬" }
     ],
     sources: [
-      { label: "韓服官方｜11/13 傳說＋", url: "https://mabinogimobile.nexon.com/News/Update/3219468" },
-      { label: "韓服官方｜11/27 傳說＋＋", url: "https://mabinogimobile.nexon.com/News/Update/3272485" }
+      { label: "韓服官方｜11/13 傳說＋（非韓語環境可能跳首頁）", url: "https://mabinogimobile.nexon.com/News/Update/3219468" },
+      { label: "韓服官方｜11/27 傳說＋＋（非韓語環境可能跳首頁）", url: "https://mabinogimobile.nexon.com/News/Update/3272485" }
     ]
   }
 };

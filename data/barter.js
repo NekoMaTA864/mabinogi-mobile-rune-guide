@@ -551,7 +551,7 @@ const NPC_SHOP_GROUPS = [
         defaultQty: 60,
         npc: "班克爾／吉爾摩",
         priority: "生活優先",
-        note: "生活加工必囤稀缺素材（單角各 30＝60 個），隨角色倍數放大。"
+        note: "每角各 30 個，買滿 54,000 金幣。沒有加工需求可略過。"
       },
       {
         name: "各村官廳／村長討伐代幣・每週常駐商品",
@@ -582,7 +582,7 @@ const NPC_SHOP_GROUPS = [
   {
     id: "weekly-utility",
     filterKey: "weekly",
-    title: "聖水、共鳴板與製作材料",
+    title: "聖水（每週泛用必拿）",
     items: [
       {
         name: "聖水 ×1",
@@ -595,7 +595,15 @@ const NPC_SHOP_GROUPS = [
         npc: "提爾克納／安黛莉\n杜巴頓／克莉絲\n艾明馬夏／唐娜",
         priority: "必拿",
         note: "淨化黑色團塊用（每週 5 個僅 7,500 金幣）。"
-      },
+      }
+    ]
+  },
+  {
+    id: "weekly-life-guild",
+    filterKey: "life-optional",
+    title: "生活、公會船與廣播（按需選買）",
+    subtitle: "砂紙與共鳴板合計每服 310,000 金幣，蜂蠟每角 108,000 金幣。繩索用裝備零件換。",
+    items: [
       {
         name: "共鳴板 ×1",
         cadence: "每週 4 次",
@@ -605,7 +613,7 @@ const NPC_SHOP_GROUPS = [
         unitGold: 10000,
         defaultQty: 4,
         npc: "杜巴頓／芙蘿拉\n提爾克納／皮爾斯",
-        priority: "推薦",
+        priority: "按需選買",
         note: "製作共鳴回聲笛（世界頻道）、回聲笛（伺服器頻道）材料之一。"
       },
       {
@@ -617,8 +625,8 @@ const NPC_SHOP_GROUPS = [
         unitGold: 9000,
         defaultQty: 30,
         npc: "杜加德走廊／艾爾文\n艾明馬夏／黛蓮",
-        priority: "生活優先",
-        note: "製作各類召喚椅的材料之一（按需求購買）。"
+        priority: "按需選買",
+        note: "製作各類召喚椅的材料之一（單週買滿需 270,000 金幣，按需求購買）。"
       },
       {
         name: "蜂蠟 ×1",
@@ -629,8 +637,8 @@ const NPC_SHOP_GROUPS = [
         unitGold: 3600,
         defaultQty: 30,
         npc: "杜巴頓／瓦爾特\n庫漢／康納\n班克爾／吉爾摩\n艾明馬夏／黛蓮",
-        priority: "生活優先",
-        note: "加工材料之一，用於建造公會船艦。"
+        priority: "公會船用",
+        note: "加工材料之一，用於建造公會船艦（公會無造船需求時可跳過）。"
       },
       {
         name: "結實的繩索 ×1",
@@ -641,7 +649,7 @@ const NPC_SHOP_GROUPS = [
         unitGold: 0,
         defaultQty: 1,
         npc: "艾明馬夏／蓋維",
-        priority: "生活優先",
+        priority: "公會船用",
         note: "加工材料之一，用於建造公會船艦。"
       }
     ]
@@ -804,7 +812,7 @@ const TOKEN_EXCHANGE_GROUPS = [
     id: "token-raid-abyss",
     title: "團本與深淵貨幣（S0 → S1 過渡與兌換點）",
     rows: [
-      { item: "深淵的魔石（S1 深淵幣）", cost: "巴里深淵產出", limit: "S1 主力", note: "許願壺優先序：武器 ＞ 飾品 ＞ 防具（時裝運氣差再換）；兌換 NPC「萊莉」位於班克爾・巴里 1 礦區地下城入口處。" },
+      { item: "深淵的魔石（S1 深淵幣）", cost: "巴里深淵產出", limit: "S1 主力", note: "許願壺優先序：武器 ＞ 飾品 ＞ 防具（時裝運氣差再換）；兌換 NPC「茉莉」（茉莉的遺物交換所）位於班克爾・巴里 1 礦區地下城入口處。" },
       { item: "深淵的化石／赤紅深淵的化石（S0 舊幣）", cost: "已絕版", limit: "僅供轉換", note: "已絕版，只能拿去轉換成「變異的深淵化石」。" },
       { item: "變異的深淵化石（過渡深淵幣）", cost: "S0 化石或 S1 魔石兌換", limit: "按需", note: "舊深淵時裝尚未湊齊再回頭換。" },
       { item: "遠征的證明：格里斯貝恩團本", cost: "小格團本產出", limit: "常駐", note: "推薦先把時裝換一換，其餘依個人需求。" },

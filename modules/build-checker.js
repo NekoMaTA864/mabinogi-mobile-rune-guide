@@ -312,7 +312,7 @@ window.BuildChecker = (() => {
 
     const breakRules = {
       '돌격대장': '挑釁敵人',
-      '환영': weapon === '밤+' ? '夜晚+施加恐懼持續傷害後再命中' : '命中帶有恐懼持續傷害的敵人，請確認自身或隊友能提供',
+      '환영': weapon === '밤+' ? '夜晚+施加恐懼持續傷害後再命中' : '命中帶有恐懼持續傷害的敵人，請確認自身（如武器附魔「無意識 ★6」）或隊友能提供',
       '쐐기': '攻擊無防備目標',
       '닫힌 운명': '攻擊命中'
     };
@@ -339,8 +339,9 @@ window.BuildChecker = (() => {
       if (job === '冰霜術士' && !fire && accessories.includes('수정')) sources.push('水晶+暴擊命中');
       if (job === '舞者' && accessories.includes('전환')) sources.push('轉換+依靈感切換，確認當次狀態');
       if (job === '戰士' && fire && accessories.includes('참격')) sources.push('斬擊+的灼傷，請核對狀態圖示');
-      const hint = sources.length ? '自身可查' + sources.join('、') + '。'
-        : '試配未確認自身來源，可查技能或搭配' + runeInfo[source].zh + '。';
+      const enchantHint = fire ? '武器附魔「火焰 ★6」' : '武器附魔「寒氣 ★6」';
+      const hint = sources.length ? '自身可查' + sources.join('、') + '（亦可用' + enchantHint + '補覆蓋）。'
+        : '試配未確認自身來源，可查技能、' + enchantHint + '或搭配' + runeInfo[source].zh + '。';
       alerts.push({
         level: 'info',
         title: runeInfo[armor].zh + '｜確認' + ailment + '來源',
@@ -542,7 +543,7 @@ window.BuildChecker = (() => {
     if (chosenAcc.length) {
       const chosenAccNames = chosenAcc.map(k => runeInfo[k].zh);
       const rwMatches = safeRunewords
-        .filter(rw => rw.family.includes(state.job))
+        .filter(rw => rw.family.includes(`（${state.job}）`))
         .map(rw => {
           const hits = rw.runes.filter(rn => chosenAccNames.some(cn => rn.includes(cn) || cn.includes(rn.replace(/（.*）/, ''))));
           return { rw, hits };

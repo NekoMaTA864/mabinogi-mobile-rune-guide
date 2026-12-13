@@ -169,6 +169,7 @@ const CLASS_GROWTH_GUIDES = {
       usage: "狂戰士｜帶狂戰士+時，0 節奏先按 5 開生機爆發。接 1 → 4 → 3，看格數再按 5。\n節奏循環｜2 格的 5 是心臟刺擊，可先掛弱化。3 格的 5 是斬風，主攻用。3 冷卻時用 2 補節奏。\n破防爆發｜4 技劈斬（彈力+）蓄滿後，若要讓斬風吃彈力，別先插其他蓄力技。王破防時打斬風、6。\n反擊過渡｜2 技上升重擊（反擊+）蓄力中受擊可立即滿蓄。要反打可練 4 → 2 → 1 → 5，此時彈力會先給 2。\n會心過渡｜換會心後看 5 的蓄力階段，王低血時把握暴擊加成。木樁案例另用截斷取代旋轉，換封鎖後用 3 肩撞補節奏。",
       sources: [
         { label: "台服 S1 飾品效果（星月酒館）", url: "https://starmoon.game-db.tw/game-data/runes/s1/" },
+        { label: "Raymond S1 大劍戰士配裝懶人包（12/12）", url: "https://www.youtube.com/watch?v=3o_oiF2EbI8" },
         { label: "台服大劍手法", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=1453" },
         { label: "韓服 S1 狂戰士手順", url: "https://theqoo.net/mabinogi/4087115736" },
       ]
@@ -966,6 +967,7 @@ const CLASS_GROWTH_GUIDES = {
       usage: "冰川輸出｜4（冰川+）鋪場 → 2（北風+）疊霜 → 1（冰劍+）蓄力消耗。先花霜再開 6。5 平時可關自動，破防時再補。\n極光護盾｜4（冰川+）鋪場，用原版 2 疊霜再接 1（冰劍+）。團傷前留 5（極光+）開冰幕。3 亮就接 3 → 1。",
       sources: [
         { label: "台服 S1 飾品效果（星月酒館）", url: "https://starmoon.game-db.tw/game-data/runes/s1/" },
+        { label: "Raymond S1 冰霜術士配裝懶人包（12/06）", url: "https://www.youtube.com/watch?v=qi2Gblmm9_8" },
         { label: "韓服 S1 北風／極光手順", url: "https://theqoo.net/mabinogi/4087115736" },
         { label: "台服 3.9–4 萬手機單刷地下大空洞", url: "https://www.youtube.com/watch?v=tbhuc1FYfU0" },
       ]
@@ -1516,6 +1518,7 @@ const CLASS_GROWTH_GUIDES = {
         { label: "韓服 S1 召喚物攻速 3 技流（Ggyu 10/19）", url: "https://www.youtube.com/watch?v=rTPi3WK0gZE" },
         { label: "韓服 10/27 技能實測模板", url: "https://mabinogimobile.nexon.com/Community/Tip/3199019" },
         { label: "台服 12/16 暗黑術士當主職討論", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=4003" },
+        { label: "Raymond S1 暗黑術士終極懶人包（12/10）", url: "https://www.youtube.com/watch?v=eC4A3RwyRZA" },
       ]
     },
     communityNotes: [

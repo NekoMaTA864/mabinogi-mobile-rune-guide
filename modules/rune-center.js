@@ -273,7 +273,7 @@ window.RuneCenter = (() => {
     setSeasonAndStage('s1', stage, updateHash);
   }
 
-  function renderCellContent(container, rawText, sharedSet, job) {
+  function renderCellContent(container, rawText, sharedSet, job, activeBuildSet = null) {
     const { el } = app;
     const ds = getActiveSeason();
     if (!rawText) {
@@ -295,6 +295,7 @@ window.RuneCenter = (() => {
         chip.dataset.season = currentSeason;
         chip.setAttribute('aria-describedby', 'rune-tooltip');
         if (sharedSet && sharedSet.has(part)) chip.classList.add('is-shared');
+        if (activeBuildSet && activeBuildSet.has(part)) chip.classList.add('is-build-active');
         if (highlightRuneKey === part) chip.classList.add('is-highlighted');
         chip.append(document.createTextNode(info.zh));
         if (jobDiffs && jobDiffs[part]) {
@@ -342,7 +343,7 @@ window.RuneCenter = (() => {
     return 'S1 季末／終局：依韓服 2026/04～05 遊戲內「冒險家意見系統」真實採用率普查與多來源攻略覆核。';
   }
 
-  function buildQuadrantGrid(job, sharedSet) {
+  function buildQuadrantGrid(job, sharedSet, activeBuildKeys = null) {
     const { el } = app;
     const ds = getActiveViewIndex();
     const jobData = ds.jobMap[job];
@@ -361,6 +362,7 @@ window.RuneCenter = (() => {
       return box;
     }
 
+    const activeBuildSet = (currentSeason === 's1' && activeBuildKeys?.length) ? new Set(activeBuildKeys) : null;
     const grid = el('div', 'quad-grid');
     for (const q of quadrants) {
       const card = el('section', 'slot-card');
@@ -385,7 +387,7 @@ window.RuneCenter = (() => {
         th.append(el('span', 'tier-sub', tier.sub));
 
         const td = el('td');
-        renderCellContent(td, slotTiers[tIdx], sharedSet, job);
+        renderCellContent(td, slotTiers[tIdx], sharedSet, job, q.index === 3 ? activeBuildSet : null);
 
         row.append(th, td);
       });
@@ -539,8 +541,22 @@ window.RuneCenter = (() => {
           syncHash();
           panel.querySelector('.build-select').focus({preventScroll: true});
         });
-        info.append(el('strong', '', (build.preview ? '韓服前瞻 · ' : '') + build.names.join('、')),
-          document.createElement('br'), '特化　' + build.combos.join(' ／ '),
+        const chipRow = el('div', 'spec-banner-chips');
+        if (build.preview) chipRow.append(el('span', 'rc-tag is-draft', '韓服前瞻'));
+        build.keys.forEach((rk, i) => {
+          const rInfo = ds.infoMap[rk];
+          if (rInfo) {
+            const chip = el('button', 'rune-chip is-build-active', rInfo.zh);
+            chip.type = 'button';
+            chip.dataset.rune = rk;
+            chip.dataset.season = currentSeason;
+            chip.setAttribute('aria-describedby', 'rune-tooltip');
+            chipRow.append(chip);
+          } else {
+            chipRow.append(el('strong', '', build.names[i]));
+          }
+        });
+        info.append(chipRow, '特化　' + build.combos.join(' ／ '),
           document.createElement('br'), build.tip);
         const actions = el('div', 'panel-tools');
         actions.append(ClassBuilds.rotation(app, build), ClassBuilds.tryButton(app, build));
@@ -573,7 +589,7 @@ window.RuneCenter = (() => {
       panel.append(box);
     }
 
-    panel.append(buildQuadrantGrid(job, sharedSet));
+    panel.append(buildQuadrantGrid(job, sharedSet, build?.keys));
 
     if (validCompare) {
       const divHead = el('div', 'compare-divider');

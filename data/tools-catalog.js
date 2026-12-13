@@ -97,7 +97,7 @@ const COMMUNITY_TOOLS = [
     name: "符文配裝模擬器 (mabi.lin3.net)",
     url: "https://mabi.lin3.net/",
     category: "符文與配裝",
-    s1Status: "S1 預覽（暫譯）",
+    s1Status: "S1 支援（台服 717 顆）",
     tags: ["10 格模擬", "戰力精算", "分享連結"],
     desc: "試算 10 格符文與 21 格寶石，查看公式並分享配裝。",
     embeddable: false
@@ -127,7 +127,7 @@ const COMMUNITY_TOOLS = [
     name: "星月酒館 (Starmoon Tavern)",
     url: "https://starmoon.game-db.tw/game-data/runes/",
     category: "符文與配裝",
-    s1Status: "S1 預收錄（未校對）",
+    s1Status: "S1 支援（台服圖鑑）",
     tags: ["符文表", "時裝時間軸", "生活計算機"],
     desc: "繁中綜合資料庫，涵蓋符文表、黑洞倒數、時裝時間軸、生活計算機與樂譜播放。",
     embeddable: false

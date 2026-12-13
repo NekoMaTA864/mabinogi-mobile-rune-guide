@@ -162,6 +162,24 @@ window.ClassGuide = (() => {
       }
       details.append(makeSourceLinks(system.sources));
       article.append(details);
+      if (key === 'mastery' && typeof S1_MASTER_BADGE_NOTES !== 'undefined') {
+        const entries = Object.entries(S1_MASTER_BADGE_NOTES);
+        if (entries.length) {
+          const mbDetails = el('details', 'lookup-detail');
+          mbDetails.append(el('summary', '', `大師徽章資料與實測（${entries.length} 職）`));
+          const list = el('div', 'master-badge-list');
+          for (const [jobName, info] of entries) {
+            const row = el('div', 'master-badge-item');
+            const head = el('div', 'master-badge-head');
+            head.append(el('strong', '', jobName), el('span', 'rc-tag', info.status));
+            row.append(head, el('p', '', info.effect), el('p', 'cell-sub', `實戰建議：${info.use}`));
+            if (info.source) row.append(makeSourceLinks([info.source]));
+            list.append(row);
+          }
+          mbDetails.append(list);
+          article.append(mbDetails);
+        }
+      }
       systemsRoot.append(article);
     }
     topicSelect.onchange = () => {
@@ -182,10 +200,10 @@ window.ClassGuide = (() => {
     const details = el('details', 'rules-collapse community-notes');
     const hasYt = notes.some(n => /youtu(\.be|be\.com)/i.test(n.url || ''));
     const hasBaha = notes.some(n => /gamer\.com\.tw/i.test(n.url || ''));
-    const summaryLabel = hasYt && hasBaha
+    const summaryBase = hasYt && hasBaha
       ? '台服 S1 玩家實測與心得'
       : hasYt ? 'YouTube S1 玩家實測心得' : '巴哈 S1 玩家心得';
-    details.append(el('summary', '', summaryLabel));
+    details.append(el('summary', '', `${summaryBase}（${notes.length} 篇）`));
     for (const note of notes) {
       const section = el('section', 'community-note');
       const points = el('ul');
@@ -217,7 +235,7 @@ window.ClassGuide = (() => {
     const primary = ClassBuilds.get(build.job, build.stage);
     const mainSheet = build.label === CLASS_GROWTH_GUIDES[build.job].skillSpec.runes[0].split('：')[0];
     const rows = [
-      [build.names.join('、'), sheet.rows[0][1]],
+      [build.names.join('、').replaceAll('+', '＋'), sheet.rows[0][1]],
       [build.combos.join('\n'), sheet.rows[1][1]],
       ...sheet.rows.slice(2)
     ];
@@ -240,7 +258,7 @@ window.ClassGuide = (() => {
       row.append(th, el('td', '', items), el('td', '', condition));
     }
     section.append(table);
-    if (mainSheet) section.append(el('p', 'panel-meta', sheet.note));
+    if (sheet.note && (mainSheet || build === primary)) section.append(el('p', 'panel-meta', sheet.note));
     section.append(makeSourceLinks(mainSheet ? [sheet.source] : CLASS_GROWTH_GUIDES[build.job].skillSpec.sources));
     return section;
   }
@@ -293,9 +311,9 @@ window.ClassGuide = (() => {
     // 6 大養成模組格線（2×3 對稱卡片）
     const grid = el('div', 'growth-grid');
 
-    // ① 寶石雕琢（標籤包覆傷害／冷卻雙段式視覺）
+    // 寶石雕琢（標籤包覆傷害／冷卻雙段式視覺）
     const cGem = el('article', 'growth-card');
-    cGem.append(el('h3', '', '① 寶石雕琢（8 標籤 × 傷／冷 16 池）'));
+    cGem.append(el('h3', '', '寶石雕琢（8 標籤 × 傷／冷 16 池）'));
 
     if (data.gemCarving.tendency) {
       const t = data.gemCarving.tendency;
@@ -317,10 +335,10 @@ window.ClassGuide = (() => {
       el('p', 'growth-tip', data.gemCarving.tip)
     );
 
-    // ② 飾品符文與技能特化
+    // 飾品符文與技能特化
     const cSpec = el('article', 'growth-card');
     cSpec.append(
-      el('h3', '', '② 技能特化（飾品符文對應與用法）'),
+      el('h3', '', '技能特化與實戰循環'),
       makeTagRow('搭配飾品符文', [build.names.join('、')], 'is-t0')
     );
     const comboRow = el('div', 'growth-kv');
@@ -353,10 +371,10 @@ window.ClassGuide = (() => {
     usageBox.append(sourceLinks);
     cSpec.append(comboRow, usageBox);
 
-    // ③ 刻印重設
+    // 刻印重設
     const cEng = el('article', 'growth-card');
     cEng.append(
-      el('h3', '', '③ 刻印重設（輸出 11 池／防禦 3 池）'),
+      el('h3', '', '刻印重設（輸出 11 池／防禦 3 池）'),
       el('p', 'rc-note', '史詩以上為雙條（同洗不可鎖行）；稀有／菁英為單條。'),
       makeTagRow('輸出 T0（武飾／防徽第 2 條）', data.engravingReset.offenseT0, 'is-t0'),
       makeTagRow('輸出 T1（武飾／防徽第 2 條）', data.engravingReset.offenseT1, 'is-t1'),
@@ -365,10 +383,10 @@ window.ClassGuide = (() => {
       el('p', 'growth-tip', data.engravingReset.tip)
     );
 
-    // ④ 裝備附魔（台服 S1 現有 16 卷）
+    // 裝備附魔（台服 S1 現有 16 卷）
     const cEnc = el('article', 'growth-card');
     const enc = data.enchant;
-    cEnc.append(el('h3', '', '④ 裝備附魔（台服 S1 現有卷軸）'));
+    cEnc.append(el('h3', '', '裝備附魔（台服 S1 現有卷軸）'));
     if (enc) {
       cEnc.append(
         makeTextRow('武器（★6）', enc.weapon),
@@ -386,7 +404,7 @@ window.ClassGuide = (() => {
     const statRow = el('div', 'growth-kv');
     statRow.append(el('span', 'growth-k', '主屬性優先'), el('strong', 'growth-stat-chain', statOrderText));
     cLv.append(
-      el('h3', '', '⑤ 等級卡（S1 1～85 級配置）'),
+      el('h3', '', '等級卡（S1 1～85 級配置）'),
       statRow
     );
     const milestones = data.levelCards.s1Milestones || [];
@@ -413,9 +431,9 @@ window.ClassGuide = (() => {
       cLv.append(el('p', 'growth-tip', data.levelCards.tip));
     }
 
-    // ⑥ 進階養成可選項
+    // 進階養成可選項
     const cExtra = el('article', 'growth-card');
-    cExtra.append(el('h3', '', '⑥ 進階養成可選項（副屬性／強化／寵物）'));
+    cExtra.append(el('h3', '', '副屬性、強化與寵物'));
     const stack = el('div', 'extras-stack');
     const extraItems = [
       { label: '戰鬥副屬性收益排序', val: data.extras.subStatOrder },
@@ -435,31 +453,29 @@ window.ClassGuide = (() => {
       return;
     }
 
-    const label = el('label', 'growth-sheet-picker', '查看內容');
-    const select = el('select', 'tool-select');
-    const views = new Map([
-      ['loadout', ['配裝速查', renderLoadout(data.loadoutSheet, build)]],
-      ['rotation', ['實戰循環', cSpec]],
-      ['training', ['養成', grid]]
-    ]);
+    const rotWrap = el('div', 'growth-rotation-stack');
+    rotWrap.append(cSpec);
+    if (references.childNodes.length) rotWrap.append(references);
+
     const levelDetails = el('details', 'rules-collapse');
     levelDetails.append(el('summary', '', '等級卡（Lv.5～85）'), cLv);
     grid.append(cGem, cEng, cEnc, cExtra, levelDetails);
-    if (references.childNodes.length) grid.append(references);
+
+    const noteCount = data.communityNotes?.length || 0;
+    const views = new Map([
+      ['loadout', ['配裝速查', renderLoadout(data.loadoutSheet, build)]],
+      ['rotation', [noteCount ? `實戰・心得(${noteCount})` : '實戰循環', rotWrap]],
+      ['training', ['養成・詞條', grid]]
+    ]);
+
+    const viewTabs = el('div', 'stage-switch growth-view-tabs');
+    viewTabs.setAttribute('role', 'group');
+    viewTabs.setAttribute('aria-label', '切換職業指南查看內容');
+    const tabBtns = new Map();
     const content = el('div', 'growth-sheet-content');
-    for (const [key, [name]] of views) select.add(new Option(name, key));
-    function showSheet(key) {
-      currentSheet = views.has(key) ? key : 'loadout';
-      intro.textContent = currentSheet === 'training' ? data.summary : build.tip;
-      select.value = currentSheet;
-      content.replaceChildren(views.get(currentSheet)[1]);
-    }
-    select.onchange = () => {
-      showSheet(select.value);
-      app.syncHash();
-    };
-    label.append(select);
+
     const filters = el('div', 'build-bar growth-filters');
+    const buildControls = el('div', 'growth-build-controls');
     const phase = el('select', 'tool-select build-stage');
     phase.setAttribute('aria-label', 'S1 配裝階段');
     phase.add(new Option('S1 開季', 'early'));
@@ -468,11 +484,36 @@ window.ClassGuide = (() => {
     function update(nextStage, nextId, selector) {
       renderPanel(job, currentSheet, nextStage, nextId);
       app.syncHash();
-      panel.querySelector(selector).focus({preventScroll: true});
+      panel.querySelector(selector)?.focus({preventScroll: true});
     }
     phase.onchange = () => update(phase.value, '', '.build-stage');
     const picker = ClassBuilds.picker(app, job, stage, build, b => update(stage,b.id,'.build-select'));
-    filters.append(label, phase, picker);
+    buildControls.append(phase, picker);
+
+    function showSheet(key) {
+      currentSheet = views.has(key) ? key : 'loadout';
+      intro.textContent = currentSheet === 'training' ? data.summary : build.tip;
+      buildControls.hidden = currentSheet === 'training';
+      for (const [k, b] of tabBtns) {
+        const active = k === currentSheet;
+        b.setAttribute('aria-pressed', String(active));
+      }
+      content.replaceChildren(views.get(currentSheet)[1]);
+    }
+
+    for (const [key, [name]] of views) {
+      const btn = el('button', 'stage-btn', name);
+      btn.type = 'button';
+      btn.dataset.sheet = key;
+      btn.onclick = () => {
+        showSheet(key);
+        app.syncHash();
+      };
+      tabBtns.set(key, btn);
+      viewTabs.append(btn);
+    }
+
+    filters.append(viewTabs, buildControls);
     panel.append(filters, content);
     showSheet(sheet);
   }

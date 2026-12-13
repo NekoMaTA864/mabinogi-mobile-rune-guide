@@ -1248,7 +1248,8 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "騎士",
-    skill: "刺擊（1 技）",
+    skillNo: 1,
+    skill: "刺擊",
     effect: "強化騎士主力刺擊技能的突進連攜與額外傷害，為騎士固定綁定的核心飾品之一。"
   },
   "격돌": {
@@ -1257,7 +1258,8 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "騎士",
-    skill: "橫掃（4 技）",
+    skillNo: 4,
+    skill: "橫掃",
     effect: "改造橫掃技能，強化衝撞敵陣時的範圍爆發傷害與控場壓制力，偏進攻高上限。"
   },
   "용기": {
@@ -1266,7 +1268,8 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "騎士",
-    skill: "振奮士氣（5 技）",
+    skillNo: 5,
+    skill: "振奮士氣",
     effect: "強化士氣振奮／誓約增益，大幅放大自身與隊友的戰鬥攻擊表現，為騎士另一固定核心。"
   },
   "지진": {
@@ -1275,7 +1278,8 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "騎士",
-    skill: "盾牌衝鋒（3 技）",
+    skillNo: 3,
+    skill: "盾牌衝鋒",
     effect: "盾牌衝鋒猛擊地面產生大範圍震盪衝擊波，兼顧清怪與擾亂敵陣。"
   },
   "명예": {
@@ -1284,7 +1288,8 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "騎士",
-    skill: "振奮士氣／誓約（5 技）",
+    skillNo: 5,
+    skill: "振奮士氣／誓約",
     effect: "連動榮譽量表強化對隊友的誓約保護與前排續戰力，適合團隊輔助與高壓環境。"
   },
   "고갈": {
@@ -1293,7 +1298,8 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "騎士",
-    skill: "破碎（2 技）",
+    skillNo: 2,
+    skill: "破碎",
     effect: "將百合印記轉為「枯萎百合印記」並觸發額外追加攻擊，將破碎改造為純輸出向高點核心飾品。"
   },
   "헌신": {
@@ -1302,7 +1308,8 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "騎士",
-    skill: "破碎（2 技）",
+    skillNo: 2,
+    skill: "破碎",
     effect: "於地面展開百合紋章大幅強化範圍治療與團隊支援效益，為團輔奶盾流騎士核心選擇。"
   },
 
@@ -2517,6 +2524,7 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "暗黑術士",
+    skillNo: 2,
     skill: "暗影之握",
     effect: "強化暗影之握的控制與輸出效能，為暗黑術士固定綁定的核心飾品之一。"
   },
@@ -2526,6 +2534,7 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "暗黑術士",
+    skillNo: 4,
     skill: "扭曲聖域",
     effect: "強化扭曲聖域的領域壓制與暗影侵蝕機制，主流「束縛＋墮落＋狂氣」鐵三角核心。"
   },
@@ -2535,6 +2544,7 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "暗黑術士",
+    skillNo: 5,
     skill: "儀式：黃昏時刻",
     effect: "以高風險機制換取極高瞬間爆發倍率，為暗黑術士主流高上限核心。"
   },
@@ -2544,6 +2554,7 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "暗黑術士",
+    skillNo: 4,
     skill: "扭曲誓約",
     effect: "放大暗影代價機制的破壞力，與「祭司長」搭配作為次選路線。"
   },
@@ -2553,7 +2564,8 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "暗黑術士",
-    skill: "混沌祭禮（5 技）",
+    skillNo: 5,
+    skill: "混沌祭禮",
     effect: "施放技能時提升攻擊力、技能使用速度與施法速度，優化暗影循環流暢度，為「深淵／束縛＋奈落＋祭司長」核心。"
   },
   "심연": {
@@ -2562,7 +2574,8 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "暗黑術士",
-    skill: "黑槍 → 深淵之槍（3 技）",
+    skillNo: 3,
+    skill: "黑槍 → 深淵之槍",
     effect: "憑依狀態下消耗體力施放超高倍率「深淵之槍」，為暗黑術士單體首領核爆上限核心（심나제 流派靈魂）。"
   },
   "착취": {
@@ -2571,7 +2584,8 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "暗黑術士",
-    skill: "生命吸收（1 技）",
+    skillNo: 1,
+    skill: "生命吸收",
     effect: "剩餘生命越低技能威力越高，高風險高回報之壓血單體極限爆發飾品。"
   },
   "절제": {
@@ -2580,7 +2594,8 @@ const runeInfo = {
     slot: "飾品",
     tierTag: "職業飾品",
     job: "暗黑術士",
-    skill: "生命吸收（1 技）",
+    skillNo: 1,
+    skill: "生命吸收",
     effect: "延長引導時間與傷害倍率但移除侵蝕降低效果，便於維持高侵蝕輸出但減少自癒容錯。",
     note: "韓服暗黑術士圖鑑收錄之 1 技替代飾品（台服待開放）。",
     catalogOnly: true

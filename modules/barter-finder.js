@@ -21,6 +21,7 @@ window.BarterFinder = (() => {
   const shopSections = [
     { id: 'all', label: '全部' },
     { id: 'weekly', label: '每週必買' },
+    { id: 'life-optional', label: '生活與公會選買' },
     { id: 'myhome', label: 'My Home 與解鎖' },
     { id: 'tokens', label: '貨幣與代幣' },
     { id: 'currencies', label: '幣種速查' }
@@ -203,10 +204,7 @@ window.BarterFinder = (() => {
     }
   }
 
-  function renderShopCalc() {
-    const { el } = app;
-    const mult = Math.max(1, Math.min(20, parseInt(multInput.value, 10) || 1));
-
+  function shopBudget(mult, section) {
     const groupTotals = new Map();
     let perCharGold = 0;
     let serverGold = 0;
@@ -224,12 +222,20 @@ window.BarterFinder = (() => {
     }
     const totalGold = perCharGold + serverGold;
 
-    const current = document.querySelector('#shop-current-budget');
-    const selected = NPC_SHOP_GROUPS.filter(group => group.filterKey === activeShopSection);
+    const selected = NPC_SHOP_GROUPS.filter(group => group.filterKey === section);
     const selectedGold = selected.reduce((sum, group) => sum + (groupTotals.get(group) || 0), 0);
+    return { groupTotals, perCharGold, serverGold, totalGold, selected, selectedGold };
+  }
+
+  function renderShopCalc() {
+    const { el } = app;
+    const mult = Math.max(1, Math.min(20, parseInt(multInput.value, 10) || 1));
+
+    const { groupTotals, perCharGold, serverGold, totalGold, selected, selectedGold } = shopBudget(mult, activeShopSection);
+    const current = document.querySelector('#shop-current-budget');
     current.hidden = activeShopSection === 'all';
     current.textContent = selected.length
-      ? '本組每週買滿 ' + numFmt.format(selectedGold) + ' 金幣'
+      ? '本組每週金幣預算 ' + numFmt.format(selectedGold) + ' 金幣'
       : '本組為兌換速查，不計入金幣預算。';
 
     goldTotalEl.textContent = `${numFmt.format(totalGold)} 金幣`;
@@ -239,7 +245,7 @@ window.BarterFinder = (() => {
     // 分組表格渲染
     shopGroupsRoot.replaceChildren();
 
-    // A. 每週必買分組（5 張整潔分組表）
+    // A. 依目前選擇顯示補貨分組
     for (const group of NPC_SHOP_GROUPS) {
       if (activeShopSection !== 'all' && activeShopSection !== group.filterKey) continue;
 

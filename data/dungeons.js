@@ -41,6 +41,8 @@ const DUNGEON_GUIDES = [
       { stage: "破球與分攤", text: "打爆魔法球後立刻集火斷手破防；出現分攤圈全隊主動靠攏，遠程與近戰不要各跑各的。" }
     ],
     sources: [
+      { label: "YouTube｜Raymond 巴里深淵三區實戰攻略（12/02）", url: "https://www.youtube.com/watch?v=3psTY_pgQGY" },
+      { label: "巴哈｜台服巴里非困單通競速大樓", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=4080" },
       { label: "PTT｜台服巴里三區實戰心得", url: "https://www.pttweb.cc/bbs/mobile-game/M.1796376117.A.16D" },
       { label: "YouTube｜C.K.魁桑繁中解說・地下大空洞（韓服畫面）", url: "https://www.youtube.com/watch?v=YBzTbvFQNAY&t=54s" },
       { label: "台服 12/2 巴里深淵開放公告", url: "https://erinn.tw/notices/3582716" },
@@ -87,6 +89,8 @@ const DUNGEON_GUIDES = [
       { stage: "水晶與收尾", text: "帶光狀態優先拆掉紫盾水晶防生強怪；血量壓到約 10% 觸發回血大招就專心躲技能，不要硬貪輸出。" }
     ],
     sources: [
+      { label: "YouTube｜Raymond 巴里深淵三區實戰攻略（12/02）", url: "https://www.youtube.com/watch?v=3psTY_pgQGY" },
+      { label: "巴哈｜台服巴里非困單通競速大樓", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=4080" },
       { label: "PTT｜台服巴里三區實戰心得", url: "https://www.pttweb.cc/bbs/mobile-game/M.1796376117.A.16D" },
       { label: "YouTube｜C.K.魁桑繁中解說・混沌神殿（韓服畫面）", url: "https://www.youtube.com/watch?v=YBzTbvFQNAY&t=124s" },
       { label: "台服 12/2 巴里深淵開放公告", url: "https://erinn.tw/notices/3582716" },
@@ -131,6 +135,8 @@ const DUNGEON_GUIDES = [
       { stage: "內弗隆尾王", text: "閃避旋轉雷射（煉獄）與大範圍紅圈，看準時機撿取「啟示之槍」投擲破防後集中灌傷。" }
     ],
     sources: [
+      { label: "YouTube｜Raymond 巴里深淵三區實戰攻略（12/02）", url: "https://www.youtube.com/watch?v=3psTY_pgQGY" },
+      { label: "巴哈｜台服巴里非困單通競速大樓", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=4080" },
       { label: "PTT｜台服巴里三區實戰心得", url: "https://www.pttweb.cc/bbs/mobile-game/M.1796376117.A.16D" },
       { label: "YouTube｜C.K.魁桑繁中解說・復活祭壇（韓服畫面）", url: "https://www.youtube.com/watch?v=YBzTbvFQNAY&t=209s" },
       { label: "台服 12/2 巴里深淵開放公告", url: "https://erinn.tw/notices/3582716" },
