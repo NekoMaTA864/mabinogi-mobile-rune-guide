@@ -479,7 +479,9 @@ window.BuildChecker = (() => {
 
   const selectedCurve = key => showAll.checked || (!crossStar() && key === refSelect.value) || key === altSelect.value;
 
+  let modelError = '';
   function rangeRows() {
+    modelError = '';
     const inputs = {};
     for (const key of ['atk','dmg']) {
       const input = acInput(key);
@@ -495,7 +497,31 @@ window.BuildChecker = (() => {
     if (acInput('stars').querySelector(':invalid')) return null;
     const average = acInput('oldAtk').valueAsNumber;
     const dmg = acInput('oldDmg').valueAsNumber;
-    const gain = Number(acInput('gain').value);
+    let gain = Number(acInput('gain').value);
+    let raw = null;
+    if (acInput('auto').checked) {
+      const stats = Object.fromEntries(ArmorStats.fields.map(([key])=>[key,acInput(key).disabled ? '' : acInput(key).value]));
+      const result = ArmorStats.estimate(stats,acInput('powerType6').value,acInput('powerType8').value,
+        acInput('power6').valueAsNumber,acInput('power8').valueAsNumber);
+      if (result.error) {
+        modelError = result.error;
+        return null;
+      }
+      const d = 100 + inputs.dmg;
+      const old = d + dmg + result.skillOld;
+      const oldAttack = 1 + average/(100+inputs.atk);
+      for (const row of rows) {
+        const factor = 1 + row.average/(100+inputs.atk);
+        const plain = (d + row.dmg + result.skillOld) / old;
+        row.rawRatio = factor / oldAttack * plain;
+        row.lineRatio = result.ratio * (d+row.dmg+result.skillNew)/(d+row.dmg+result.skillOld);
+        row.factor = row.rawRatio * row.lineRatio * oldAttack * old/d;
+      }
+      raw = rows.find(r=>r.key===altSelect.value);
+      rows.unshift({key:'old',average,dmg,coverage:null,atEnd:null,factor:oldAttack*old/d,
+        ratio:raw.rawRatio*raw.lineRatio,threshold:(1/raw.rawRatio-1)*100,autoGain:(raw.lineRatio-1)*100});
+      return rows;
+    }
     const result = starComparison(average,dmg,inputs.atk,inputs.dmg,rows.find(r=>r.key===altSelect.value).factor,gain);
     if (!result) return null;
     for (const row of rows) row.factor *= 1 + gain / 100;
@@ -509,6 +535,16 @@ window.BuildChecker = (() => {
     refSelect.parentElement.hidden = acInput('swap').hidden = cross;
     acInput('old-label').hidden = acInput('stars').hidden = !cross;
     acInput('stars').querySelectorAll('input,select').forEach(i=>i.disabled=!cross);
+    const auto = acInput('auto').checked;
+    acInput('manual').hidden = auto;
+    acInput('gain').disabled = !cross || auto;
+    acInput('model').hidden = !auto;
+    const needed = ArmorStats.needed(acInput('powerType6').value,acInput('powerType8').value);
+    for (const [key] of ArmorStats.fields) {
+      const field = acInput(key);
+      field.parentElement.hidden = !needed.has(key);
+      field.disabled = !cross || !auto || !needed.has(key);
+    }
     acInput('example').textContent = oldProfiles[acInput('old').value][2];
     acInput('points').textContent = '';
     const status = acInput('status');
@@ -531,6 +567,11 @@ window.BuildChecker = (() => {
     table.hidden = !rows;
     status.replaceChildren();
     if (!rows) {
+      if (modelError) {
+        acInput('preview').open = true;
+        status.textContent = modelError;
+        return;
+      }
       const bad = [...comparison.querySelectorAll('input')].find(i => !i.parentElement.hidden && !i.validity.valid);
       if (bad?.closest('#ac-preview')) acInput('preview').open = true;
       if (bad?.closest('.ac-base')) bad.closest('.ac-base').open = true;
@@ -554,7 +595,7 @@ window.BuildChecker = (() => {
         ? '八星另需 ' + Number(base.threshold.toFixed(3)) + '% 輸出才打平'
         : '光看符文效果已打平或超過六星';
       status.append(el('span','','單看符文 ' + fmt((1/(1+base.threshold/100)-1)*100) + '% · ' + gap),
-        el('span','', '八星額外輸出假設 ' + fmt(Number(acInput('gain').value)) + '%，套用至所有八星候選。'));
+        el('span','', auto ? '第二條估計 ' + fmt(base.autoGain) + '% · 依韓服社群公式，未計防禦收益。' : '八星額外輸出假設 ' + fmt(Number(acInput('gain').value)) + '%，套用至所有八星候選。'));
     }
     const endpoints = [];
     const visible = [base, alt];
@@ -582,6 +623,14 @@ window.BuildChecker = (() => {
     altSelect = acInput('alt');
     showAll = acInput('all');
     setupLines();
+    for (const [key,name,max] of ArmorStats.fields) {
+      const label=app.el('label','',name);
+      const input=app.el('input','num-input');
+      Object.assign(input,{id:'ac-'+key,type:'number',min:0,max,step:max===99999?1:'any',inputMode:'decimal'});
+      label.append(input);
+      acInput('stats').append(label);
+      starDefaults[key]='';
+    }
     fromSec.required = toSec.required = true;
     const update = () => { renderComparison(); app.syncHash(); };
     for (const {key, field, rate} of armorCurves) {
@@ -647,7 +696,8 @@ window.BuildChecker = (() => {
       field.value = value;
       if (!field.validity.valid || (!field.value && value)) field.value = fallback;
     }
-    acInput('preview').open = false;
+    acInput('auto').checked = params.get('autoLine') === '1';
+    acInput('preview').open = acInput('auto').checked;
     showAll.checked = params.get('all8') === '1' || (comparison.open && !params.has('alt'));
     for (const field of ['atk','dmg',...Object.keys(conditions)]) {
       const input = acInput(field);
@@ -876,6 +926,16 @@ window.BuildChecker = (() => {
     if (shared.openCatalogForSlot) openCatalogForSlot = shared.openCatalogForSlot;
 
     initComparison();
+    LocalBuilds.init(app,allJobs,
+      ()=>comparison.open && !rangeRows() ? null : window.BuildChecker.getHashParams(),
+      stats=>{
+        comparison.open = acInput('preview').open = true;
+        acInput('auto').checked = acInput('cross').checked = true;
+        for(const [key,input] of stats) acInput(key).value=input.value;
+        renderComparison();
+        app.syncHash();
+        comparison.scrollIntoView({block:'start'});
+      });
     builderStageBar = document.querySelector('#builder-stage-bar');
     jobSelect = document.querySelector('#builder-job');
     fillT0Btn = document.querySelector('#builder-fill-t0');
@@ -1010,8 +1070,9 @@ window.BuildChecker = (() => {
         p.set('alt', altSelect.value);
         if (crossStar()) {
           p.set('cross','1');
+          if (acInput('auto').checked) p.set('autoLine','1');
           for (const [key,fallback] of Object.entries(starDefaults)) {
-            if (acInput(key).value !== fallback) p.set(key,acInput(key).value);
+            if (!acInput(key).disabled && acInput(key).value !== fallback) p.set(key,acInput(key).value);
           }
         }
         if (showAll.checked) p.set('all8', '1');

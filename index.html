@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2f0ea">
 <title>瑪奇 Mobile｜多功能工具站</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261214-03">
-<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261214-03">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261214-04">
+<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261214-04">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261214-03">
+<link rel="stylesheet" href="styles.css?v=20261214-04">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -21,7 +21,7 @@
     <div class="header-top">
       <div>
         <div class="title-lockup">
-          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261214-03" width="36" height="36" alt="">
+          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261214-04" width="36" height="36" alt="">
           <h1>瑪奇 Mobile｜多功能工具站</h1>
         </div>
         <p class="header-desc">免登入純功能查表站｜台北時間紫洞排程、S1／S0 符文與 21 職養成、深淵團本懶人包與物資商店試算。</p>
@@ -147,6 +147,39 @@
     </section>
 
     <section id="view-builder" class="surface-box" hidden>
+      <details id="personal" class="rules-collapse">
+        <summary>我的角色 · 本機配裝</summary>
+        <p>只存在此瀏覽器。先調整下方試配，再另存或更新。換裝置或清除資料前請匯出備份。</p>
+        <div class="pr-row">
+          <select id="pr-list" class="tool-select" aria-label="選擇角色存檔"></select>
+          <button id="pr-load" type="button" class="tool-btn">讀取</button>
+          <button id="pr-delete" type="button" class="tool-btn">刪除</button>
+        </div>
+        <p id="pr-status" role="status"></p>
+        <div class="pr-row">
+          <input id="pr-name" class="num-input" maxlength="36" placeholder="名稱，例如 舞者・打王" aria-label="角色與配裝名稱">
+          <button id="pr-new" type="button" class="tool-btn is-primary">另存</button>
+          <button id="pr-update" type="button" class="tool-btn">更新所選</button>
+          <button id="pr-fresh" type="button" class="tool-btn">清空手填資料</button>
+        </div>
+        <details><summary>戰力與角色面板</summary>
+          <p>填含目前裝備的總值。手填資料只隨本機存檔保存，帶入比較後，面板數字會隨試算網址分享。</p>
+          <div class="profile-grid" id="pr-panel"></div>
+          <button type="button" class="tool-btn" id="pr-apply">帶入六星換八星比較</button>
+        </details>
+        <details><summary>各部位星級、強化與刻印</summary>
+          <p>符文名稱沿用下方 10 格試配。六星等未收錄符文可在備註填寫，備註不改動試配判定。換裝時請同步更新手填資料。</p>
+          <div id="pr-gear"></div>
+        </details>
+        <details><summary>備份與匯入</summary>
+          <p>備份包含名稱、面板和備註，只匯出已保存的配置。可跨瀏覽器轉移，重名另加編號。最多 100 份。</p>
+          <div class="pr-row">
+            <button id="pr-export" type="button" class="tool-btn">匯出全部 JSON</button>
+            <button id="pr-import" type="button" class="tool-btn">匯入 JSON</button>
+            <input hidden id="pr-file" type="file" accept=".json,application/json">
+          </div>
+        </details>
+      </details>
       <div id="builder-stage-bar" class="stage-bar"></div>
       <div class="builder-toolbar">
         <div class="builder-job-wrap">
@@ -186,8 +219,20 @@
             <summary>刻印預覽與詞條</summary>
             <p>傳說 +11 示例如下。其他強化等級請改填同部位刻印預覽，防禦填刻印增加值。</p>
             <div id="ac-lines"></div>
-            <label>額外輸出變化（選填） <input id="ac-gain" class="num-input" type="number" min="-100" max="100" step="any" placeholder="0"> %</label>
+            <label><input type="checkbox" id="ac-auto"> 依面板估算第二條收益</label>
+          <div id="ac-model" hidden>
+            <p>填含舊裝的面板，或從「我的角色」帶入。下列數值會隨試算網址分享。</p>
+            <div id="ac-stats" class="profile-grid"></div>
+            <details><summary>適用比例、限制與公式來源</summary>
+              <p>強擊、連擊、廣域、連段、絕招共用強化加成，涉及其中一種請填五項面板。適用比例以有效傷害占比估算，連段另按 1／10／50／100 連段分別乘 25／50／75／100%。破防只算無防備期間，填無防備占比。</p>
+              <p>已有傷害請排除技能威力。額外暴率與暴傷留空按 0%。不含特殊追擊、額外強化倍率、速度、絕招次數及防禦收益。龜裂之地等特殊聯動請改手填。</p>
+              <p>台服 S1 參考值，部分沿用韓服後續社群模型。<a href="https://www.snomet.kr/mobi/stat" target="_blank" rel="noopener">韓服公式</a> · <a href="https://mabinogimobile.nipponhashi.com/dps/" target="_blank" rel="noopener">中文強化說明</a></p>
+            </details>
+          </div>
+          <div id="ac-manual">
+          <label>額外輸出變化（選填） <input id="ac-gain" class="num-input" type="number" min="-100" max="100" step="any" placeholder="0"> %</label>
             <p>只填詞條或基底單獨帶來的輸出變化，勿重算符文效果。無實測可留空。</p>
+          </div>
           </details>
           <p id="ac-points"></p>
           <p>蓋掉六星前先確認能否取回，尤其是無備品的舊符文。</p>
@@ -344,7 +389,7 @@
   <!-- ===== 主分頁 4：副本機制（深淵／團本懶人包與歷史紀錄） ===== -->
   <section id="tab-dungeons" hidden>
     <div id="dungeon-empty" class="dg-empty-callout" role="status">
-      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261214-03" width="84" height="84" alt="" aria-hidden="true">
+      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261214-04" width="84" height="84" alt="" aria-hidden="true">
       <div class="dg-empty-copy">
         <div class="dg-empty-head">
           <span class="dg-empty-status">尚未展開副本</span>
@@ -667,26 +712,28 @@
 <div id="rune-tooltip" class="rune-tooltip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="runes.js?v=20261214-03"></script>
-<script src="data/runes-s0.js?v=20261214-03"></script>
-<script src="data/class-guides.js?v=20261214-03"></script>
-<script src="data/class-builds.js?v=20261214-03"></script>
-<script src="modules/class-builds.js?v=20261214-03"></script>
-<script src="data/s1-systems.js?v=20261214-03"></script>
-<script src="data/dungeons.js?v=20261214-03"></script>
-<script src="data/schedule.js?v=20261214-03"></script>
-<script src="data/tools-catalog.js?v=20261214-03"></script>
-<script src="data/barter.js?v=20261214-03"></script>
-<script src="data/roadmap.js?v=20261214-03"></script>
-<script src="modules/build-checker.js?v=20261214-03"></script>
-<script src="modules/rune-center.js?v=20261214-03"></script>
-<script src="modules/class-guide.js?v=20261214-03"></script>
-<script src="modules/dungeon-guide.js?v=20261214-03"></script>
-<script src="modules/barter-finder.js?v=20261214-03"></script>
-<script src="modules/calculators.js?v=20261214-03"></script>
-<script src="modules/roadmap-view.js?v=20261214-03"></script>
-<script src="modules/timer-board.js?v=20261214-03"></script>
-<script src="modules/toolbox.js?v=20261214-03"></script>
+<script src="runes.js?v=20261214-04"></script>
+<script src="data/runes-s0.js?v=20261214-04"></script>
+<script src="data/class-guides.js?v=20261214-04"></script>
+<script src="data/class-builds.js?v=20261214-04"></script>
+<script src="modules/class-builds.js?v=20261214-04"></script>
+<script src="data/s1-systems.js?v=20261214-04"></script>
+<script src="data/dungeons.js?v=20261214-04"></script>
+<script src="data/schedule.js?v=20261214-04"></script>
+<script src="data/tools-catalog.js?v=20261214-04"></script>
+<script src="data/barter.js?v=20261214-04"></script>
+<script src="data/roadmap.js?v=20261214-04"></script>
+<script src="modules/armor-stats.js?v=20261214-04"></script>
+<script src="modules/local-builds.js?v=20261214-04"></script>
+<script src="modules/build-checker.js?v=20261214-04"></script>
+<script src="modules/rune-center.js?v=20261214-04"></script>
+<script src="modules/class-guide.js?v=20261214-04"></script>
+<script src="modules/dungeon-guide.js?v=20261214-04"></script>
+<script src="modules/barter-finder.js?v=20261214-04"></script>
+<script src="modules/calculators.js?v=20261214-04"></script>
+<script src="modules/roadmap-view.js?v=20261214-04"></script>
+<script src="modules/timer-board.js?v=20261214-04"></script>
+<script src="modules/toolbox.js?v=20261214-04"></script>
 <script>
 (() => {
   const tabSections = {
