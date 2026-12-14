@@ -3358,3 +3358,12 @@ body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img {
   .ac-presets { gap: 4px; }
   .ac-presets button { padding: 7px; min-height: 40px; }
 }
+
+.ac-cross { display: block; margin-top: 10px; }
+#armor-compare .ac-pair:has(#ac-swap[hidden]) { grid-template-columns: repeat(2,minmax(0,1fr)); }
+#ac-stars { padding: 10px; border-radius: 8px; background: var(--surface-sub); }
+#ac-stars summary { cursor:pointer; font-weight:600; }
+#ac-lines { display:grid; grid-template-columns:auto repeat(2,minmax(0,1fr)); gap:6px; align-items:center; max-width:480px; margin-bottom:10px; }
+#ac-lines :is(input,select) { width:100%; min-width:0; padding:5px 2px; font-size:14px; height:38px; }
+#ac-stars #ac-points { color:var(--accent); font-weight:600; }
+#ac-gain { width:76px; }

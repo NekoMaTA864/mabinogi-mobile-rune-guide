@@ -304,6 +304,15 @@ window.BuildChecker = (() => {
     return seconds / (end - start);
   }
 
+  // 副詞條只計點數。另有獨立實測倍率時，才納入輸出比較。
+  function starComparison(oldAtk, oldDmg, atk, dmg, candidate, gain) {
+    if (![oldAtk,oldDmg,atk,dmg,candidate,gain].every(Number.isFinite)
+        || oldAtk < 0 || oldAtk > 100 || oldDmg < 0 || oldDmg > 100
+        || gain < -100 || gain > 100 || candidate <= 0) return null;
+    const factor = (1 + oldAtk / (100 + atk)) * (1 + oldDmg / (100 + dmg));
+    return { factor, ratio: candidate / factor * (1 + gain / 100), threshold: (factor / candidate - 1) * 100 };
+  }
+
   function compareArmor(start, end, inputs = {}) {
     if (!Number.isInteger(start) || !Number.isInteger(end) ||
         start < 0 || start >= end || end > 3600) return null;
@@ -412,7 +421,63 @@ window.BuildChecker = (() => {
     hit: ['粉碎＋觸發', '', '命中無防備後增傷 10 秒。填發動時點（如 5,32）或增傷覆蓋（如 25%）。空白視為未觸發。']
   };
   const acInput = key => comparison.querySelector('#ac-' + key);
-  const selectedCurve = key => showAll.checked || key === refSelect.value || key === altSelect.value;
+  const crossStar = () => acInput('cross').checked;
+  const oldProfiles = {
+    giant: [20,0,'岩石巨人以 20% 攻擊全程生效示例，請依實際平均調低。'],
+    mana: [14,0,'魔力激流以 4 層示例，每層攻擊 3.5%。'],
+    plain: [0,12,'平原流浪者以移動技全程覆蓋示例，未計跑速。'],
+    crystal: [0,12,'共鳴水晶以平均 6 層示例，每層增傷 2%，有毀滅烙印時每層 2.6%。另計失去連動的代價。'],
+    custom: [0,0,'請輸入六星符文在所選時段的平均加成。未填入的攻速、冷卻或額外傷害不計。']
+  };
+  const starDefaults = {old:'giant',oldAtk:'20',oldDmg:'0',gain:''};
+  function setupLines() {
+    const grid = acInput('lines');
+    for (const text of ['刻印','★6 現有','★8 預覽']) grid.append(app.el('strong','',text));
+    for (const [key,label,options,pair] of [
+      ['def','防禦',null,['','']],
+      ['guard','第一條',['傷害減少','要害迴避','恢復力'],['306','401']],
+      ['power','第二條',['暴擊','追擊','破防','強擊強化','連擊強化','連段強化','技能威力','快速技能','快速攻擊','廣域強化','絕招'],['204','268']]
+    ]) {
+      if (options) {
+        grid.append(app.el('span','',label));
+        for (const star of [6,8]) {
+          const id = key+'Type'+star;
+          const select = app.el('select','tool-select');
+          select.id='ac-'+id;
+          select.setAttribute('aria-label',star+'星'+label+'種類');
+          for (const name of ['未指定',...options]) select.add(new Option(name,name));
+          starDefaults[id]='未指定';
+          grid.append(select);
+        }
+      }
+      grid.append(app.el('span','',options?'點數':label));
+      for (const [i,star] of [6,8].entries()) {
+        const id=key+star;
+        const input=app.el('input','num-input');
+        Object.assign(input,{id:'ac-'+id,type:'number',min:0,max:99999,step:1,inputMode:'numeric',placeholder:'選填',value:pair[i]});
+        input.setAttribute('aria-label',star+'星'+label+'數值');
+        starDefaults[id]=pair[i];
+        grid.append(input);
+      }
+    }
+  }
+
+  function pointSummary(fmt) {
+    const sample = ['guard6','guard8','power6','power8'].every(id => acInput(id).value === starDefaults[id]);
+    return (sample ? '傳說 +11 範例 · ' : '') + ['def','guard','power'].map((key,i)=>{
+      const a=acInput(key+6), b=acInput(key+8);
+      const label=['防禦','第一條','第二條'][i];
+      if(!a.value || !b.value) return label+'未比較';
+      if(i) {
+        const x=acInput(key+'Type6').value, y=acInput(key+'Type8').value;
+        if(x!==y) return x+' '+a.value+' → '+y+' '+b.value;
+        if(x!=='未指定') return x+' '+fmt(b.valueAsNumber-a.valueAsNumber);
+      }
+      return label+(i?'（同類時）':'')+' '+fmt(b.valueAsNumber-a.valueAsNumber);
+    }).join(' · ');
+  }
+
+  const selectedCurve = key => showAll.checked || (!crossStar() && key === refSelect.value) || key === altSelect.value;
 
   function rangeRows() {
     const inputs = {};
@@ -425,11 +490,27 @@ window.BuildChecker = (() => {
       const input = acInput(field);
       inputs[field] = rate ? input.valueAsNumber : input.value;
     }
-    return compareArmor(fromSec.valueAsNumber, toSec.valueAsNumber, inputs);
+    const rows = compareArmor(fromSec.valueAsNumber, toSec.valueAsNumber, inputs);
+    if (!crossStar() || !rows) return rows;
+    if (acInput('stars').querySelector(':invalid')) return null;
+    const average = acInput('oldAtk').valueAsNumber;
+    const dmg = acInput('oldDmg').valueAsNumber;
+    const gain = Number(acInput('gain').value);
+    const result = starComparison(average,dmg,inputs.atk,inputs.dmg,rows.find(r=>r.key===altSelect.value).factor,gain);
+    if (!result) return null;
+    for (const row of rows) row.factor *= 1 + gain / 100;
+    rows.unshift({key:'old', average,dmg, coverage:null,atEnd:null,...result});
+    return rows;
   }
 
   function renderComparison() {
     const { el } = app;
+    const cross = crossStar();
+    refSelect.parentElement.hidden = acInput('swap').hidden = cross;
+    acInput('old-label').hidden = acInput('stars').hidden = !cross;
+    acInput('stars').querySelectorAll('input,select').forEach(i=>i.disabled=!cross);
+    acInput('example').textContent = oldProfiles[acInput('old').value][2];
+    acInput('points').textContent = '';
     const status = acInput('status');
     const table = comparison.querySelector('table');
     const body = table.tBodies[0];
@@ -451,26 +532,36 @@ window.BuildChecker = (() => {
     status.replaceChildren();
     if (!rows) {
       const bad = [...comparison.querySelectorAll('input')].find(i => !i.parentElement.hidden && !i.validity.valid);
+      if (bad?.closest('#ac-preview')) acInput('preview').open = true;
       if (bad?.closest('.ac-base')) bad.closest('.ac-base').open = true;
-      status.textContent = bad ? '請檢查「' + bad.parentElement.firstChild.textContent.trim() + '」的輸入範圍。'
+      status.textContent = bad ? '請檢查「' + (bad.getAttribute('aria-label') || bad.parentElement.firstChild.textContent.trim()) + '」的輸入範圍。'
         : compareArmor(fromSec.valueAsNumber, toSec.valueAsNumber) ? '請填 0～3600 的發動秒數，或 0%～100% 的比例。' : '結束秒數須大於起點，請填 0～3600 的整秒。';
       return;
     }
-    const base = rows.find(row => row.key === refSelect.value);
+    const base = cross ? rows[0] : rows.find(row => row.key === refSelect.value);
     const alt = rows.find(row => row.key === altSelect.value);
     const fmt = n => {
       const v = Number(n.toFixed(2));
       return (v > 0 ? '+' : '') + v;
     };
-    const delta = row => fmt((row.factor / base.factor - 1) * 100) + '%';
-    status.append(el('strong', '', runeInfo[base.key].zh + ' → ' + runeInfo[alt.key].zh + '　估計 ' + delta(alt)),
+    const delta = row => fmt(((cross && row === alt ? base.ratio : row.factor / base.factor) - 1) * 100) + '%';
+    const baseName = cross ? acInput('old').selectedOptions[0].text : runeInfo[base.key].zh;
+    status.append(el('strong', '', baseName + ' → ' + runeInfo[alt.key].zh + '　估計 ' + delta(alt)),
       el('span', '', '平均攻擊差 ' + fmt(alt.average-base.average) + '、增傷差 ' + fmt(alt.dmg-base.dmg) + '（百分點）'));
+    if (cross) {
+      acInput('points').textContent = pointSummary(fmt);
+      const gap = base.threshold > 0.000001
+        ? '八星另需 ' + Number(base.threshold.toFixed(3)) + '% 輸出才打平'
+        : '光看符文效果已打平或超過六星';
+      status.append(el('span','','單看符文 ' + fmt((1/(1+base.threshold/100)-1)*100) + '% · ' + gap),
+        el('span','', '八星額外輸出假設 ' + fmt(Number(acInput('gain').value)) + '%，套用至所有八星候選。'));
+    }
     const endpoints = [];
     const visible = [base, alt];
     if (showAll.checked) visible.push(...rows.filter(row => row !== base && row !== alt));
     for (const row of visible) {
       const tr = body.insertRow();
-      const th = el('th', '', runeInfo[row.key].zh);
+      const th = el('th', '', row === base ? baseName : runeInfo[row.key].zh);
       th.scope = 'row';
       if (state.armors.includes(row.key)) th.append(el('small', '', '試配中'));
       if (row.coverage !== null) th.append(el('small', '', '有效 ' + Number((row.coverage*100).toFixed(1)) + '%'));
@@ -490,6 +581,7 @@ window.BuildChecker = (() => {
     refSelect = acInput('ref');
     altSelect = acInput('alt');
     showAll = acInput('all');
+    setupLines();
     fromSec.required = toSec.required = true;
     const update = () => { renderComparison(); app.syncHash(); };
     for (const {key, field, rate} of armorCurves) {
@@ -522,6 +614,11 @@ window.BuildChecker = (() => {
     };
     acInput('reset').onclick = () => { restoreComparison(new URLSearchParams('time=0-60&alt=주문매듭')); update(); };
     comparison.oninput = e => {
+      if (e.target === acInput('old')) {
+        const [atk,dmg] = oldProfiles[e.target.value];
+        acInput('oldAtk').value = atk;
+        acInput('oldDmg').value = dmg;
+      }
       if (refSelect.value === altSelect.value) {
         const other = e.target === refSelect ? altSelect : refSelect;
         other.selectedIndex = other.selectedIndex === 0 ? 1 : 0;
@@ -540,7 +637,17 @@ window.BuildChecker = (() => {
     refSelect.value = params.get('ref');
     if (!refSelect.value) refSelect.selectedIndex = 0;
     altSelect.value = params.get('alt');
+    if (params.get('cross') === '1' && altSelect.value === refSelect.value) refSelect.selectedIndex = altSelect.selectedIndex === 0 ? 1 : 0;
     if (!altSelect.value || altSelect.value === refSelect.value) altSelect.selectedIndex = refSelect.selectedIndex === 0 ? 1 : 0;
+    acInput('cross').checked = params.get('cross') === '1';
+    for (const [key,fallback] of Object.entries(starDefaults)) {
+      const field = acInput(key);
+      field.disabled = false;
+      const value = params.get(key) ?? fallback;
+      field.value = value;
+      if (!field.validity.valid || (!field.value && value)) field.value = fallback;
+    }
+    acInput('preview').open = false;
     showAll.checked = params.get('all8') === '1' || (comparison.open && !params.has('alt'));
     for (const field of ['atk','dmg',...Object.keys(conditions)]) {
       const input = acInput(field);
@@ -901,6 +1008,12 @@ window.BuildChecker = (() => {
         p.set('time', fromSec.valueAsNumber + '-' + toSec.valueAsNumber);
         p.set('ref', refSelect.value);
         p.set('alt', altSelect.value);
+        if (crossStar()) {
+          p.set('cross','1');
+          for (const [key,fallback] of Object.entries(starDefaults)) {
+            if (acInput(key).value !== fallback) p.set(key,acInput(key).value);
+          }
+        }
         if (showAll.checked) p.set('all8', '1');
         for (const field of ['atk','dmg',...Object.keys(conditions)]) {
           const input = acInput(field);
