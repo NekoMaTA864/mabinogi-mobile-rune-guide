@@ -8,7 +8,7 @@ window.BuildChecker = (() => {
   const AWAKEN_ARMORS = new Set(['압도적인 힘', '섬세한 손놀림']);
   const RAID_UNIQUE_ARMORS = new Set(['창백한 섬광', '일렁이는 불꽃']);
 
-  let app = null;
+  let app = null, reserve;
   let allJobs = [];
   let runePattern = null;
   let safeRunewords = [];
@@ -157,6 +157,8 @@ window.BuildChecker = (() => {
     sel.setAttribute('aria-label', ariaLabel);
     sel.append(new Option('— 尚未選擇 —', ''));
     for (const k of options) {
+      const pos=ariaLabel.startsWith('選擇防具 ')? Number(ariaLabel.slice(-1))-1 : -1;
+      if (reserve && k!==currentVal && !reserve.allowed(k,pos)) continue;
       const info = runeInfo[k];
       const tag = info.tierTag && info.tierTag.includes('神話') ? ' [神話]'
         : info.defect ? ' [缺陷]'
@@ -227,7 +229,7 @@ window.BuildChecker = (() => {
     armCard.append(makeCardHead('防具（5 格）', '防具'));
     state.armors.forEach((val, idx) => {
       const r = el('div', 'builder-slot-row');
-      r.append(el('span', 'builder-slot-idx', `防具 ${idx + 1}`));
+      r.append(el('span', 'builder-slot-idx', ['頭盔','上衣','下著','手套','鞋子'][idx]));
       r.append(makeSelect(getKeysBySlot('防具', null, val), val, `選擇防具 ${idx + 1}`, v => { state.armors[idx] = v; }));
       armCard.append(r);
     });
@@ -711,6 +713,7 @@ window.BuildChecker = (() => {
 
   function renderReport() {
     renderComparison();
+    reserve?.refresh();
     const { el } = app;
     reportBox.replaceChildren();
 
@@ -926,6 +929,26 @@ window.BuildChecker = (() => {
     if (shared.openCatalogForSlot) openCatalogForSlot = shared.openCatalogForSlot;
 
     initComparison();
+    reserve=RuneReserve.init(app,{state,slots:renderSlots,compareArmor,
+      compare(row,v,def) {
+        const params=new URLSearchParams({
+          time:'0-'+v.seconds,alt:row.key,atk:String(Math.max(0,row.baseAtk)),dmg:String(Math.max(0,row.baseDmg)),
+          rock:v.rock,dawn:v.dawn,cmd:v.cmd,down:v.down+'%',hit:v.hit+'%'
+        });
+        if(row.six) {
+          params.set('cross','1');
+          params.set('old',row.old);
+          params.set('oldAtk',['giant','mana'].includes(row.old)?v[row.old]:'0');
+          params.set('oldDmg',['plain','crystal'].includes(row.old)?v[row.old]:'0');
+          params.set('def6',def[row.i]);
+          params.set('def8',def[row.i+5]);
+        } else params.set('ref',row.old);
+        restoreComparison(params);
+        renderComparison();
+        app.syncHash();
+        comparison.scrollIntoView({block:'start'});
+      },
+      change:()=>{render();app.syncHash();}});
     LocalBuilds.init(app,allJobs,
       ()=>comparison.open && !rangeRows() ? null : window.BuildChecker.getHashParams(),
       stats=>{
@@ -935,7 +958,7 @@ window.BuildChecker = (() => {
         renderComparison();
         app.syncHash();
         comparison.scrollIntoView({block:'start'});
-      });
+      },reserve);
     builderStageBar = document.querySelector('#builder-stage-bar');
     jobSelect = document.querySelector('#builder-job');
     fillT0Btn = document.querySelector('#builder-fill-t0');

@@ -8,7 +8,7 @@ window.LocalBuilds = (() => {
   const tell = text => { $('status').textContent=text; };
   const plain = v=>v && typeof v==='object' && !Array.isArray(v);
   function check(ok) { if (!ok) throw Error('格式或版本不符，原存檔未更動。'); }
-  function init(app, jobs, snapshot, apply) {
+  function init(app, jobs, snapshot, apply, reserve) {
     const fields = new Map();
     function field(parent,id,label,max) {
       const wrap=app.el('label','',label);
@@ -28,11 +28,13 @@ window.LocalBuilds = (() => {
       $('gear').append(row);
     });
     function validate(data) {
-      check(plain(data) && data.version===1 && Array.isArray(data.records) && data.records.length<=100);
+      check(plain(data) && [1,2].includes(data.version) && Array.isArray(data.records) && data.records.length<=100);
       const names=new Set();
       for(const r of data.records) {
         check(plain(r) && typeof r.name==='string' && r.name.trim()===r.name && r.name.length>0 && r.name.length<=36 && !names.has(r.name));
         names.add(r.name);
+        if (data.version===1) r.reserve=RuneReserve.blank();
+        check(RuneReserve.validate(r.reserve));
         check(Number.isSafeInteger(r.time) && r.time>0 && r.time<8640000000000000 && plain(r.values));
         check(Object.keys(r.values).length===fields.size);
         for(const [id,input] of fields) {
@@ -72,10 +74,11 @@ window.LocalBuilds = (() => {
     };
     function persist(next,name,message) {
       if(next.length>100) return tell('最多保存 100 份，請先匯出整理。');
-      const data={version:1,records:next};
+      const data={version:2,records:next};
       validate(data);
       if (localStorage.getItem(storageKey)!==last) throw Error('其他分頁已變更存檔，請重新整理後再操作。');
       const raw=JSON.stringify(data);
+      if(new Blob([JSON.stringify(data,null,2)]).size>4*1024*1024) return tell('超過 4 MB 備份上限，請精簡資料後再儲存。');
       localStorage.setItem(storageKey,raw);
       last=raw;
       records=next;
@@ -88,6 +91,8 @@ window.LocalBuilds = (() => {
     function save(update) {
       const name=$('name').value.trim();
       const current=update?selected():null;
+      if (update && reserve.trial()) return tell('試換期間請另存副本，或撤回後再更新原檔。');
+      if (!reserve.ready()) return tell('請先修正換裝試算的數值。');
       if (!name) return tell('請先輸入角色或配裝名稱。');
       if (records.some(r=>r!==current && r.name===name)) return tell('名稱已存在，請改名或使用更新所選。');
       const values={};
@@ -101,7 +106,7 @@ window.LocalBuilds = (() => {
       }
       const params=snapshot();
       if (!params) return tell('請先修正比較器資料或收合比較器。');
-      const record={name,values,time:Date.now(),params:params.toString()};
+      const record={name,values,reserve:reserve.save(),time:Date.now(),params:params.toString()};
       if(current && !confirm('以目前試配覆寫「'+current.name+'」並存為「'+name+'」？')) return;
       persist([record,...records.filter(r=>r!==current)],name,'已保存「'+name+'」。');
     }
@@ -114,11 +119,13 @@ window.LocalBuilds = (() => {
       app.syncHash();
       $('name').value=r.name;
       for(const [id,input] of fields) input.value=r.values[id];
+      reserve.load(r.reserve);
       tell('已讀取「'+r.name+'」。');
     });
     $('fresh').onclick=()=>{
-      if(!confirm('清空名稱、面板及部位備註？保留試配與已存檔案。')) return;
+      if(!confirm('清空名稱、面板、部位備註與備用庫草稿？保留試配與已存檔案。')) return;
       $('name').value='';
+      reserve.load();
       for(const input of fields.values()) input.value='';
       refresh();
     };
@@ -134,7 +141,7 @@ window.LocalBuilds = (() => {
     };
     $('export').onclick=guard(()=>{
       if (!records.length) return tell('目前沒有已存檔案。');
-      const raw=JSON.stringify({version:1,records},null,2);
+      const raw=JSON.stringify({version:2,records},null,2);
       const url=URL.createObjectURL(new Blob([raw],{type:'application/json'}));
       const link=app.el('a','');
       link.href=url;
@@ -166,7 +173,7 @@ window.LocalBuilds = (() => {
           } while(used.has(name));
         }
         used.add(name);
-        return {name,time:r.time,params:r.params,values:r.values};
+        return {name,reserve:r.reserve,time:r.time,params:r.params,values:r.values};
       });
       if(!confirm('匯入 '+added.length+' 份？其中 '+duplicates+' 份重名會另加編號，不取代舊存檔。')) return tell('已取消匯入。');
       persist([...added,...records],'','已匯入 '+added.length+' 份，請選取後讀取。');
