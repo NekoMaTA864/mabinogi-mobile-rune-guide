@@ -273,20 +273,64 @@ window.BuildChecker = (() => {
     }
   }
 
-  // 戰鬥從 0 秒開始。區間平均只計 [start, end)，結束瞬間另列。
+  // 開戰為 0 秒，平均採 [start, end)，另列 end 瞬間。
   const armorCurves = [
     { key: '땅울림', attack: t => 8 + Math.max(0, 30 - 2 * Math.floor(t / 3)) },
     { key: '주문매듭', attack: () => 24 },
-    { key: '저무는 달', attack: t => 6 + 2 * Math.min(10, Math.floor(t / 30)) }
+    { key: '저무는 달', attack: t => 6 + 2 * Math.min(10, Math.floor(t / 30)) },
+    { key: '여명', field: 'dawn', rate: 3.5 },
+    { key: '바위 감시자', field: 'rock', rate: 0.22 },
+    { key: '지휘관', field: 'cmd', rate: 4.5 },
+    { key: '불안정한 힘', field: 'down', damage: 22 },
+    { key: '분쇄', field: 'hit', damage: 28 }
   ];
 
-  function compareArmor(start, end) {
+  // 可填有效時間占比，或開戰後發動的秒數。跨起點截取，重疊只計一次。
+  function effectShare(value, duration, start, end) {
+    const text = String(value).trim().replaceAll('％', '%');
+    if (!text) return 0;
+    if (/^\d+(?:\.\d+)?%$/.test(text)) {
+      const percent = Number(text.slice(0, -1));
+      return percent <= 100 ? percent / 100 : null;
+    }
+    const times = text.split(/[,，、\s]+/);
+    if (times.some(t => !/^\d+$/.test(t) || Number(t) > 3600)) return null;
+    let seconds = 0, until = start;
+    for (const t of times.map(Number).sort((a,b) => a-b)) {
+      const stop = Math.min(end, t + duration);
+      seconds += Math.max(0, stop - Math.max(until, t));
+      until = Math.max(stop, until);
+    }
+    return seconds / (end - start);
+  }
+
+  function compareArmor(start, end, inputs = {}) {
     if (!Number.isInteger(start) || !Number.isInteger(end) ||
         start < 0 || start >= end || end > 3600) return null;
-    return armorCurves.map(({ key, attack }) => {
-      let sum = 0;
-      for (let t = start; t < end; t++) sum += attack(t);
-      return { key, average: sum / (end - start), atEnd: attack(end) };
+    const params = { atk: 0, dmg: 0, dawn: 6, rock: 100, cmd: 4, down: '', hit: '', ...inputs };
+    for (const [key, max] of Object.entries({ atk: 1000, dmg: 1000, dawn: 6, rock: 100, cmd: 5 })) {
+      if (!Number.isFinite(params[key]) || params[key] < 0 || params[key] > max) return null;
+    }
+    const down = effectShare(params.down, 30, start, end);
+    const hit = effectShare(params.hit, 10, start, end);
+    if (down === null || hit === null) return null;
+    return armorCurves.map(({ key, attack, field, rate, damage }) => {
+      let average, atEnd = null, dmg = 0, coverage = null;
+      if (attack) {
+        let sum = 0;
+        for (let t = start; t < end; t++) sum += attack(t);
+        average = sum / (end - start);
+        atEnd = attack(end);
+      } else if (damage) {
+        average = atEnd = field === 'hit' ? 6 : 0;
+        coverage = field === 'hit' ? hit : 1 - down;
+        dmg = damage * coverage;
+      } else {
+        average = rate * params[field];
+      }
+      // 兩類加成各自相加、兩類之間相乘的假設；混合型粉碎的攻擊為常數。
+      const factor = (1 + average / (100 + params.atk)) * (1 + dmg / (100 + params.dmg));
+      return { key, average, atEnd, dmg, coverage, factor };
     });
   }
 
@@ -359,65 +403,153 @@ window.BuildChecker = (() => {
     return alerts;
   }
 
-  let comparison, fromSec, toSec;
+  let comparison, fromSec, toSec, refSelect, altSelect, showAll;
+  const conditions = {
+    dawn: ['黎明＋平均層數', '6', '每層 10 秒。預設滿層示例，請填平均 0～6 層。'],
+    rock: ['岩石監視者覆蓋 %', '100', '重擊命中 7 次後提升 6 秒。預設全程生效，請填實際覆蓋 0～100。'],
+    cmd: ['指揮官平均層數', '4', '五種判定各維持 8 秒。填 0～5，預設以 4 層示例。'],
+    down: ['不穩之力失效', '', '自身被破防後停用 30 秒。填失效起點（如 5,42）或失效占比（如 25%）。空白視為未失效。'],
+    hit: ['粉碎＋觸發', '', '命中無防備後增傷 10 秒。填發動時點（如 5,32）或增傷覆蓋（如 25%）。空白視為未觸發。']
+  };
+  const acInput = key => comparison.querySelector('#ac-' + key);
+  const selectedCurve = key => showAll.checked || key === refSelect.value || key === altSelect.value;
 
   function rangeRows() {
-    return compareArmor(fromSec.valueAsNumber, toSec.valueAsNumber);
+    const inputs = {};
+    for (const key of ['atk','dmg']) {
+      const input = acInput(key);
+      inputs[key] = !input.value && !input.validity.badInput ? 0 : input.valueAsNumber;
+    }
+    for (const {key, field, rate} of armorCurves) {
+      if (!field || !selectedCurve(key)) continue;
+      const input = acInput(field);
+      inputs[field] = rate ? input.valueAsNumber : input.value;
+    }
+    return compareArmor(fromSec.valueAsNumber, toSec.valueAsNumber, inputs);
   }
 
   function renderComparison() {
-    const rows = rangeRows();
-    const status = comparison.querySelector('#ac-status');
+    const { el } = app;
+    const status = acInput('status');
     const table = comparison.querySelector('table');
+    const body = table.tBodies[0];
+    body.replaceChildren();
+    const notes = comparison.querySelector('ul');
+    notes.replaceChildren();
+    acInput('endpoint').textContent = '';
+    for (const {key,field} of armorCurves) {
+      if (field) acInput(field).parentElement.hidden = !selectedCurve(key);
+      if (selectedCurve(key)) notes.append(el('li', '', runeInfo[key].zh + '｜' + runeInfo[key].effect));
+    }
+    const atk = acInput('atk').value;
+    const dmg = acInput('dmg').value;
+    comparison.querySelector('.ac-base summary').textContent = atk || dmg
+      ? '已有加成 · 攻擊 ' + (atk || '0') + '%／傷害 ' + (dmg || '0') + '%'
+      : '已有加成（選填）';
+    const rows = rangeRows();
     table.hidden = !rows;
+    status.replaceChildren();
     if (!rows) {
-      status.textContent = '請輸入 0～3600 的整秒，結束時間要晚於開始時間。';
+      const bad = [...comparison.querySelectorAll('input')].find(i => !i.parentElement.hidden && !i.validity.valid);
+      if (bad?.closest('.ac-base')) bad.closest('.ac-base').open = true;
+      status.textContent = bad ? '請檢查「' + bad.parentElement.firstChild.textContent.trim() + '」的輸入範圍。'
+        : compareArmor(fromSec.valueAsNumber, toSec.valueAsNumber) ? '請填 0～3600 的發動秒數，或 0%～100% 的比例。' : '結束秒數須大於起點，請填 0～3600 的整秒。';
       return;
     }
-    const ref = comparison.querySelector('input:checked').value;
-    const base = rows.find(row => row.key === ref);
-    status.textContent = '攻擊力加成 · ' + (toSec.valueAsNumber - fromSec.valueAsNumber) + ' 秒平均，與' + runeInfo[ref].zh + '比較';
-    const fmt = n => (n > 0 ? '+' : '') + Number(n.toFixed(2));
-    rows.forEach(({ key, average, atEnd }, i) => {
-      const tr = table.tBodies[0].rows[i];
-      tr.querySelector('small').hidden = !state.armors.includes(key);
-      tr.cells[1].textContent = fmt(average) + '%';
-      tr.cells[2].textContent = fmt(atEnd) + '%';
-      tr.cells[3].textContent = key === ref ? '基準' : fmt(average - base.average);
-    });
+    const base = rows.find(row => row.key === refSelect.value);
+    const alt = rows.find(row => row.key === altSelect.value);
+    const fmt = n => {
+      const v = Number(n.toFixed(2));
+      return (v > 0 ? '+' : '') + v;
+    };
+    const delta = row => fmt((row.factor / base.factor - 1) * 100) + '%';
+    status.append(el('strong', '', runeInfo[base.key].zh + ' → ' + runeInfo[alt.key].zh + '　估計 ' + delta(alt)),
+      el('span', '', '平均攻擊差 ' + fmt(alt.average-base.average) + '、增傷差 ' + fmt(alt.dmg-base.dmg) + '（百分點）'));
+    const endpoints = [];
+    const visible = [base, alt];
+    if (showAll.checked) visible.push(...rows.filter(row => row !== base && row !== alt));
+    for (const row of visible) {
+      const tr = body.insertRow();
+      const th = el('th', '', runeInfo[row.key].zh);
+      th.scope = 'row';
+      if (state.armors.includes(row.key)) th.append(el('small', '', '試配中'));
+      if (row.coverage !== null) th.append(el('small', '', '有效 ' + Number((row.coverage*100).toFixed(1)) + '%'));
+      if (row === base) tr.className = 'ac-reference';
+      tr.append(th, el('td','',fmt(row.average)+'%'), el('td','',fmt(row.dmg)+'%'), el('td','',row === base ? '基準' : delta(row)));
+      if (row.atEnd !== null && row.key !== '분쇄' && row.key !== '불안정한 힘') endpoints.push(runeInfo[row.key].zh + ' ' + fmt(row.atEnd) + '%');
+    }
+    acInput('endpoint').textContent = endpoints.length ? '第 ' + toSec.value + ' 秒瞬間攻擊　' + endpoints.join('、') : '';
+    acInput('endpoint').hidden = !endpoints.length;
   }
 
   function initComparison() {
     const { el } = app;
     comparison = document.querySelector('#armor-compare');
-    fromSec = comparison.querySelector('#ac-start');
-    toSec = comparison.querySelector('#ac-end');
+    fromSec = acInput('start');
+    toSec = acInput('end');
+    refSelect = acInput('ref');
+    altSelect = acInput('alt');
+    showAll = acInput('all');
+    fromSec.required = toSec.required = true;
     const update = () => { renderComparison(); app.syncHash(); };
-    for (const [i, { key }] of armorCurves.entries()) {
-      const info = runeInfo[key];
-      const tr = comparison.querySelector('tbody').insertRow();
-      const th = el('th');
-      th.scope = 'row';
-      const label = el('label');
-      const radio = el('input');
-      radio.type = 'radio';
-      radio.name = 'armor-ref';
-      radio.value = key;
-      radio.checked = i === 0;
-      label.append(radio, info.zh);
-      th.append(label, el('small', '', '試配中'));
-      tr.append(th, el('td'), el('td'), el('td'));
-      comparison.querySelector('ul').append(el('li', '', info.zh + '｜' + info.effect));
+    for (const {key, field, rate} of armorCurves) {
+      for (const sel of [refSelect, altSelect]) sel.add(new Option(runeInfo[key].zh, key));
+      if (!field) continue;
+      const [title, value, help] = conditions[field];
+      const label = el('label', 'ac-field', title);
+      const input = el('input', 'num-input');
+      input.id = 'ac-' + field;
+      input.value = value;
+      if (rate) {
+        Object.assign(input, {type:'number', min:0, max:{dawn:6,rock:100,cmd:5}[field], required:true, step:'any', inputMode:'decimal'});
+      } else {
+        input.placeholder = '秒數或比例';
+        input.maxLength = 160;
+      }
+      label.append(input, el('span', '', help));
+      acInput('fields').append(label);
     }
+    altSelect.selectedIndex = 1;
     for (const seconds of [30, 60, 180, 300]) {
       const btn = el('button', 'tool-btn', seconds + ' 秒');
       btn.type = 'button';
       btn.onclick = () => { fromSec.value = 0; toSec.value = seconds; update(); };
       comparison.querySelector('.ac-presets').append(btn);
     }
-    comparison.oninput = update;
+    acInput('swap').onclick = () => {
+      [refSelect.value, altSelect.value] = [altSelect.value, refSelect.value];
+      update();
+    };
+    acInput('reset').onclick = () => { restoreComparison(new URLSearchParams('time=0-60&alt=주문매듭')); update(); };
+    comparison.oninput = e => {
+      if (refSelect.value === altSelect.value) {
+        const other = e.target === refSelect ? altSelect : refSelect;
+        other.selectedIndex = other.selectedIndex === 0 ? 1 : 0;
+      }
+      update();
+    };
     comparison.ontoggle = () => app.syncHash();
     renderComparison();
+  }
+
+  function restoreComparison(params) {
+    const span = /^(\d{1,4})-(\d{1,4})$/.exec(params.get('time') || '');
+    comparison.open = Boolean(span && compareArmor(+span[1], +span[2]));
+    fromSec.value = comparison.open ? +span[1] : 0;
+    toSec.value = comparison.open ? +span[2] : 60;
+    refSelect.value = params.get('ref');
+    if (!refSelect.value) refSelect.selectedIndex = 0;
+    altSelect.value = params.get('alt');
+    if (!altSelect.value || altSelect.value === refSelect.value) altSelect.selectedIndex = refSelect.selectedIndex === 0 ? 1 : 0;
+    showAll.checked = params.get('all8') === '1' || (comparison.open && !params.has('alt'));
+    for (const field of ['atk','dmg',...Object.keys(conditions)]) {
+      const input = acInput(field);
+      const fallback = conditions[field]?.[1] || '';
+      const raw = params.get(field) ?? fallback;
+      input.value = raw.length <= 160 ? raw : fallback;
+      if (!input.validity.valid || (input.type === 'text' && effectShare(input.value, 10, 0, 60) === null)) input.value = fallback;
+    }
+    comparison.querySelector('.ac-base').open = Boolean(acInput('atk').value || acInput('dmg').value);
   }
 
   function renderReport() {
@@ -767,7 +899,13 @@ window.BuildChecker = (() => {
       p.set('mode', 'builder');
       if (comparison.open && rangeRows()) {
         p.set('time', fromSec.valueAsNumber + '-' + toSec.valueAsNumber);
-        p.set('ref', comparison.querySelector('input:checked').value);
+        p.set('ref', refSelect.value);
+        p.set('alt', altSelect.value);
+        if (showAll.checked) p.set('all8', '1');
+        for (const field of ['atk','dmg',...Object.keys(conditions)]) {
+          const input = acInput(field);
+          if (!input.parentElement.hidden && input.value) p.set(field, input.value);
+        }
       }
       p.set('job', state.job);
       const build = matchedBuild();
@@ -779,12 +917,7 @@ window.BuildChecker = (() => {
       return p;
     },
     applyHashParams(params) {
-      const span = /^(\d{1,4})-(\d{1,4})$/.exec(params.get('time') || '');
-      comparison.open = Boolean(span && compareArmor(+span[1], +span[2]));
-      fromSec.value = comparison.open ? +span[1] : 0;
-      toSec.value = comparison.open ? +span[2] : 60;
-      const refIndex = armorCurves.findIndex(curve => curve.key === params.get('ref'));
-      comparison.querySelectorAll('input[type=radio]')[Math.max(0, refIndex)].checked = true;
+      restoreComparison(params);
       const job = params.get('job');
       if (job && allJobs.includes(job)) state.job = job;
       const w = params.get('w');

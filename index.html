@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2f0ea">
 <title>瑪奇 Mobile｜多功能工具站</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261213-11">
-<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261213-11">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261214-02">
+<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261214-02">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261213-11">
+<link rel="stylesheet" href="styles.css?v=20261214-02">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -21,7 +21,7 @@
     <div class="header-top">
       <div>
         <div class="title-lockup">
-          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261213-11" width="36" height="36" alt="">
+          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261214-02" width="36" height="36" alt="">
           <h1>瑪奇 Mobile｜多功能工具站</h1>
         </div>
         <p class="header-desc">免登入純功能查表站｜台北時間紫洞排程、S1／S0 符文與 21 職養成、深淵團本懶人包與物資商店試算。</p>
@@ -79,16 +79,19 @@
     <section class="purple-hole-panel" aria-label="愛麗莎紫洞後續預測與校準">
       <div class="ph-panel-head">
         <div>
-          <h2 class="ph-panel-title">愛麗莎・紫洞後續預估（＋36 小時 15 分）</h2>
+          <h2 class="ph-panel-title">紫洞預估時程 · 每 36 小時 15 分</h2>
           <p id="ph-anchor-meta" class="ph-anchor-meta"></p>
         </div>
-        <div class="ph-cal-controls">
+        <details class="ph-options">
+          <summary>調整時間</summary>
+          <div class="ph-cal-controls">
           <label class="sr-only" for="ph-anchor-input">紫洞基準開啟時間（台北時間）</label>
           <input id="ph-anchor-input" class="ph-datetime-input" type="datetime-local" aria-label="設定愛麗莎紫洞基準開啟時間">
           <button id="ph-apply-btn" class="tool-btn" type="button">套用基準</button>
           <button id="ph-now-btn" class="tool-btn is-primary" type="button">剛開洞！設為現在</button>
           <button id="ph-reset-btn" class="tool-btn" type="button">恢復預設</button>
-        </div>
+          </div>
+        </details>
       </div>
       <div id="ph-upcoming" class="ph-upcoming"></div>
     </section>
@@ -161,23 +164,43 @@
 
       <div id="builder-build" class="build-bar"></div>
       <details id="armor-compare" class="rules-collapse">
-        <summary>防具替換比較｜地鳴、咒文繩結、西沉之月</summary>
+        <summary>防具替換比較｜8 款 S1 防具</summary>
+        <div class="ac-pair">
+          <label>目前基準<select id="ac-ref" class="tool-select"></select></label>
+          <button type="button" class="tool-btn" id="ac-swap" aria-label="對調兩顆防具">⇄</button>
+          <label>想換成<select id="ac-alt" class="tool-select"></select></label>
+        </div>
         <div class="ac-controls">
           <label>從 <input id="ac-start" class="num-input" type="number" inputmode="numeric" min="0" max="3599" value="0"> 秒</label>
           <label>到 <input id="ac-end" class="num-input" type="number" inputmode="numeric" min="1" max="3600" value="60"> 秒</label>
           <div class="ac-presets"></div>
         </div>
-        <p id="ac-status" role="status"></p>
-        <table aria-label="三款防具的攻擊力加成比較">
-          <thead><tr><th scope="col">比較基準</th><th scope="col">平均</th><th scope="col">結束瞬間</th><th scope="col">平均差（百分點）</th></tr></thead>
+        <div class="ac-toolbar">
+          <label><input type="checkbox" id="ac-all"> 列出全部 8 款</label>
+          <button class="tool-btn" type="button" id="ac-reset">重設試算</button>
+        </div>
+        <div id="ac-fields"></div>
+        <details class="ac-base">
+          <summary>已有加成（選填）</summary>
+          <p>填入其他來源的同類加成，先扣掉要比較的這一格。沒有資料可留空，按 0% 試算。</p>
+          <div class="ac-controls">
+            <label>攻擊力 <input class="num-input" id="ac-atk" type="number" min="0" max="1000" step="any" inputmode="decimal" placeholder="0"> %</label>
+            <label>傷害 <input class="num-input" id="ac-dmg" type="number" min="0" max="1000" step="any" inputmode="decimal" placeholder="0"> %</label>
+          </div>
+        </details>
+        <div id="ac-status" role="status"></div>
+        <table aria-label="防具區間平均加成與相對基準估算">
+          <thead><tr><th scope="col">防具</th><th scope="col">平均攻擊</th><th scope="col">平均增傷</th><th scope="col">相對基準</th></tr></thead>
           <tbody></tbody>
         </table>
-        <p>點選符文改變基準。平均差以百分點表示。試配中的符文會標記，切換基準不會換裝。</p>
+        <p id="ac-endpoint"></p>
+        <p>同基底、均勻輸出試算，未計絕招次數及爆發時機。比較不會更動試配。</p>
         <details class="ac-notes">
-          <summary>觸發條件、基底與實測 DPS</summary>
+          <summary>查看效果與計算方式</summary>
           <ul></ul>
-          <p>以開戰為 0 秒，按整秒等權平均，不含結束瞬間。三款都按持續戰鬥計算。遇到無敵或轉場，可單獨比較能輸出的時段，重新開戰則從 0 秒算。</p>
-          <p>只比較同基底的符文攻擊加成。跨星替換另看刻印預覽的防禦與副詞條。實測 DPS 請固定對手與時間，比較總傷害 ÷ 秒數，並記下絕招次數。</p>
+          <p>開戰為 0 秒，區間平均不含結束瞬間。平均攻擊與平均增傷各用自身的既有加成稀釋，假設兩類相乘。每顆倍率＝（1＋平均攻擊 ÷（100＋已有攻擊））×（1＋平均增傷 ÷（100＋已有傷害））。相對基準＝候選倍率 ÷ 基準倍率 − 1。</p>
+          <p>層數與覆蓋請填所選時段的實測平均。可輸入多個發動秒數（如 5,32），重疊秒數只算一次。無防備占比與粉碎的增傷覆蓋不同。轉場後若重新開戰，請從 0 秒重算。</p>
+          <p>換星另看刻印預覽的防禦與副詞條。實測 DPS 請固定對手、時間與手順，比較總傷害 ÷ 秒數。</p>
         </details>
       </details>
       <div id="builder-report" class="builder-report" aria-live="polite"></div>
@@ -299,7 +322,7 @@
   <!-- ===== 主分頁 4：副本機制（深淵／團本懶人包與歷史紀錄） ===== -->
   <section id="tab-dungeons" hidden>
     <div id="dungeon-empty" class="dg-empty-callout" role="status">
-      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261213-11" width="84" height="84" alt="" aria-hidden="true">
+      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261214-02" width="84" height="84" alt="" aria-hidden="true">
       <div class="dg-empty-copy">
         <div class="dg-empty-head">
           <span class="dg-empty-status">尚未展開副本</span>
@@ -622,26 +645,26 @@
 <div id="rune-tooltip" class="rune-tooltip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="runes.js?v=20261213-11"></script>
-<script src="data/runes-s0.js?v=20261213-11"></script>
-<script src="data/class-guides.js?v=20261213-11"></script>
-<script src="data/class-builds.js?v=20261213-11"></script>
-<script src="modules/class-builds.js?v=20261213-11"></script>
-<script src="data/s1-systems.js?v=20261213-11"></script>
-<script src="data/dungeons.js?v=20261213-11"></script>
-<script src="data/schedule.js?v=20261213-11"></script>
-<script src="data/tools-catalog.js?v=20261213-11"></script>
-<script src="data/barter.js?v=20261213-11"></script>
-<script src="data/roadmap.js?v=20261213-11"></script>
-<script src="modules/build-checker.js?v=20261213-11"></script>
-<script src="modules/rune-center.js?v=20261213-11"></script>
-<script src="modules/class-guide.js?v=20261213-11"></script>
-<script src="modules/dungeon-guide.js?v=20261213-11"></script>
-<script src="modules/barter-finder.js?v=20261213-11"></script>
-<script src="modules/calculators.js?v=20261213-11"></script>
-<script src="modules/roadmap-view.js?v=20261213-11"></script>
-<script src="modules/timer-board.js?v=20261213-11"></script>
-<script src="modules/toolbox.js?v=20261213-11"></script>
+<script src="runes.js?v=20261214-02"></script>
+<script src="data/runes-s0.js?v=20261214-02"></script>
+<script src="data/class-guides.js?v=20261214-02"></script>
+<script src="data/class-builds.js?v=20261214-02"></script>
+<script src="modules/class-builds.js?v=20261214-02"></script>
+<script src="data/s1-systems.js?v=20261214-02"></script>
+<script src="data/dungeons.js?v=20261214-02"></script>
+<script src="data/schedule.js?v=20261214-02"></script>
+<script src="data/tools-catalog.js?v=20261214-02"></script>
+<script src="data/barter.js?v=20261214-02"></script>
+<script src="data/roadmap.js?v=20261214-02"></script>
+<script src="modules/build-checker.js?v=20261214-02"></script>
+<script src="modules/rune-center.js?v=20261214-02"></script>
+<script src="modules/class-guide.js?v=20261214-02"></script>
+<script src="modules/dungeon-guide.js?v=20261214-02"></script>
+<script src="modules/barter-finder.js?v=20261214-02"></script>
+<script src="modules/calculators.js?v=20261214-02"></script>
+<script src="modules/roadmap-view.js?v=20261214-02"></script>
+<script src="modules/timer-board.js?v=20261214-02"></script>
+<script src="modules/toolbox.js?v=20261214-02"></script>
 <script>
 (() => {
   const tabSections = {

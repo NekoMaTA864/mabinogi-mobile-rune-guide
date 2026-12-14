@@ -1,4 +1,4 @@
-// 模組 2：台灣時間（UTC+8）即時排程與紫洞（愛麗沙）倒數儀表板
+// 模組 2：台灣時間（UTC+8）即時排程與紫洞（愛麗莎）倒數儀表板
 window.TimerBoard = (() => {
   const DAY_NAMES = ['星期日', '星期一', '星期二', '星期三', '星期四', '星期五', '星期六'];
   const SHORT_DAYS = ['日', '一', '二', '三', '四', '五', '六'];
@@ -103,24 +103,12 @@ window.TimerBoard = (() => {
     renderTick();
   }
 
-  function maintenanceCheckpoint(ms) {
-    const ph = SCHEDULE_CONFIG.purpleHole;
-    const local = getTaipeiParts(ms);
-    const daysSinceMaintenance = (local.day - ph.maintenanceDay + 7) % 7;
-    const checkpoint = taipeiToUtcMs(local.year, local.month,
-      local.date - daysSinceMaintenance, ph.maintenanceReminderHour);
-    return checkpoint > ms ? checkpoint - 7 * 24 * 60 * 60 * 1000 : checkpoint;
-  }
-
-  // 計算紫洞（愛麗沙）目前狀態與接下來 3 場開啟時刻
+  // 計算紫洞（愛麗莎）目前狀態與接下來 3 場開啟時刻
   function computePurpleHole(nowMs) {
     const ph = SCHEDULE_CONFIG.purpleHole;
     const cycleMs = ph.cycleMins * 60 * 1000;
     const durMs = ph.durationMins * 60 * 1000;
     const preMs = ph.preAlertMins * 60 * 1000;
-    const anchorCheckpoint = maintenanceCheckpoint(phAnchorMs);
-    const needsCalibration = maintenanceCheckpoint(nowMs) > anchorCheckpoint;
-
     // 找出小於等於 nowMs 的最近一次開啟時間 prevStart
     const k = Math.floor((nowMs - phAnchorMs) / cycleMs);
     const prevStart = phAnchorMs + k * cycleMs;
@@ -132,12 +120,12 @@ window.TimerBoard = (() => {
     if (nowMs >= prevStart && nowMs < prevEnd) {
       card = {
         label: `紫洞（${ph.serverLabel}）`,
-        status: '開啟中（15分）',
+        status: '預估開啟中',
         active: true,
         isPurple: true,
         isPreAlert: false,
         value: formatDuration(prevEnd - nowMs),
-        detail: `本場於 ${formatTaipeiShort(prevStart)} 開啟，距離入口關閉剩餘時間（可壓秒進場）。`
+        detail: `預估於 ${formatTaipeiShort(prevStart)} 開啟，倒數至關閉。`
       };
       upcoming = [nextStart, nextStart + cycleMs, nextStart + cycleMs * 2];
     } else {
@@ -145,34 +133,22 @@ window.TimerBoard = (() => {
       const isPreAlert = remain <= preMs;
       card = {
         label: `紫洞（${ph.serverLabel}）`,
-        status: isPreAlert ? '1 小時內預告' : `下場 ${formatTaipeiShort(nextStart)}`,
+        status: isPreAlert ? '1 小時內預告' : `預估 ${formatTaipeiShort(nextStart)}`,
         active: false,
         isPurple: true,
         isPreAlert,
         value: formatDuration(remain),
         detail: isPreAlert
           ? `預計 ${formatTaipeiShort(nextStart)} 開啟，每次存在 15 分鐘。`
-          : `週期 36 小時 15 分（存在 15 分鐘，不扣藍／紅洞次數）；停機維護後可於下方校準。`
+          : `開放 15 分鐘，不扣藍／紅洞次數。`
       };
       upcoming = [nextStart, nextStart + cycleMs, nextStart + cycleMs * 2];
-    }
-
-    const crossesMaintenance = upcoming.map(ts => maintenanceCheckpoint(ts) > anchorCheckpoint);
-    if (needsCalibration || (!card.active && crossesMaintenance[0])) {
-      card.status = needsCalibration ? '維護後待校準' : '下場跨維護';
-      card.active = false;
-      card.isPreAlert = false;
-      card.isNeedsCal = true;
-      card.value = '待校準';
-      card.detail = '週三 06:00 為提醒節點。請等維護後實際開洞，再於下方校準。';
     }
 
     return {
       card,
       upcoming,
-      needsCalibration,
-      crossesMaintenance,
-      slotKey: `${phAnchorMs}_${upcoming[0]}_${needsCalibration}`
+      slotKey: `${phAnchorMs}_${upcoming[0]}`
     };
   }
 
@@ -185,7 +161,7 @@ window.TimerBoard = (() => {
     const gameDayIndex = gameD.getUTCDay();
     const gameDateStr = `${gameD.getUTCFullYear()}/${pad(gameD.getUTCMonth() + 1)}/${pad(gameD.getUTCDate())}（${DAY_NAMES[gameDayIndex]}）`;
 
-    // 1. 紫洞（愛麗沙）倒數推算
+    // 1. 紫洞（愛麗莎）倒數推算
     const phState = computePurpleHole(nowMs);
 
     // 2. 野外首領（每日 12:00 / 18:00 / 20:00 / 22:00，開打前 10 分可預入、持續 30 分）
@@ -276,33 +252,17 @@ window.TimerBoard = (() => {
     const ph = SCHEDULE_CONFIG.purpleHole;
 
     phAnchorMetaEl.textContent = phIsCustom
-      ? `目前基準（自訂校準・${ph.serverLabel}）：${formatTaipeiFull(phAnchorMs)}`
-      : `目前基準（內建預設・${ph.serverLabel}）：${formatTaipeiFull(phAnchorMs)} · ${ph.defaultAnchorNote}`;
-    if (phState.needsCalibration) {
-      phAnchorMetaEl.textContent += '｜已跨過週三例行維護提醒時間，請用維護後的實測開啟時間校準。';
-    }
-    phAnchorMetaEl.classList.toggle('is-maint-warn', phState.needsCalibration);
-
+      ? `自訂基準 · ${formatTaipeiFull(phAnchorMs)}`
+      : ph.defaultAnchorNote;
     phUpcomingEl.replaceChildren();
-    if (phState.needsCalibration) {
-      const jump = el('button', 'tool-btn', '前往即時回報站查開洞時間 ↓');
-      jump.type = 'button';
-      jump.onclick = () => document.querySelector('#blackhole-links')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-      phUpcomingEl.append(el('strong', 'ph-slot-time', '待校準 · 暫停預告'), jump);
-      return;
-    }
     phState.upcoming.forEach((ts, idx) => {
-      const crosses = phState.crossesMaintenance[idx];
-      const item = el('div', crosses ? 'ph-slot is-maint-warn' : 'ph-slot');
+      const item = el('div', 'ph-slot');
       const label = idx === 0 ? '下一場' : `第 ${idx + 1} 場`;
       const idxWrap = el('span', 'ph-slot-head');
       idxWrap.append(el('span', 'ph-slot-idx', label));
-      if (crosses) {
-        idxWrap.append(el('span', 'ph-warn-badge', '跨維護'));
-      }
       item.append(
         idxWrap,
-        el('strong', 'ph-slot-time', crosses ? '待校準' : formatTaipeiShort(ts))
+        el('strong', 'ph-slot-time', formatTaipeiShort(ts))
       );
       phUpcomingEl.append(item);
     });
@@ -341,7 +301,6 @@ window.TimerBoard = (() => {
     for (const c of state.cards) {
       let cls = 'timer-card';
       if (c.isPurple) cls += ' is-purple-hole';
-      if (c.isNeedsCal) cls += ' is-needs-cal';
       else if (c.active) cls += ' is-active-event';
       else if (c.isPreAlert) cls += ' is-pre-alert';
 

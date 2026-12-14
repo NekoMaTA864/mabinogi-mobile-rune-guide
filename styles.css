@@ -1641,17 +1641,6 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   border-color: var(--live-border);
 }
 .timer-card.is-active-event .timer-label { color: var(--live-text); }
-.timer-card.is-needs-cal {
-  background: var(--defect-bg);
-  border-color: var(--defect-border);
-  border-left: 4px solid var(--defect-border);
-}
-.timer-card.is-needs-cal .timer-label,
-.timer-card.is-needs-cal .timer-value { color: var(--defect-text); }
-.timer-card.is-needs-cal .timer-status {
-  background: var(--defect-border);
-  color: #fff;
-}
 .timer-card-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .timer-label { font-size: 14px; font-weight: 700; color: var(--muted); }
 .timer-status {
@@ -1711,11 +1700,9 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   color: var(--muted);
   font-variant-numeric: tabular-nums;
 }
-.ph-anchor-meta.is-maint-warn {
-  color: var(--defect-text);
-  font-weight: 700;
-}
+.ph-options summary { cursor: pointer; color: var(--accent); font-size: 14px; }
 .ph-cal-controls {
+  margin-top: 8px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
@@ -1746,27 +1733,11 @@ article.panel-box { padding: clamp(16px, 2.8vw, 26px); }
   justify-content: space-between;
   gap: 6px 8px;
 }
-.ph-slot.is-maint-warn {
-  background: var(--defect-bg);
-  border-color: var(--defect-border);
-  border-left: 3px solid var(--defect-border);
-}
 .ph-slot-head {
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 5px;
-}
-.ph-warn-badge {
-  display: inline-block;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1.25;
-  padding: 1px 6px;
-  border-radius: 4px;
-  background: var(--defect-border);
-  color: #fff;
-  white-space: nowrap;
 }
 .ph-slot-idx {
   font-size: 12px;
@@ -3360,15 +3331,30 @@ body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img {
 #armor-compare table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
 #armor-compare :is(th,td) { text-align: right; padding: 8px 5px; border-bottom: 1px solid var(--border-soft); }
 #armor-compare th:first-child { text-align: left; }
-#armor-compare tr:has(:checked) { background: var(--accent-soft); }
-#armor-compare label { cursor: pointer; white-space: nowrap; }
-#armor-compare small { margin-left: 6px; color: var(--accent); }
+.ac-pair { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); gap: 8px; align-items: end; max-width: 640px; margin: 12px 0; }
+.ac-pair label { color: var(--muted); font-size: 13px; }
+.ac-pair select { display: block; width: 100%; min-width: 0; margin-top: 4px; }
+.ac-pair :is(select,button) { height: 42px; font-size: 15px; }
+.ac-toolbar { display: flex; align-items: center; justify-content: space-between; margin: 12px 0; }
+#ac-fields { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%,310px),1fr)); gap: 8px; }
+.ac-field:not([hidden]) { display: grid; grid-template-columns: 1fr auto; gap: 4px; align-items: center; background: var(--surface-sub); border-radius: 8px; padding: 10px; font-weight: 600; }
+.ac-field span { grid-column: 1/-1; font-weight: 400; color: var(--muted); font-size: 13px; }
+.ac-field .num-input { width: 116px; font-size: 16px; padding-inline: 4px; }
+.ac-base { margin: 10px 0; }
+#ac-status { padding: 10px; background: var(--accent-soft); color: var(--accent); border-radius: 8px; margin: 12px 0; }
+#ac-status span { display:block; color:var(--text); font-size: 13px; }
+#armor-compare .ac-reference { background: var(--surface-sub); }
+#armor-compare label { cursor: pointer; }
+#armor-compare small { display: block; font-weight: 400; color: var(--accent); }
+#armor-compare td { white-space: nowrap; }
 #armor-compare p { color: var(--muted); margin: 10px 0; font-size: 13px; }
 .ac-notes ul { padding-left: 1.3em; }
 @media (max-width: 560px) {
   #armor-compare { font-size: 13px; padding-inline: 8px; }
   #armor-compare :is(th,td) { padding: 9px 2px; }
-  #armor-compare small:not([hidden]) { display: block; margin-left: 20px; }
+  .ac-pair { gap: 4px; }
+  #ac-swap { min-width: 40px; }
+  .ac-pair :is(select,button) { padding-inline: 5px; min-height: 44px; }
   .ac-presets { gap: 4px; }
-  .ac-presets button { padding: 7px; }
+  .ac-presets button { padding: 7px; min-height: 40px; }
 }
