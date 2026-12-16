@@ -215,6 +215,12 @@ const S1_MASTER_BADGE_NOTES = {
     use: "優先確認護盾觸發條件與保護對象，再評估團本承傷的差異。",
     source: { label: "韓文 Wiki｜治癒師被動與大師徽章", url: "https://wiki.kanotype.net/ko/%ED%9E%90%EB%9F%AC(%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0_%EB%AA%A8%EB%B0%94%EC%9D%BC)" }
   },
+  "魔法師": {
+    status: "台服 12/16 更新確認",
+    effect: "「彈幕魔法組合」大師徽章於 12/16 平衡後，套用時技能傷害大幅調升 200%。",
+    use: "魔法師達 Lv.65 後建議優先於艾明馬夏艾頓處兌換，直接拉高既有三元素循環輸出。",
+    source: { label: "台服 12/16 更新日誌（巴哈彙整）", url: "https://forum.gamer.com.tw/B.php?bsn=32564" }
+  },
   "暗黑術士": {
     status: "台服 12/16 已實裝・Lv.65 數值待實機補齊",
     effect: "韓服資料記載強化被動「渴望 → 渴望+」，每次施放儀式技能後 6 秒內「活體暗影」傷害增加 50%。",
