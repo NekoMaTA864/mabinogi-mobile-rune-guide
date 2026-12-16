@@ -214,5 +214,11 @@ const S1_MASTER_BADGE_NOTES = {
     effect: "韓服資料記載強化自動護盾被動（오토 실드 → 오토 실드+）。",
     use: "優先確認護盾觸發條件與保護對象，再評估團本承傷的差異。",
     source: { label: "韓文 Wiki｜治癒師被動與大師徽章", url: "https://wiki.kanotype.net/ko/%ED%9E%90%EB%9F%AC(%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0_%EB%AA%A8%EB%B0%94%EC%9D%BC)" }
+  },
+  "暗黑術士": {
+    status: "台服 12/16 已實裝・Lv.65 數值待實機補齊",
+    effect: "韓服資料記載強化被動「渴望 → 渴望+」，每次施放儀式技能後 6 秒內「活體暗影」傷害增加 50%。",
+    use: "轉職後優先留存精靈的痕跡衝職業 Lv.65；台服正式名稱與倍率待達標後補齊實機數值。",
+    source: { label: "韓服官方｜10/16 暗黑術士實裝公告", url: "https://mabinogimobile.nexon.com/News/Update/3181933" }
   }
 };
