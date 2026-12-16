@@ -222,9 +222,9 @@ const S1_MASTER_BADGE_NOTES = {
     source: { label: "台服 12/16 更新日誌（巴哈彙整）", url: "https://forum.gamer.com.tw/B.php?bsn=32564" }
   },
   "暗黑術士": {
-    status: "台服 12/16 已實裝・Lv.65 數值待實機補齊",
-    effect: "韓服資料記載強化被動「渴望 → 渴望+」，每次施放儀式技能後 6 秒內「活體暗影」傷害增加 50%。",
-    use: "轉職後優先留存精靈的痕跡衝職業 Lv.65；台服正式名稱與倍率待達標後補齊實機數值。",
-    source: { label: "韓服官方｜10/16 暗黑術士實裝公告", url: "https://mabinogimobile.nexon.com/News/Update/3181933" }
+    status: "台服 12/16 實機確認",
+    effect: "台服實機確認強化被動「渴望 → 渴望+」：使用「混沌的祭禮」時，「活著的影子」的攻擊力短暫大幅增加（韓服數值參考：6 秒內 +50%）。",
+    use: "需 5 枚職業大師勳章兌換；轉職後優先留存精靈的痕跡衝職業 Lv.65 並配戴（配戴時職等達 20 即可解鎖絕招）。",
+    source: { label: "台服 12/16 實機徽章商店＋韓服實裝公告", url: "https://mabinogimobile.nexon.com/News/Update/3181933" }
   }
 };
