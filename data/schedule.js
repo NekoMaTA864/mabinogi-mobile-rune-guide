@@ -1,6 +1,6 @@
 // 台服《瑪奇 Mobile》固定排程與紫洞週期資料（台灣時間 UTC+8）
 // 紫洞（通往深淵的黑色坑洞）：每次存在 15 分鐘、結束後 36 小時再生（循環週期 36 小時 15 分鐘）。
-// 2026/12/14 對照 https://erinn.tw/holes/abyss 公開時程，精度至分鐘。
+// 2026/12/19 台服地圖截圖，14:21 顯示 43 分後登場，取分鐘估算。
 
 const SCHEDULE_CONFIG = {
   resetHour: 6, // 每日 06:00 台灣時間切換遊戲日（供週幾地下城判斷）
@@ -12,8 +12,8 @@ const SCHEDULE_CONFIG = {
 
   purpleHole: {
     serverLabel: "愛麗莎",
-    defaultAnchorIso: "2026-12-13T04:14:00+08:00",
-    defaultAnchorNote: "依愛爾琳網 12/13 04:14 紀錄推算 · 台北時間",
+    defaultAnchorIso: "2026-12-19T15:04:00+08:00",
+    defaultAnchorNote: "依 12/19 遊戲預告推估 15:04 開啟 · 台北時間",
     cycleMins: 36 * 60 + 15, // 36 小時 15 分鐘（2175 分）
     durationMins: 15, // 出現後持續 15 分鐘
     preAlertMins: 60 // 出現前 1 小時狩獵場廣播預告
