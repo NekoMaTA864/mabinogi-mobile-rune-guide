@@ -628,7 +628,7 @@ window.RuneCenter = (() => {
     panel.append(foot);
   }
 
-  function setSubMode(mode, updateHash = true) {
+  function setSubMode(mode, updateHash = true, keepJob = false) {
     const previous = currentSubMode;
     currentSubMode = mode;
     hideTooltip(true);
@@ -643,7 +643,7 @@ window.RuneCenter = (() => {
     if (mode === 'guide') renderRunewords();
     if (mode === 'builder' && window.BuildChecker) {
       // 從圖鑑加入飾品時，試配已切到該職業，不能用先前瀏覽的職業蓋回去。
-      if (currentJob && previous === 'jobs') BuildChecker.setJob(currentJob);
+      if (!keepJob && currentJob && previous === 'jobs') BuildChecker.setJob(currentJob);
       if (BuildChecker.syncStageUI) BuildChecker.syncStageUI();
     }
     if (updateHash) app.syncHash();
@@ -829,6 +829,7 @@ window.RuneCenter = (() => {
       const usage = ds.usage[key];
       const aliases = currentSeason === 's1' ? (safeAliases[key] || []) : [];
       const card = el('article', 'rune-card');
+      card.dataset.title=info.zh;
 
       const head = el('div', 'rc-head');
       head.append(el('h3', 'rc-title', info.zh));

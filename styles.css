@@ -6,6 +6,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+#tool-grid article:focus, #catalog-grid article:focus, #goal-panel:focus {outline:2px solid var(--accent);outline-offset:3px}
+.goal-next p {font-size:14px;line-height:1.65;margin:6px 0}
 .gt-actions {display:flex;align-items:center;gap:8px}
 #site-search {width:min(92vw,560px);max-height:76dvh;color:var(--text);background:var(--surface,#fff);border:1px solid var(--border);border-radius:14px}
 #site-search::backdrop {background:#07122180}

@@ -58,10 +58,12 @@ const GrowthTools = (() => {
   function stones(total,keep,chance) {
     if(total===null || keep===null || keep>total) return '預留數量不能超過持有量，請填入兩項。';
     const n=total-keep, count=Math.floor(n/10);
+    const pct=count && chance ? -Math.expm1(count*Math.log1p(-chance/100))*100 : 0;
+    const hit=chance<100 && pct>=99.995 ? '超過 99.99%（仍可能落空）' : pct.toFixed(2)+'%';
     const box=(name,cost)=>name+'　'+Math.floor(n/cost)+' 箱，餘 '+n%cost+' 顆，距下一箱差 '+(cost-n%cost)+' 顆';
     return ['可花 '+n+' 顆，以下方案擇一（餘額不含預留）',box('防具 600',600),box('武器或飾品 900',900),
       '許願壺 10　'+count+' 壺，餘 '+n%10+' 顆',chance===null?'未填假設值，不估命中機率。':
-      '自訂情境下至少命中一次 '+((1-(1-chance/100)**count)*100).toFixed(2)+'%'].join('\n');
+      '自訂情境下至少命中一次 '+hit].join('\n');
   }
   function materials() {
     const output=document.getElementById('gt-materials');

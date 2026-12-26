@@ -720,29 +720,34 @@ window.BuildChecker = (() => {
   let previews=new Map(), fileToken=0;
   function loadPreview(doc) {
     if(doc?.schemaVersion!==2 || !doc.characters || Array.isArray(doc.characters)) throw Error();
-    const chars=new Map(), clean=s=>s.trim().replaceAll('＋','+');
+    const chars=new Map(), clean=s=>s.trim().replaceAll('＋','+').replace(/^兇星\+$/,'凶星+');
     const entries=Object.entries(runeInfo);
     const slots=['101','111','108','109','110','102','104','103','106','107'];
     for (const [id,c] of Object.entries(doc.characters)) {
       if(!/^C0[1-6]$/.test(id) || c?.charId!==id || !allJobs.includes(c.currentJob)) continue;
       const eq=c.sections?.equipment, mem=c.sections?.runeMemory;
       if(!['OK','PARTIAL'].includes(eq?.status) || eq.fallbackUsed!==false || !eq.data?.slots || !Number.isFinite(Date.parse(eq.observedAt))) continue;
-      const resolve=(r,slot)=>{
+      const resolve=(r,slot,worn=true)=>{
         if(r?.stars!==8 || typeof r.name!=='string' || r.name.length>80) return '';
-        const hits=entries.filter(([,v])=>(!slot || v.slot===slot) && (!v.job || v.job===c.currentJob) &&
+        const hits=entries.filter(([,v])=>v.slot===slot && (!worn || !v.job || v.job===c.currentJob) &&
           v.status==='台服正式名' && clean(v.zh)===clean(r.name));
         return hits.length===1 ? hits[0][0] : '';
       };
       const keys=slots.map((s,i)=>resolve(eq.data.slots[s]?.appliedRune,i===0?'武器':i===1?'徽章':i<5?'飾品':'防具'));
       if(!keys.some(Boolean)) continue;
       const collected=mem?.status==='OK' && mem.fallbackUsed===false && Number.isFinite(Date.parse(mem.observedAt)) ? mem.data?.collectedByCategory : null;
-      const rows=collected?Object.values(collected).flat():[];
-      if(rows.length>600) throw Error();
-      const items=rows.map(r=>resolve(r)).filter(Boolean).map(key=>({key,kind:'memory'}));
+      // The memory library spans jobs. Only equipped gear is scoped to currentJob.
+      const rows=[];
+      for(const [group,list] of Object.entries(collected||{})){
+        if(!Array.isArray(list) || rows.length+list.length>600) throw Error();
+        const slot=group.replace(/符文$/,'');
+        for(const r of list) rows.push(resolve(r,slot,false));
+      }
+      const items=rows.filter(Boolean).map(key=>({key,kind:'memory'}));
       const date=s=>new Date(s).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'});
       chars.set(id,{job:c.currentJob,weapon:keys[0],emblem:keys[1],accessories:keys.slice(2,5),armors:keys.slice(5),items,
         note:id+' · '+c.currentJob+' ｜ 裝備 '+date(eq.observedAt)+'（辨識 '+keys.filter(Boolean).length+'/10）　'+
-          (collected?'記憶 '+date(mem.observedAt)+'（辨識 '+items.length+'）':'記憶未完整同步，略過')+'。僅比較效果，基底與備用實體裝未知。'});
+          (collected?'記憶 '+date(mem.observedAt)+'（跨職辨識 '+items.length+'/'+rows.length+'）':'記憶未完整同步，略過')+'。僅比較效果，基底與備用實體裝未知。'});
     }
     if(!chars.size) throw Error();
     return chars;
@@ -797,7 +802,7 @@ window.BuildChecker = (() => {
     const active=new Set((transfer?source.armors:keys(source)).filter(Boolean));
     const items=source.items||reserve.save().items;
     const list=el('div','goal-list');
-    const counts=[0,0,0,0];
+    const counts=[0,0,0,0], candidates=[], missingAcc=[];
     const names=[source===state?'試配已有':'快照已套用','庫存候選','未登記','待核對'];
     for(const [i,k] of keys(targetGear(job,build)).entries()) {
       const info=runeInfo[k], row=el('div','goal-row');
@@ -805,16 +810,31 @@ window.BuildChecker = (() => {
       const held=items.filter(x=>x.key===k && (!transfer || x.kind==='memory' || slotType==='防具'));
       const status=!info?3:active.has(k)?0:held.length?1:2;
       counts[status]++;
+      if(status===1) candidates.push({k,slotType});
+      if(i>=2 && i<5 && status===2 && info.status==='台服正式名') missingAcc.push(info.zh);
       const slot=i===0?'武器':i===1?'徽章':i<5?'飾品':'防具';
       const hint=held.some(x=>x.kind==='physical')?'實體':'記憶';
       row.append(el('span','',slot),el('strong','',(info?.zh||'尚無預設')+(info && info.status!=='台服正式名'?' · 前瞻':'')),
         el('span','',status===1?hint+'候選':names[status]));
       list.append(row);
     }
+    const next=el('div','goal-next');
+    if(candidates.length){
+      const locked=({k})=>(AWAKEN_ARMORS.has(k) || k==='눈 먼 예언자') &&
+        (transfer || !AWAKEN_EMBLEMS.has(source.emblem));
+      const ready=candidates.filter(x=>!locked(x));
+      const first=ready.find(x=>x.slotType==='飾品')||ready[0];
+      if(first) next.append(el('p','', '先核對「'+runeInfo[first.k].zh+'」'+
+        (first.slotType==='飾品'?'，確認流派改招與特化後再換。':'，先確認可用基底與觸發條件。')));
+      if(ready.length!==candidates.length) next.append(el('p','','覺醒聯動待確認。先核對目標職業的徽章，再評估盲眼縮時或防具翻倍。'));
+    }
+    if(missingAcc.length) next.append(el('p','','流派飾品待查　'+missingAcc.join('、')+'。先查背包和記憶庫，再決定是否兌換。'));
+    if(build.preview) next.append(el('p','','前瞻配裝僅供規劃，先保留未開放部位的兌換資源。'));
+    if(counts[0]===10) next.append(el('p','','十槽符合這套參考配置，接著核對特化與實戰觸發條件。'));
     const summary=el('div','gt-output goal-summary');
     summary.append(el('strong','',job+' · '+build.label));
     counts.forEach((v,i)=>summary.append(el('span','',names[i]+' '+v)));
-    result.replaceChildren(...(transfer?[el('p','note-text',source.job+' → '+job+'　僅防具按原裝沿用。其他部位請另備目標職裝備，記憶候選須確認可刻印。'+(build.preview?'韓服前瞻，台服實裝前請保留資源。':''))]:[]),...(source.note?[el('p','note-text',source.note)]:[]),summary,list,
+    result.replaceChildren(...(transfer?[el('p','note-text',source.job+' → '+job+'　僅防具按原裝沿用。其他部位請另備目標職裝備，記憶候選須確認可刻印。')]:[]),...(source.note?[el('p','note-text',source.note)]:[]),summary,next,list,
       el('p','note-text','特化參考　'+build.combos.join(' ／ ')+'。未登記不代表未持有，換裝前請在試配檢查聯動與衝突。'));
   }
 

@@ -73,6 +73,7 @@ window.Toolbox = (() => {
     const frag = document.createDocumentFragment();
     for (const t of list) {
       const card = el('article', 'tool-directory-row');
+      card.dataset.entry=t.id;
       const head = el('div', 'tool-directory-name');
       const openA = el('a', '', `${t.name} ↗`);
       openA.href = t.url;
