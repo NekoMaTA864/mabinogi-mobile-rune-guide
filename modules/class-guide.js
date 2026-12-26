@@ -160,7 +160,8 @@ window.ClassGuide = (() => {
         }
         details.append(costs);
       }
-      details.append(makeSourceLinks(system.sources));
+      if (system.sources.length) details.append(makeSourceLinks(system.sources));
+      if (key === 'linkWeapon') GrowthTools.weapon(article);
       article.append(details);
       if (key === 'mastery' && typeof S1_MASTER_BADGE_NOTES !== 'undefined') {
         const entries = Object.entries(S1_MASTER_BADGE_NOTES);

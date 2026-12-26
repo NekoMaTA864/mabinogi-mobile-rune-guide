@@ -86,7 +86,7 @@ window.BuildChecker = (() => {
       'div',
       'stage-hint',
       st === 'early'
-        ? '「套用該職 T0 預設」與吻合度對照台服 11/25 開季已實裝符文（不含未開放團本防具）。'
+        ? '「套用該職 T0 預設」與吻合度對照台服 12/16 圖鑑收錄符文（不含未開放團本防具）。'
         : '「套用該職 T0 預設」與吻合度對照韓服 S1 季末定裝（含後續塔巴勒塔斯團本唯一防具）。'
     );
     builderStageBar.append(sw, hint);
@@ -107,18 +107,19 @@ window.BuildChecker = (() => {
     return res;
   }
 
-  function fillRecommendedT0() {
-    const wTiers = extractTierKeys(state.job, 0);
-    const eTiers = extractTierKeys(state.job, 1);
-    const aTiers = extractTierKeys(state.job, 2);
+  function targetGear(job, build) {
+    const target = {};
+    const wTiers = extractTierKeys(job, 0);
+    const eTiers = extractTierKeys(job, 1);
+    const aTiers = extractTierKeys(job, 2);
 
-    state.weapon = wTiers[0][0] || wTiers[1][0] || '';
-    state.emblem = eTiers[0][0] || eTiers[1][0] || '';
+    target.weapon = wTiers[0][0] || wTiers[1][0] || '';
+    target.emblem = eTiers[0][0] || eTiers[1][0] || '';
 
-    state.accessories = [...ClassBuilds.get(state.job, getS1Stage()).keys];
+    target.accessories = [...build.keys];
 
     // 防具優先填滿 5 格，自動避開團本唯一雙裝衝突；開季模式對台服實裝職亦避開未實裝防具
-    const isEarlyTwJob = getS1Stage() === 'early' && state.job !== '騎士' && state.job !== '暗黑術士';
+    const isEarlyTwJob = getS1Stage() === 'early' && job !== '騎士';
     const armPool = [...aTiers[0], ...aTiers[1], ...aTiers[2]];
     const armPicked = [];
     let hasRaidUnique = false;
@@ -132,11 +133,16 @@ window.BuildChecker = (() => {
       armPicked.push(k);
       if (armPicked.length === 5) break;
     }
-    state.armors = [
+    target.armors = [
       armPicked[0] || '', armPicked[1] || '', armPicked[2] || '',
       armPicked[3] || '', armPicked[4] || ''
     ];
 
+    return target;
+  }
+
+  function fillRecommendedT0() {
+    Object.assign(state,targetGear(state.job,ClassBuilds.get(state.job,getS1Stage())));
     render();
     app.syncHash();
     app.showToast(`已帶入「${state.job}」${getStageLabel()} 建議參考配裝`);
@@ -711,7 +717,109 @@ window.BuildChecker = (() => {
     comparison.querySelector('.ac-base').open = Boolean(acInput('atk').value || acInput('dmg').value);
   }
 
+  let previews=new Map(), fileToken=0;
+  function loadPreview(doc) {
+    if(doc?.schemaVersion!==2 || !doc.characters || Array.isArray(doc.characters)) throw Error();
+    const chars=new Map(), clean=s=>s.trim().replaceAll('＋','+');
+    const entries=Object.entries(runeInfo);
+    const slots=['101','111','108','109','110','102','104','103','106','107'];
+    for (const [id,c] of Object.entries(doc.characters)) {
+      if(!/^C0[1-6]$/.test(id) || c?.charId!==id || !allJobs.includes(c.currentJob)) continue;
+      const eq=c.sections?.equipment, mem=c.sections?.runeMemory;
+      if(!['OK','PARTIAL'].includes(eq?.status) || eq.fallbackUsed!==false || !eq.data?.slots || !Number.isFinite(Date.parse(eq.observedAt))) continue;
+      const resolve=(r,slot)=>{
+        if(r?.stars!==8 || typeof r.name!=='string' || r.name.length>80) return '';
+        const hits=entries.filter(([,v])=>(!slot || v.slot===slot) && (!v.job || v.job===c.currentJob) &&
+          v.status==='台服正式名' && clean(v.zh)===clean(r.name));
+        return hits.length===1 ? hits[0][0] : '';
+      };
+      const keys=slots.map((s,i)=>resolve(eq.data.slots[s]?.appliedRune,i===0?'武器':i===1?'徽章':i<5?'飾品':'防具'));
+      if(!keys.some(Boolean)) continue;
+      const collected=mem?.status==='OK' && mem.fallbackUsed===false && Number.isFinite(Date.parse(mem.observedAt)) ? mem.data?.collectedByCategory : null;
+      const rows=collected?Object.values(collected).flat():[];
+      if(rows.length>600) throw Error();
+      const items=rows.map(r=>resolve(r)).filter(Boolean).map(key=>({key,kind:'memory'}));
+      const date=s=>new Date(s).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'});
+      chars.set(id,{job:c.currentJob,weapon:keys[0],emblem:keys[1],accessories:keys.slice(2,5),armors:keys.slice(5),items,
+        note:id+' · '+c.currentJob+' ｜ 裝備 '+date(eq.observedAt)+'（辨識 '+keys.filter(Boolean).length+'/10）　'+
+          (collected?'記憶 '+date(mem.observedAt)+'（辨識 '+items.length+'）':'記憶未完整同步，略過')+'。僅比較效果，基底與備用實體裝未知。'});
+    }
+    if(!chars.size) throw Error();
+    return chars;
+  }
+  function initPreview() {
+    const file=document.querySelector('#goal-file'), from=document.querySelector('#goal-from'), status=document.querySelector('#goal-status');
+    const clear=()=>{
+      ++fileToken;
+      previews.clear();
+      file.value='';
+      status.textContent='';
+      from.replaceChildren(new Option('目前試配',''));
+      renderGoal();
+    };
+    document.querySelector('#goal-clear').onclick=clear;
+    const goalJob=document.querySelector('#goal-job');
+    for(const job of allJobs) goalJob.add(new Option(job==='騎士'?'騎士（韓服前瞻）':job,job));
+    goalJob.onchange=renderGoal;
+    from.onchange=renderGoal;
+    file.onchange=async()=>{
+      const f=file.files[0];
+      if(!f) return;
+      clear();
+      const token=fileToken;
+      try {
+        if(f.size>4*1024*1024) throw Error();
+        const text=await f.text();
+        if(token!==fileToken) return;
+        previews=loadPreview(JSON.parse(text));
+        for(const [id,c] of previews) from.add(new Option(id+' · '+c.job,id));
+        from.selectedIndex=1;
+        status.textContent='可預覽 '+previews.size+' 位角色。僅此頁暫存，沒有更新試配、網址或存檔。';
+        renderGoal();
+      } catch {
+        if(token===fileToken) status.textContent='未載入。請確認為 4 MB 內的第 2 版事實 JSON，且有可辨識的八星裝備。';
+      }
+    };
+  }
+
+  function renderGoal() {
+    const panel=document.querySelector('#goal-panel');
+    if (!panel?.open) return;
+    const {el}=app, select=document.querySelector('#goal-route'), result=document.querySelector('#goal-result');
+    const source=previews.get(document.querySelector('#goal-from').value)||state, job=document.querySelector('#goal-job').value||source.job;
+    const choices=ClassBuilds.list(job,getS1Stage());
+    const prior=select.dataset.job===job ? select.value : ClassBuilds.matching(job,getS1Stage(),source.accessories)?.id;
+    select.dataset.job=job;
+    select.replaceChildren(...choices.map(b=>new Option(b.label,b.id,false,b.id===prior)));
+    const build=ClassBuilds.get(job,getS1Stage(),select.value);
+    const keys=o=>[o.weapon,o.emblem,...o.accessories,...o.armors];
+    const transfer=source.job!==job;
+    const active=new Set((transfer?source.armors:keys(source)).filter(Boolean));
+    const items=source.items||reserve.save().items;
+    const list=el('div','goal-list');
+    const counts=[0,0,0,0];
+    const names=[source===state?'試配已有':'快照已套用','庫存候選','未登記','待核對'];
+    for(const [i,k] of keys(targetGear(job,build)).entries()) {
+      const info=runeInfo[k], row=el('div','goal-row');
+      const slotType=info?.slot;
+      const held=items.filter(x=>x.key===k && (!transfer || x.kind==='memory' || slotType==='防具'));
+      const status=!info?3:active.has(k)?0:held.length?1:2;
+      counts[status]++;
+      const slot=i===0?'武器':i===1?'徽章':i<5?'飾品':'防具';
+      const hint=held.some(x=>x.kind==='physical')?'實體':'記憶';
+      row.append(el('span','',slot),el('strong','',(info?.zh||'尚無預設')+(info && info.status!=='台服正式名'?' · 前瞻':'')),
+        el('span','',status===1?hint+'候選':names[status]));
+      list.append(row);
+    }
+    const summary=el('div','gt-output goal-summary');
+    summary.append(el('strong','',job+' · '+build.label));
+    counts.forEach((v,i)=>summary.append(el('span','',names[i]+' '+v)));
+    result.replaceChildren(...(transfer?[el('p','note-text',source.job+' → '+job+'　僅防具按原裝沿用。其他部位請另備目標職裝備，記憶候選須確認可刻印。'+(build.preview?'韓服前瞻，台服實裝前請保留資源。':''))]:[]),...(source.note?[el('p','note-text',source.note)]:[]),summary,list,
+      el('p','note-text','特化參考　'+build.combos.join(' ／ ')+'。未登記不代表未持有，換裝前請在試配檢查聯動與衝突。'));
+  }
+
   function renderReport() {
+    renderGoal();
     renderComparison();
     reserve?.refresh();
     const { el } = app;
@@ -805,7 +913,7 @@ window.BuildChecker = (() => {
     if (unreleasedChosen.length) {
       alerts.push({
         level: 'info',
-        title: `含 ${unreleasedChosen.length} 顆台服 11/25 尚未實裝之未來視符文`,
+        title: `含 ${unreleasedChosen.length} 顆台服 12/16 圖鑑未收錄之未來視符文`,
         desc: `${unreleasedChosen.map(k => runeInfo[k].zh).join('、')} 目前尚未收錄於台服 8★ 圖鑑（屬後續塔巴勒塔斯團本或未開放職業），僅供未來視規劃參考。`
       });
     }
@@ -929,7 +1037,7 @@ window.BuildChecker = (() => {
     if (shared.openCatalogForSlot) openCatalogForSlot = shared.openCatalogForSlot;
 
     initComparison();
-    reserve=RuneReserve.init(app,{state,slots:renderSlots,compareArmor,
+    reserve=RuneReserve.init(app,{state,slots:()=>{renderSlots();renderGoal();},compareArmor,
       compare(row,v,def) {
         const params=new URLSearchParams({
           time:'0-'+v.seconds,alt:row.key,atk:String(Math.max(0,row.baseAtk)),dmg:String(Math.max(0,row.baseDmg)),
@@ -949,6 +1057,9 @@ window.BuildChecker = (() => {
         comparison.scrollIntoView({block:'start'});
       },
       change:()=>{render();app.syncHash();}});
+    initPreview();
+    document.querySelector('#goal-panel').ontoggle=renderGoal;
+    document.querySelector('#goal-route').onchange=renderGoal;
     LocalBuilds.init(app,allJobs,
       ()=>comparison.open && !rangeRows() ? null : window.BuildChecker.getHashParams(),
       stats=>{

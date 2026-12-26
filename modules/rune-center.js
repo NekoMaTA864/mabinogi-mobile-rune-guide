@@ -1256,6 +1256,12 @@ window.RuneCenter = (() => {
         setSubMode('builder', false);
         BuildChecker.applyHashParams(params);
       } else if (mode === 'reverse') {
+        reverseSlot = '全部';
+        reverseTrait = 'all';
+        catalogHideDefect = false;
+        slotFiltersEl.querySelectorAll('.filter-chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.slot === '全部')));
+        traitFiltersEl.querySelectorAll('.filter-chip').forEach(x => x.setAttribute('aria-pressed', String(x.dataset.trait === 'all')));
+        if (catalogHideDefectBtn) catalogHideDefectBtn.setAttribute('aria-pressed', 'false');
         quickSearch.value = q ?? '';
         setSubMode('reverse', false);
       } else if (mode === 'guide') {

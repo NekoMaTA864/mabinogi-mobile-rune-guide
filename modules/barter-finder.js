@@ -484,5 +484,11 @@ window.BarterFinder = (() => {
     renderShopCalc();
   }
 
-  return { init, setShopSection, getShopSection: () => activeShopSection };
+  function find(query) {
+    searchInput.value=query.slice(0,80);
+    dirGroup.querySelector('[data-dir="all"]').click();
+    for(const group of [townGroup,catGroup]) group.querySelector('button').click();
+    renderTable();
+  }
+  return { init, setShopSection, find, getShopSection: () => activeShopSection };
 })();

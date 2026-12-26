@@ -6,6 +6,24 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+.gt-actions {display:flex;align-items:center;gap:8px}
+#site-search {width:min(92vw,560px);max-height:76dvh;color:var(--text);background:var(--surface,#fff);border:1px solid var(--border);border-radius:14px}
+#site-search::backdrop {background:#07122180}
+#site-query {min-width:0;flex:1;font-size:16px}
+#site-hits {margin-top:14px;color:var(--muted);line-height:1.6}
+#site-hits a {display:block;padding:10px 4px;border-bottom:1px solid var(--border-soft);color:var(--accent)}
+#site-hits a:hover {background:var(--accent-soft)}
+.gt-output.goal-summary {display:flex;flex-wrap:wrap;column-gap:14px}
+.goal-summary strong {width:100%}
+.goal-summary span {white-space:nowrap}
+.goal-row {display:grid;grid-template-columns:3em minmax(0,1fr) auto;gap:6px;padding:8px 4px;border-bottom:1px solid var(--border-soft);font-size:14px}
+.goal-row span {color:var(--muted)}
+.gt-grid select {max-width:100%;width:100%;min-width:0}
+.gt-grid {display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:12px;margin:14px 0}
+.gt-grid textarea.num-input {min-height:7em;resize:vertical;text-align:left}
+.gt-grid label {display:grid;gap:6px;font-size:14px;color:var(--muted);min-width:0}
+.gt-grid .num-input {width:100%;min-width:0;font-size:16px}
+.gt-output {display:block;white-space:pre-line;line-height:1.9;padding:10px 12px;background:var(--accent-soft);color:var(--accent);font-variant-numeric:tabular-nums;margin:10px 0}
 :root {
   color-scheme: light;
   /* Traditional Japanese Ukiyo-e & Sumi-e pigments */
