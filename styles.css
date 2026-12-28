@@ -3489,3 +3489,29 @@ body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img {
   .bc-card-dialog { padding:12px; }
   .bc-card-actions button { flex:1 1 auto; }
 }
+
+/* R24 排程提醒設定與 .ics 匯出 */
+#schedule-alerts { margin: 14px 0 18px; }
+#schedule-alerts summary { cursor:pointer; color:var(--accent); font-weight:600; }
+#schedule-alerts p { margin: 8px 0; }
+.alert-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 8px 12px;
+  margin: 8px 0;
+}
+.alert-grid label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 14px;
+  color: var(--text);
+  cursor: pointer;
+  min-width: 0;
+}
+.alert-grid input[type="checkbox"] {
+  width: 17px;
+  height: 17px;
+  flex: none;
+  margin: 0;
+}

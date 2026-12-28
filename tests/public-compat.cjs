@@ -485,6 +485,148 @@ function assertSiteSearchLogic(ctx, center) {
   assert.equal(SiteSearch._test.MAX_RECENT, 5);
 }
 
+// 7. R24：排程提醒純邏輯與 .ics 行事曆輸出驗證
+function assertScheduleAlertsAndIcs(ctx) {
+  const tbSandbox = {
+    window: {},
+    Date,
+    Math,
+    Number,
+    String,
+    Array,
+    Object,
+    JSON,
+    SCHEDULE_CONFIG: ctx.SCHEDULE_CONFIG,
+    localStorage: { getItem: () => null, setItem: () => {}, removeItem: () => {} },
+  };
+  vm.runInNewContext(read('modules/timer-board.js'), tbSandbox, { filename: 'modules/timer-board.js' });
+  const h = tbSandbox.window.TimerBoardHelpers;
+  assert.ok(h && typeof h.evaluateAlerts === 'function' && typeof h.buildUpcomingIcs === 'function');
+
+  const anchorMs = Date.parse('2026-12-19T15:04:00+08:00');
+  const nextPh = anchorMs + (36 * 60 + 15) * 60 * 1000;
+  const triggerAt = nextPh - 10 * 60 * 1000;
+
+  // 預設全關：不得觸發任何提醒
+  const offRes = h.evaluateAlerts(triggerAt + 5000, {}, anchorMs, {});
+  assert.equal(offRes.due.length, 0);
+  assert.equal(offRes.nextTitlePrefix, '');
+
+  // 開啟紫洞前 10 分鐘：90 秒視窗內應觸發
+  const onPrefs = { purplePre: true, bossPre: false, barrierPre: false, useNotify: false, useSound: false, useTitle: true };
+  const dueRes = h.evaluateAlerts(triggerAt + 15000, onPrefs, anchorMs, {});
+  assert.equal(dueRes.due.length, 1);
+  assert.equal(dueRes.due[0].kind, 'purple');
+  assert.match(dueRes.nextTitlePrefix, /^\[紫洞 \d+:\d+(:\d+)?\]$/);
+
+  // 跨分頁防重：firedMap 已有相同 key 不可重複觸發
+  const dedupRes = h.evaluateAlerts(triggerAt + 15000, onPrefs, anchorMs, { [dueRes.due[0].key]: triggerAt });
+  assert.equal(dedupRes.due.length, 0);
+
+  // 睡眠喚醒防轟炸：超過 90 秒不得補發舊提醒
+  const staleRes = h.evaluateAlerts(triggerAt + 91000, onPrefs, anchorMs, {});
+  assert.equal(staleRes.due.length, 0);
+
+  // 重校基準會產生新的 eventKey
+  const altAnchor = anchorMs + 30 * 60 * 1000;
+  const altNext = altAnchor + (36 * 60 + 15) * 60 * 1000;
+  const altRes = h.evaluateAlerts(altNext - 10 * 60 * 1000 + 5000, onPrefs, altAnchor, { [dueRes.due[0].key]: triggerAt });
+  assert.equal(altRes.due.length, 1);
+  assert.notEqual(altRes.due[0].key, dueRes.due[0].key);
+
+  // .ics 輸出：RFC 5545、CRLF、VALARM -PT10M、UTC Z、自訂基準與首領開關
+  const icsPhOnly = h.buildUpcomingIcs({ nowMs: anchorMs, anchorMs, includeBoss: false, days: 7 });
+  assert.ok(icsPhOnly.includes('\r\n'));
+  assert.ok(icsPhOnly.startsWith('BEGIN:VCALENDAR\r\n'));
+  assert.ok(icsPhOnly.endsWith('END:VCALENDAR\r\n'));
+  assert.ok(icsPhOnly.includes('TRIGGER:-PT10M'));
+  assert.ok(/DTSTART:\d{8}T\d{6}Z/.test(icsPhOnly));
+  assert.ok(!icsPhOnly.includes('UID:boss-'));
+  const icsWithBoss = h.buildUpcomingIcs({ nowMs: anchorMs, anchorMs, includeBoss: true, days: 3 });
+  assert.ok(icsWithBoss.includes('UID:ph-') && icsWithBoss.includes('UID:boss-'));
+}
+
+// 8. R25：短碼 #b=1. 全 158 組流派往復、白名單過濾與負向攔截
+function assertShortCodeCodec(ctx, jobs) {
+  const src = read('modules/build-checker.js');
+  const mStart = src.indexOf('  function getPublicParamWhitelist()');
+  const mEnd = src.indexOf('  return {\n    init,');
+  assert.ok(mStart > 0 && mEnd > mStart, 'Could not locate R25 short-code functions in build-checker.js');
+  const codecCode = `
+    const conditions = { dawn: [], rock: [], cmd: [], down: [], hit: [] };
+    const starDefaults = { old:'giant', oldAtk:'20', oldDmg:'0', gain:'', def6:'', def8:'', guardType6:'未指定', guardType8:'未指定', guard6:'306', guard8:'401', powerType6:'未指定', powerType8:'未指定', power6:'204', power8:'268' };
+    const allJobs = ${JSON.stringify(jobs)};
+    ${src.slice(mStart, mEnd)}
+    return { encodeShortCode, decodeShortCode };
+  `;
+  const { encodeShortCode, decodeShortCode } = vm.runInNewContext(`(()=>{${codecCode}})()`, {
+    URLSearchParams,
+    Set,
+    String,
+    Uint8Array,
+    TextEncoder,
+    TextDecoder,
+    btoa,
+    atob,
+    decodeURIComponent,
+    window: { RuneCenter: { normalizeJobNames: j => j } },
+  });
+
+  const keys = Object.keys(ctx.runeInfo);
+  const w = keys.find(k => ctx.runeInfo[k].slot === '武器');
+  const e = keys.find(k => ctx.runeInfo[k].slot === '徽章');
+  const arms = keys.filter(k => ctx.runeInfo[k].slot === '防具').slice(0, 5);
+  let totalRaw = 0;
+  let totalShort = 0;
+  let count = 0;
+  for (const job of jobs) {
+    for (const stage of ['early', 'late']) {
+      for (const b of ctx.ClassBuilds.list(job, stage)) {
+        const p = new URLSearchParams({ tab: 'runes', mode: 'builder', job, build: b.id, w, e, acc: b.keys.join(','), arm: arms.join(',') });
+        if (stage === 'late') p.set('stage', 'late');
+        const raw = p.toString();
+        const code = encodeShortCode(p);
+        assert.ok(code.startsWith('1.'));
+        const dec = decodeShortCode(code);
+        assert.equal(dec.ok, true, `Short-code decode failed for ${job}/${stage}/${b.id}: ${dec.reason}`);
+        assert.equal(dec.params.get('job'), job);
+        assert.equal(dec.params.get('w'), w);
+        assert.equal(dec.params.get('e'), e);
+        assert.equal(dec.params.get('acc'), b.keys.join(','));
+        assert.equal(dec.params.get('arm'), arms.join(','));
+        totalRaw += raw.length;
+        totalShort += 2 + code.length; // b=1.xxx
+        count++;
+      }
+    }
+  }
+  const avgSavingPct = Math.round((1 - totalShort / totalRaw) * 100);
+  assert.ok(avgSavingPct >= 40, `Expected >=40% hash reduction, got ${avgSavingPct}%`);
+
+  // 含 + / % / 比較參數，且嚴格排除私人欄位
+  const cmp = new URLSearchParams({
+    tab: 'runes', mode: 'builder', job: '暗黑術士',
+    w: '검무', e: '아득한 빛', acc: '사제장,타락,결박', arm: '밤+,저무는 달,땅울림,주문매듭,분쇄',
+    cross: '1', autoLine: '1', time: '0-120', ref: '땅울림', alt: '저무는 달', down: '25%', hit: '10%',
+    prName: '私密角色', note: '私密備註', panel: '99999', reserve: 'secret',
+  });
+  const cmpCode = encodeShortCode(cmp);
+  const cmpDec = decodeShortCode(cmpCode);
+  assert.equal(cmpDec.ok, true);
+  assert.equal(cmpDec.params.get('arm'), '밤+,저무는 달,땅울림,주문매듭,분쇄');
+  assert.equal(cmpDec.params.get('down'), '25%');
+  assert.equal(cmpDec.params.get('prName'), null);
+  assert.equal(cmpDec.params.get('note'), null);
+  assert.equal(cmpDec.params.get('panel'), null);
+  assert.equal(cmpDec.params.get('reserve'), null);
+
+  // 負向攔截
+  for (const bad of ['', '2.abc', '1.bad!@#', '1.@@@@', '1.' + 'A'.repeat(2100), '1.' + Buffer.from('unknown=1').toString('base64url'), '1.' + Buffer.from('job=不存在職業').toString('base64url')]) {
+    assert.equal(decodeShortCode(bad).ok, false, `Bad short code should fail: ${bad.slice(0, 24)}`);
+  }
+  return { count, avgSavingPct };
+}
+
 (async () => {
   const ctx = loadDataContext();
   const htmlText = read('index.html');
@@ -494,7 +636,9 @@ function assertSiteSearchLogic(ctx, center) {
   await assertLocalBuildsCompat(ctx, center.allJobs);
   assertNegativeMutationsCaught(ctx, htmlText);
   assertSiteSearchLogic(ctx, center);
-  console.log(`R20/R23 public-compat PASSED (version=${assetInfo.version}, versionedAssets=${assetInfo.count}, negativeMutations=3/3 caught)`);
+  assertScheduleAlertsAndIcs(ctx);
+  const r25 = assertShortCodeCodec(ctx, center.allJobs);
+  console.log(`R20/R23/R24/R25 public-compat PASSED (version=${assetInfo.version}, versionedAssets=${assetInfo.count}, negativeMutations=3/3 caught, r25Profiles=${r25.count}, r25AvgSaving=${r25.avgSavingPct}%)`);
 })().catch(err => {
   console.error('R20 public-compat FAILED:', err);
   process.exitCode = 1;

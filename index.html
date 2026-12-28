@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2f0ea">
 <title>瑪奇 Mobile｜多功能工具站</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261228-02">
-<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261228-02">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261228-03">
+<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261228-03">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261228-02">
+<link rel="stylesheet" href="styles.css?v=20261228-03">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -21,7 +21,7 @@
     <div class="header-top">
       <div>
         <div class="title-lockup">
-          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261228-02" width="36" height="36" alt="">
+          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261228-03" width="36" height="36" alt="">
           <h1>瑪奇 Mobile｜多功能工具站</h1>
         </div>
         <p class="header-desc">免登入純功能查表站｜台北時間紫洞排程、S1／S0 符文與 21 職養成、深淵團本懶人包與物資商店試算。</p>
@@ -105,6 +105,27 @@
       </div>
       <div id="ph-upcoming" class="ph-upcoming"></div>
     </section>
+
+    <details id="schedule-alerts" class="rules-collapse">
+      <summary>提醒與行事曆匯出（預設全關）</summary>
+      <p class="panel-meta">預設全關；通知與提示音需保持本頁分頁開啟（背景分頁可能受瀏覽器休眠或節流影響）。若希望關閉分頁或手機系統準時提醒，建議直接匯出 .ics 行事曆。</p>
+      <div class="alert-grid">
+        <label><input type="checkbox" id="alert-ph"> 紫洞開啟前 10 分鐘</label>
+        <label><input type="checkbox" id="alert-boss"> 野外首領開打前 10 分鐘（預先入場）</label>
+        <label><input type="checkbox" id="alert-barrier"> 不祥的召喚結界整點前 5 分鐘</label>
+      </div>
+      <div class="alert-grid">
+        <label><input type="checkbox" id="alert-notify"> 瀏覽器系統通知</label>
+        <label><input type="checkbox" id="alert-sound"> 站內提示音</label>
+        <label><input type="checkbox" id="alert-title"> 分頁標題倒數</label>
+      </div>
+      <p id="alert-status" class="panel-meta" role="status"></p>
+      <div class="pr-row">
+        <button id="alert-test-btn" class="tool-btn" type="button">測試提醒</button>
+        <button id="ph-export-ics" class="tool-btn" type="button">匯出 7 天紫洞 .ics</button>
+        <button id="alert-export-ics-all" class="tool-btn" type="button">匯出 3 天紫洞＋首領 .ics</button>
+      </div>
+    </details>
 
     <div class="schedule-split">
       <div>
@@ -492,7 +513,7 @@
   <!-- ===== 主分頁 4：副本機制（深淵／團本懶人包與歷史紀錄） ===== -->
   <section id="tab-dungeons" hidden>
     <div id="dungeon-empty" class="dg-empty-callout" role="status">
-      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261228-02" width="84" height="84" alt="" aria-hidden="true">
+      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261228-03" width="84" height="84" alt="" aria-hidden="true">
       <div class="dg-empty-copy">
         <div class="dg-empty-head">
           <span class="dg-empty-status">尚未展開副本</span>
@@ -837,31 +858,31 @@
 <div id="rune-tooltip" class="rune-tooltip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="runes.js?v=20261228-02"></script>
-<script src="data/runes-s0.js?v=20261228-02"></script>
-<script src="data/class-guides.js?v=20261228-02"></script>
-<script src="data/class-builds.js?v=20261228-02"></script>
-<script src="modules/class-builds.js?v=20261228-02"></script>
-<script src="data/s1-systems.js?v=20261228-02"></script>
-<script src="data/dungeons.js?v=20261228-02"></script>
-<script src="data/schedule.js?v=20261228-02"></script>
-<script src="data/tools-catalog.js?v=20261228-02"></script>
-<script src="data/barter.js?v=20261228-02"></script>
-<script src="data/roadmap.js?v=20261228-02"></script>
-<script src="modules/armor-stats.js?v=20261228-02"></script>
-<script src="modules/rune-reserve.js?v=20261228-02"></script>
-<script src="modules/local-builds.js?v=20261228-02"></script>
-<script src="modules/build-checker.js?v=20261228-02"></script>
-<script src="modules/rune-center.js?v=20261228-02"></script>
-<script src="modules/growth-tools.js?v=20261228-02"></script>
-<script src="modules/class-guide.js?v=20261228-02"></script>
-<script src="modules/dungeon-guide.js?v=20261228-02"></script>
-<script src="modules/barter-finder.js?v=20261228-02"></script>
-<script src="modules/calculators.js?v=20261228-02"></script>
-<script src="modules/roadmap-view.js?v=20261228-02"></script>
-<script src="modules/timer-board.js?v=20261228-02"></script>
-<script src="modules/site-search.js?v=20261228-02"></script>
-<script src="modules/toolbox.js?v=20261228-02"></script>
+<script src="runes.js?v=20261228-03"></script>
+<script src="data/runes-s0.js?v=20261228-03"></script>
+<script src="data/class-guides.js?v=20261228-03"></script>
+<script src="data/class-builds.js?v=20261228-03"></script>
+<script src="modules/class-builds.js?v=20261228-03"></script>
+<script src="data/s1-systems.js?v=20261228-03"></script>
+<script src="data/dungeons.js?v=20261228-03"></script>
+<script src="data/schedule.js?v=20261228-03"></script>
+<script src="data/tools-catalog.js?v=20261228-03"></script>
+<script src="data/barter.js?v=20261228-03"></script>
+<script src="data/roadmap.js?v=20261228-03"></script>
+<script src="modules/armor-stats.js?v=20261228-03"></script>
+<script src="modules/rune-reserve.js?v=20261228-03"></script>
+<script src="modules/local-builds.js?v=20261228-03"></script>
+<script src="modules/build-checker.js?v=20261228-03"></script>
+<script src="modules/rune-center.js?v=20261228-03"></script>
+<script src="modules/growth-tools.js?v=20261228-03"></script>
+<script src="modules/class-guide.js?v=20261228-03"></script>
+<script src="modules/dungeon-guide.js?v=20261228-03"></script>
+<script src="modules/barter-finder.js?v=20261228-03"></script>
+<script src="modules/calculators.js?v=20261228-03"></script>
+<script src="modules/roadmap-view.js?v=20261228-03"></script>
+<script src="modules/timer-board.js?v=20261228-03"></script>
+<script src="modules/site-search.js?v=20261228-03"></script>
+<script src="modules/toolbox.js?v=20261228-03"></script>
 <script>
 (() => {
   const tabSections = {
@@ -1057,6 +1078,21 @@
       return;
     }
     const params = new URLSearchParams(raw);
+    if (params.has('b')) {
+      const decodedShort = window.BuildChecker?.decodeShortCode(params.get('b'));
+      if (!decodedShort || !decodedShort.ok) {
+        setPrimaryTab('runes', false);
+        RuneCenter.setSubMode('builder', false, true);
+        showToast('分享短碼無效或已截斷，已保留目前試配內容');
+        return;
+      }
+      if (decodedShort.params.has('job')) {
+        decodedShort.params.set('job', RuneCenter.normalizeJobNames(decodedShort.params.get('job')));
+      }
+      setPrimaryTab('runes', false);
+      RuneCenter.applyHashParams(decodedShort.params);
+      return;
+    }
     const decoded = RuneCenter.normalizeJobNames(params.keys().next().value || '');
     if (!raw.includes('=') && RuneCenter.allJobs.includes(decoded)) {
       RuneCenter.openJob(decoded, null, false);
@@ -1123,9 +1159,11 @@
     const raw = location.hash.slice(1);
     const params = new URLSearchParams(raw);
     const job = raw.includes('=') ? params.get('job') : params.keys().next().value;
-    if (!job || !RuneCenter.allJobs.includes(RuneCenter.normalizeJobNames(job))) return;
+    const isShortBuilder = params.has('b');
+    if (!isShortBuilder && (!job || !RuneCenter.allJobs.includes(RuneCenter.normalizeJobNames(job)))) return;
     requestAnimationFrame(() => {
-      for (const section of document.querySelectorAll('#growth-panel, #panel, #view-builder')) {
+      const targets = isShortBuilder ? ['#view-builder'] : ['#growth-panel', '#panel', '#view-builder'];
+      for (const section of document.querySelectorAll(targets.join(', '))) {
         if (!section.getClientRects().length) continue;
         section.scrollIntoView({ block: 'start', behavior: 'instant' });
         break;

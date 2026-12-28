@@ -4,11 +4,28 @@ window.TimerBoard = (() => {
   const SHORT_DAYS = ['日', '一', '二', '三', '四', '五', '六'];
   const UTC8_MS = 8 * 3600 * 1000;
   const PH_STORAGE_KEY = 'mabi-alissa-purple-hole-anchor';
+  const ALERT_PREFS_KEY = 'mabinogi-mobile-rune-guide:schedule-alerts:v1';
+  const ALERT_FIRED_KEY = 'mabinogi-mobile-rune-guide:schedule-fired:v1';
+  const STALE_WINDOW_MS = 90 * 1000;
+  const BG_INTERVAL_MS = 15 * 1000;
+  const FIRED_TTL_MS = 24 * 3600 * 1000;
+  const DEFAULT_TITLE = (typeof document !== 'undefined' && document.title) ? document.title : '瑪奇 Mobile｜多功能工具站';
+  const DEFAULT_ALERT_PREFS = Object.freeze({
+    purplePre: false,
+    bossPre: false,
+    barrierPre: false,
+    useNotify: false,
+    useSound: false,
+    useTitle: false
+  });
 
   let app = null;
   let timerId = null;
+  let bgTimerId = null;
   let lastRenderedGameDay = null;
   let lastPhSlotKey = null;
+  let alertPrefs = { ...DEFAULT_ALERT_PREFS };
+  let audioCtx = null;
 
   // 紫洞基準時刻（毫秒 UTC）與是否為自訂校準
   let phAnchorMs = Date.parse(SCHEDULE_CONFIG.purpleHole.defaultAnchorIso);
@@ -18,6 +35,8 @@ window.TimerBoard = (() => {
   let clockMain, clockSub, timerGrid, phUpcomingEl, phAnchorMetaEl;
   let phInputEl, phApplyBtn, phNowBtn, phResetBtn;
   let dungeonHero, dungeonBody, bhList;
+  let alertPhEl, alertBossEl, alertBarrierEl, alertNotifyEl, alertSoundEl, alertTitleEl;
+  let alertStatusEl, alertTestBtn, phExportIcsBtn, alertExportAllIcsBtn;
 
   function pad(n) {
     return String(Math.floor(n)).padStart(2, '0');
@@ -101,6 +120,363 @@ window.TimerBoard = (() => {
     lastPhSlotKey = null;
     if (phInputEl) phInputEl.value = toDatetimeLocalValue(phAnchorMs);
     renderTick();
+    checkAlertsAndTitle();
+  }
+
+  function formatCompactDuration(ms) {
+    const totalSec = Math.max(0, Math.floor(ms / 1000));
+    const hrs = Math.floor(totalSec / 3600);
+    const mins = Math.floor((totalSec % 3600) / 60);
+    const secs = totalSec % 60;
+    if (hrs > 0) return `${pad(hrs)}:${pad(mins)}:${pad(secs)}`;
+    return `${pad(mins)}:${pad(secs)}`;
+  }
+
+  function loadAlertPrefs() {
+    const next = { ...DEFAULT_ALERT_PREFS };
+    try {
+      const raw = localStorage.getItem(ALERT_PREFS_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          for (const k of Object.keys(DEFAULT_ALERT_PREFS)) {
+            next[k] = parsed[k] === true;
+          }
+        }
+      }
+    } catch (_) {}
+    return next;
+  }
+
+  function saveAlertPrefs(prefs) {
+    const clean = { ...DEFAULT_ALERT_PREFS };
+    for (const k of Object.keys(DEFAULT_ALERT_PREFS)) clean[k] = Boolean(prefs && prefs[k]);
+    alertPrefs = clean;
+    try {
+      localStorage.setItem(ALERT_PREFS_KEY, JSON.stringify(clean));
+    } catch (_) {}
+    return clean;
+  }
+
+  function readFiredMap(nowMs = Date.now()) {
+    const clean = {};
+    try {
+      const raw = localStorage.getItem(ALERT_FIRED_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          for (const [k, ts] of Object.entries(parsed)) {
+            if (typeof ts === 'number' && Number.isFinite(ts) && (nowMs - ts) <= FIRED_TTL_MS) {
+              clean[k] = ts;
+            }
+          }
+        }
+      }
+    } catch (_) {}
+    return clean;
+  }
+
+  function writeFiredMap(map) {
+    try {
+      localStorage.setItem(ALERT_FIRED_KEY, JSON.stringify(map));
+    } catch (_) {}
+  }
+
+  function evaluateAlerts(nowMs, prefs, anchorMs, firedMap = {}) {
+    const p = { ...DEFAULT_ALERT_PREFS, ...(prefs || {}) };
+    const cfg = SCHEDULE_CONFIG;
+    const cycleMs = cfg.purpleHole.cycleMins * 60 * 1000;
+    const phPreMs = 10 * 60 * 1000;
+    const bossPreMs = cfg.fieldBossPreEntryMins * 60 * 1000;
+    const barrierPreMs = 5 * 60 * 1000;
+    const t = getTaipeiParts(nowMs);
+    const candidates = [];
+
+    // 1. 紫洞（愛麗莎）開啟前 10 分鐘
+    const k = Math.floor((nowMs - anchorMs) / cycleMs);
+    const phSlots = [anchorMs + k * cycleMs, anchorMs + (k + 1) * cycleMs];
+    if (p.purplePre) {
+      for (const targetStart of phSlots) {
+        const triggerMs = targetStart - phPreMs;
+        candidates.push({
+          key: `ph:${anchorMs}:${targetStart}`,
+          kind: 'purple',
+          shortLabel: '紫洞',
+          targetStart,
+          triggerMs,
+          title: '愛麗莎紫洞 10 分鐘後預估開啟',
+          body: `預計 ${formatTaipeiShort(targetStart)} 開啟，每次持續 ${cfg.purpleHole.durationMins} 分鐘。`
+        });
+      }
+    }
+
+    // 2. 野外首領開打前 10 分鐘（預先入場）
+    if (p.bossPre) {
+      for (const offsetDay of [-1, 0, 1]) {
+        for (const hr of cfg.fieldBossHours) {
+          const targetStart = taipeiToUtcMs(t.year, t.month, t.date + offsetDay, hr, 0, 0);
+          candidates.push({
+            key: `boss:${targetStart}`,
+            kind: 'boss',
+            shortLabel: '首領',
+            targetStart,
+            triggerMs: targetStart - bossPreMs,
+            title: '野外首領已開放預先入場（10 分鐘後開打）',
+            body: `${pad(hr)}:00 場次即將開打，持續 ${cfg.fieldBossDurationMins} 分鐘。`
+          });
+        }
+      }
+    }
+
+    // 3. 不祥的召喚結界整點前 5 分鐘
+    if (p.barrierPre) {
+      const curHourStart = taipeiToUtcMs(t.year, t.month, t.date, t.hour, 0, 0);
+      for (const targetStart of [curHourStart, curHourStart + 3600 * 1000]) {
+        const tp = getTaipeiParts(targetStart);
+        candidates.push({
+          key: `barrier:${targetStart}`,
+          kind: 'barrier',
+          shortLabel: '結界',
+          targetStart,
+          triggerMs: targetStart - barrierPreMs,
+          title: '不祥的召喚結界 5 分鐘後整點出現',
+          body: `${pad(tp.hour)}:00 整點出現，3 分鐘準備後開始 7 分鐘戰鬥。`
+        });
+      }
+    }
+
+    const due = [];
+    for (const item of candidates) {
+      if (nowMs >= item.triggerMs && (nowMs - item.triggerMs) <= STALE_WINDOW_MS && !firedMap[item.key]) {
+        due.push(item);
+      }
+    }
+
+    let nextTitlePrefix = '';
+    if (p.useTitle) {
+      const future = [];
+      if (p.purplePre || (!p.purplePre && !p.bossPre && !p.barrierPre)) {
+        const nextPh = phSlots.find(ts => ts > nowMs);
+        if (nextPh) future.push({ shortLabel: '紫洞', targetStart: nextPh });
+      }
+      if (p.bossPre) {
+        for (const offsetDay of [0, 1]) {
+          for (const hr of cfg.fieldBossHours) {
+            const ts = taipeiToUtcMs(t.year, t.month, t.date + offsetDay, hr, 0, 0);
+            if (ts > nowMs) {
+              future.push({ shortLabel: '首領', targetStart: ts });
+              break;
+            }
+          }
+          if (future.some(x => x.shortLabel === '首領')) break;
+        }
+      }
+      if (p.barrierPre) {
+        const nextHr = taipeiToUtcMs(t.year, t.month, t.date, t.hour, 0, 0) + 3600 * 1000;
+        future.push({ shortLabel: '結界', targetStart: nextHr });
+      }
+      future.sort((a, b) => a.targetStart - b.targetStart);
+      if (future[0]) {
+        nextTitlePrefix = `[${future[0].shortLabel} ${formatCompactDuration(future[0].targetStart - nowMs)}]`;
+      }
+    }
+
+    return { due, nextTitlePrefix };
+  }
+
+  function playChime() {
+    try {
+      const Ctx = (typeof window !== 'undefined') && (window.AudioContext || window.webkitAudioContext);
+      if (!Ctx) return false;
+      if (!audioCtx) audioCtx = new Ctx();
+      if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+      const now = audioCtx.currentTime;
+      for (const [offset, freq] of [[0, 660], [0.16, 880]]) {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(freq, now + offset);
+        gain.gain.setValueAtTime(0.001, now + offset);
+        gain.gain.exponentialRampToValueAtTime(0.08, now + offset + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + offset + 0.22);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now + offset);
+        osc.stop(now + offset + 0.24);
+      }
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  function setAlertStatus(text) {
+    if (alertStatusEl) alertStatusEl.textContent = text || '';
+  }
+
+  function deliverAlert(item, isTest = false) {
+    if (alertPrefs.useSound) playChime();
+    if (alertPrefs.useNotify && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try {
+        new Notification(item.title, { body: item.body, tag: isTest ? 'mabi-alert-test' : item.key });
+      } catch (_) {}
+    }
+    if (app && app.showToast) app.showToast(item.title);
+    setAlertStatus(isTest ? `已發送測試提醒：${item.title}` : `已觸發提醒：${item.title}（${item.body}）`);
+  }
+
+  function hasAnyBgTask(prefs) {
+    return Boolean(prefs.purplePre || prefs.bossPre || prefs.barrierPre || prefs.useTitle);
+  }
+
+  function syncBgTimer() {
+    if (hasAnyBgTask(alertPrefs)) {
+      if (!bgTimerId) bgTimerId = setInterval(checkAlertsAndTitle, BG_INTERVAL_MS);
+    } else if (bgTimerId) {
+      clearInterval(bgTimerId);
+      bgTimerId = null;
+    }
+  }
+
+  function checkAlertsAndTitle() {
+    const nowMs = Date.now();
+    const firedSnapshot = readFiredMap(nowMs);
+    const result = evaluateAlerts(nowMs, alertPrefs, phAnchorMs, firedSnapshot);
+
+    if (typeof document !== 'undefined') {
+      document.title = (alertPrefs.useTitle && result.nextTitlePrefix)
+        ? `${result.nextTitlePrefix} ${DEFAULT_TITLE}`
+        : DEFAULT_TITLE;
+    }
+
+    if (result.due.length) {
+      // 跨分頁防重：先重讀並寫入已觸發鍵，再發送通知／提示音
+      const latestFired = readFiredMap(nowMs);
+      for (const item of result.due) {
+        if (latestFired[item.key]) continue;
+        latestFired[item.key] = nowMs;
+        writeFiredMap(latestFired);
+        deliverAlert(item, false);
+      }
+    }
+  }
+
+  function formatIcsUtc(ms) {
+    const d = new Date(ms);
+    return (
+      d.getUTCFullYear() +
+      pad(d.getUTCMonth() + 1) +
+      pad(d.getUTCDate()) +
+      'T' +
+      pad(d.getUTCHours()) +
+      pad(d.getUTCMinutes()) +
+      pad(d.getUTCSeconds()) +
+      'Z'
+    );
+  }
+
+  function buildUpcomingIcs({ nowMs = Date.now(), anchorMs = phAnchorMs, includeBoss = false, days = 7 } = {}) {
+    const cfg = SCHEDULE_CONFIG;
+    const cycleMs = cfg.purpleHole.cycleMins * 60 * 1000;
+    const phDurMs = cfg.purpleHole.durationMins * 60 * 1000;
+    const endWindowMs = nowMs + days * 24 * 3600 * 1000;
+    const dtStamp = formatIcsUtc(nowMs);
+    const lines = [
+      'BEGIN:VCALENDAR',
+      'VERSION:2.0',
+      'PRODID:-//Mabinogi Mobile Guide//TW Schedule//ZH',
+      'CALSCALE:GREGORIAN',
+      'METHOD:PUBLISH',
+      'X-WR-CALNAME:瑪奇 Mobile 排程提醒',
+      'X-WR-TIMEZONE:Asia/Taipei'
+    ];
+
+    const k0 = Math.floor((nowMs - anchorMs) / cycleMs);
+    for (let ts = anchorMs + k0 * cycleMs; ts <= endWindowMs; ts += cycleMs) {
+      if (ts + phDurMs <= nowMs) continue;
+      lines.push(
+        'BEGIN:VEVENT',
+        `UID:ph-${ts}@mabi-guide`,
+        `DTSTAMP:${dtStamp}`,
+        `DTSTART:${formatIcsUtc(ts)}`,
+        `DTEND:${formatIcsUtc(ts + phDurMs)}`,
+        `SUMMARY:瑪奇 Mobile｜紫洞（${cfg.purpleHole.serverLabel}）預估開啟`,
+        `DESCRIPTION:預估開啟 ${formatTaipeiShort(ts)}（台北時間），每次持續 ${cfg.purpleHole.durationMins} 分鐘，不扣藍／紅洞次數。`,
+        'BEGIN:VALARM',
+        'ACTION:DISPLAY',
+        'DESCRIPTION:紫洞 10 分鐘後預估開啟',
+        'TRIGGER:-PT10M',
+        'END:VALARM',
+        'END:VEVENT'
+      );
+    }
+
+    if (includeBoss) {
+      const startParts = getTaipeiParts(nowMs);
+      const bossDurMs = cfg.fieldBossDurationMins * 60 * 1000;
+      for (let d = 0; d <= days; d++) {
+        for (const hr of cfg.fieldBossHours) {
+          const ts = taipeiToUtcMs(startParts.year, startParts.month, startParts.date + d, hr, 0, 0);
+          if (ts + bossDurMs <= nowMs || ts > endWindowMs) continue;
+          lines.push(
+            'BEGIN:VEVENT',
+            `UID:boss-${ts}@mabi-guide`,
+            `DTSTAMP:${dtStamp}`,
+            `DTSTART:${formatIcsUtc(ts)}`,
+            `DTEND:${formatIcsUtc(ts + bossDurMs)}`,
+            `SUMMARY:瑪奇 Mobile｜野外首領（${pad(hr)}:00）`,
+            `DESCRIPTION:開打前 ${cfg.fieldBossPreEntryMins} 分鐘可預先入場，持續 ${cfg.fieldBossDurationMins} 分鐘。`,
+            'BEGIN:VALARM',
+            'ACTION:DISPLAY',
+            'DESCRIPTION:野外首領 10 分鐘後開打（可預先入場）',
+            'TRIGGER:-PT10M',
+            'END:VALARM',
+            'END:VEVENT'
+          );
+        }
+      }
+    }
+
+    lines.push('END:VCALENDAR', '');
+    return lines.join('\r\n');
+  }
+
+  function downloadIcs(filename, content) {
+    const blob = new Blob([content], { type: 'text/calendar;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = app.el('a', '');
+    a.href = url;
+    a.download = filename;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 30000);
+  }
+
+  function syncAlertInputsFromPrefs() {
+    if (alertPhEl) alertPhEl.checked = alertPrefs.purplePre;
+    if (alertBossEl) alertBossEl.checked = alertPrefs.bossPre;
+    if (alertBarrierEl) alertBarrierEl.checked = alertPrefs.barrierPre;
+    if (alertNotifyEl) alertNotifyEl.checked = alertPrefs.useNotify;
+    if (alertSoundEl) alertSoundEl.checked = alertPrefs.useSound;
+    if (alertTitleEl) alertTitleEl.checked = alertPrefs.useTitle;
+  }
+
+  function updateAlertStatusSummary() {
+    const active = [];
+    if (alertPrefs.purplePre) active.push('紫洞前 10 分');
+    if (alertPrefs.bossPre) active.push('首領前 10 分');
+    if (alertPrefs.barrierPre) active.push('結界前 5 分');
+    if (!hasAnyBgTask(alertPrefs)) {
+      setAlertStatus('目前所有站內提醒均已關閉。');
+      return;
+    }
+    const methods = [];
+    if (alertPrefs.useNotify) methods.push('系統通知');
+    if (alertPrefs.useSound) methods.push('提示音');
+    if (alertPrefs.useTitle) methods.push('分頁標題倒數');
+    if (!methods.length) methods.push('站內提示');
+    setAlertStatus(`已啟用：${active.length ? active.join('、') : '僅分頁標題倒數'}（方式：${methods.join('、')}）。`);
   }
 
   // 計算紫洞（愛麗莎）目前狀態與接下來 3 場開啟時刻
@@ -336,9 +712,121 @@ window.TimerBoard = (() => {
     dungeonHero = document.querySelector('#dungeon-hero');
     dungeonBody = document.querySelector('#dungeon-body');
     bhList = document.querySelector('#blackhole-links');
+    alertPhEl = document.querySelector('#alert-ph');
+    alertBossEl = document.querySelector('#alert-boss');
+    alertBarrierEl = document.querySelector('#alert-barrier');
+    alertNotifyEl = document.querySelector('#alert-notify');
+    alertSoundEl = document.querySelector('#alert-sound');
+    alertTitleEl = document.querySelector('#alert-title');
+    alertStatusEl = document.querySelector('#alert-status');
+    alertTestBtn = document.querySelector('#alert-test-btn');
+    phExportIcsBtn = document.querySelector('#ph-export-ics');
+    alertExportAllIcsBtn = document.querySelector('#alert-export-ics-all');
 
     loadSavedAnchor();
     if (phInputEl) phInputEl.value = toDatetimeLocalValue(phAnchorMs);
+
+    alertPrefs = loadAlertPrefs();
+    syncAlertInputsFromPrefs();
+    updateAlertStatusSummary();
+    syncBgTimer();
+    checkAlertsAndTitle();
+
+    const bindPrefToggle = (el, key) => {
+      if (!el) return;
+      el.onchange = () => {
+        saveAlertPrefs({ ...alertPrefs, [key]: el.checked });
+        syncBgTimer();
+        checkAlertsAndTitle();
+        updateAlertStatusSummary();
+      };
+    };
+    bindPrefToggle(alertPhEl, 'purplePre');
+    bindPrefToggle(alertBossEl, 'bossPre');
+    bindPrefToggle(alertBarrierEl, 'barrierPre');
+    bindPrefToggle(alertSoundEl, 'useSound');
+    bindPrefToggle(alertTitleEl, 'useTitle');
+
+    if (alertNotifyEl) {
+      alertNotifyEl.onchange = async () => {
+        if (!alertNotifyEl.checked) {
+          saveAlertPrefs({ ...alertPrefs, useNotify: false });
+          updateAlertStatusSummary();
+          return;
+        }
+        if (typeof Notification === 'undefined') {
+          alertNotifyEl.checked = false;
+          saveAlertPrefs({ ...alertPrefs, useNotify: false });
+          setAlertStatus('系統通知未授權或此瀏覽器不支援，改以站內提示與提示音運作');
+          return;
+        }
+        let perm = Notification.permission;
+        if (perm === 'default') {
+          try {
+            perm = await Notification.requestPermission();
+          } catch (_) {
+            perm = 'denied';
+          }
+        }
+        if (perm !== 'granted') {
+          alertNotifyEl.checked = false;
+          saveAlertPrefs({ ...alertPrefs, useNotify: false });
+          setAlertStatus('系統通知未授權或此瀏覽器不支援，改以站內提示與提示音運作');
+          return;
+        }
+        saveAlertPrefs({ ...alertPrefs, useNotify: true });
+        syncBgTimer();
+        checkAlertsAndTitle();
+        updateAlertStatusSummary();
+      };
+    }
+
+    if (alertTestBtn) {
+      alertTestBtn.onclick = () => {
+        deliverAlert({
+          key: 'test',
+          title: '瑪奇 Mobile 測試提醒',
+          body: '若啟用提示音或已授權系統通知，實際提醒會以相同方式提示。'
+        }, true);
+      };
+    }
+
+    if (phExportIcsBtn) {
+      phExportIcsBtn.onclick = () => {
+        const ics = buildUpcomingIcs({ nowMs: Date.now(), anchorMs: phAnchorMs, includeBoss: false, days: 7 });
+        const fn = 'mabi-alissa-purple-hole-7d.ics';
+        downloadIcs(fn, ics);
+        setAlertStatus(`已匯出 ${fn}（依目前${phIsCustom ? '自訂' : '預設'}紫洞基準，含開洞前 10 分鐘提醒）。`);
+        app.showToast('已下載 7 天紫洞 .ics 行事曆');
+      };
+    }
+
+    if (alertExportAllIcsBtn) {
+      alertExportAllIcsBtn.onclick = () => {
+        const ics = buildUpcomingIcs({ nowMs: Date.now(), anchorMs: phAnchorMs, includeBoss: true, days: 3 });
+        const fn = 'mabi-schedule-3d.ics';
+        downloadIcs(fn, ics);
+        setAlertStatus(`已匯出 ${fn}（含未來 3 天紫洞與野外首領場次，皆附前 10 分鐘提醒）。`);
+        app.showToast('已下載 3 天紫洞＋首領 .ics 行事曆');
+      };
+    }
+
+    if (typeof document !== 'undefined') {
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden && hasAnyBgTask(alertPrefs)) checkAlertsAndTitle();
+      });
+    }
+    if (typeof window !== 'undefined' && window.addEventListener) {
+      window.addEventListener('storage', e => {
+        if (e.key === ALERT_PREFS_KEY) {
+          alertPrefs = loadAlertPrefs();
+          syncAlertInputsFromPrefs();
+          syncBgTimer();
+          checkAlertsAndTitle();
+          updateAlertStatusSummary();
+        }
+      });
+    }
 
     phApplyBtn.onclick = () => {
       const parsed = parseTaipeiDatetimeLocal(phInputEl.value);
@@ -390,6 +878,17 @@ window.TimerBoard = (() => {
       timerId = null;
     }
   }
+
+  window.TimerBoardHelpers = {
+    evaluateAlerts,
+    buildUpcomingIcs,
+    loadAlertPrefs,
+    saveAlertPrefs,
+    checkAlertsAndTitle,
+    ALERT_PREFS_KEY,
+    ALERT_FIRED_KEY,
+    STALE_WINDOW_MS
+  };
 
   return { init, start, stop };
 })();

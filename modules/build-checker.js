@@ -1556,12 +1556,16 @@ window.BuildChecker = (() => {
         app.showToast('請先修正比較區間，或收合比較再分享');
         return;
       }
-      app.syncHash();
+      const code = encodeShortCode(window.BuildChecker.getHashParams());
+      const nextHash = '#b=' + code;
+      if (location.hash !== nextHash) {
+        history.replaceState(null, '', nextHash);
+      }
       try {
         await navigator.clipboard.writeText(location.href);
-        app.showToast('已複製 10 格試配專屬分享連結');
+        app.showToast('已複製精簡分享連結（相容舊網址與 10 格試配）');
       } catch (_) {
-        app.showToast('已更新網址列，可直接複製網址分享');
+        app.showToast('已更新網址列為精簡分享連結，可直接複製分享');
       }
     };
 
@@ -1621,6 +1625,105 @@ window.BuildChecker = (() => {
     return { ok: true, msg: `已加入「${state.job}」10 格試配（${info.slot}：${info.zh}）` };
   }
 
+  // R25：精簡公開試配短碼（#b=1.<base64url>，僅收錄公開白名單欄位，零外部依賴）
+  function getPublicParamWhitelist() {
+    return new Set([
+      'stage', 'job', 'build', 'w', 'e', 'acc', 'arm',
+      'time', 'ref', 'alt', 'cross', 'autoLine', 'all8', 'atk', 'dmg',
+      ...Object.keys(conditions),
+      ...Object.keys(starDefaults)
+    ]);
+  }
+
+  function bytesToBase64Url(bytes) {
+    let bin = '';
+    for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+
+  function base64UrlToBytes(str) {
+    const padded = str.replace(/-/g, '+').replace(/_/g, '/') + '==='.slice((str.length + 3) % 4);
+    const bin = atob(padded);
+    const out = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+    return out;
+  }
+
+  function encodeShortCode(params) {
+    const src = params || window.BuildChecker.getHashParams();
+    const allow = getPublicParamWhitelist();
+    const esc = s => String(s).replace(/%/g, '%25').replace(/&/g, '%26').replace(/=/g, '%3D');
+    const parts = [];
+    for (const [k, v] of src.entries()) {
+      if (!allow.has(k)) continue;
+      parts.push(`${esc(k)}=${esc(v)}`);
+    }
+    const bytes = new TextEncoder().encode(parts.join('&'));
+    return '1.' + bytesToBase64Url(bytes);
+  }
+
+  function decodeShortCode(token) {
+    if (typeof token !== 'string' || token.length < 4 || token.length > 2048) {
+      return { ok: false, reason: '分享短碼長度無效' };
+    }
+    if (!token.startsWith('1.')) {
+      return { ok: false, reason: '不支援的分享短碼版本' };
+    }
+    const payload = token.slice(2);
+    if (!/^[A-Za-z0-9_-]+$/.test(payload)) {
+      return { ok: false, reason: '分享短碼格式錯誤' };
+    }
+    let bytes;
+    try {
+      bytes = base64UrlToBytes(payload);
+    } catch (_) {
+      return { ok: false, reason: '分享短碼解碼失敗' };
+    }
+    if (!bytes.length || bytes.length > 2048) {
+      return { ok: false, reason: '分享短碼內容長度無效' };
+    }
+    let text;
+    try {
+      text = new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+    } catch (_) {
+      return { ok: false, reason: '分享短碼編碼錯誤' };
+    }
+    if (!text) return { ok: false, reason: '分享短碼內容為空' };
+
+    const allow = getPublicParamWhitelist();
+    const out = new URLSearchParams();
+    let kept = 0;
+    for (const pair of text.split('&')) {
+      const eq = pair.indexOf('=');
+      if (eq <= 0) return { ok: false, reason: '分享短碼欄位格式錯誤' };
+      let k, v;
+      try {
+        k = decodeURIComponent(pair.slice(0, eq));
+        v = decodeURIComponent(pair.slice(eq + 1));
+      } catch (_) {
+        return { ok: false, reason: '分享短碼字元解碼失敗' };
+      }
+      if (!allow.has(k)) continue;
+      if (k === 'job') {
+        const norm = (typeof window !== 'undefined' && window.RuneCenter?.normalizeJobNames)
+          ? window.RuneCenter.normalizeJobNames(v)
+          : v;
+        if (allJobs.length && !allJobs.includes(norm)) {
+          return { ok: false, reason: '分享短碼包含無效職業' };
+        }
+        v = norm;
+      }
+      out.set(k, v);
+      kept++;
+    }
+    if (!kept) return { ok: false, reason: '分享短碼無有效公開欄位' };
+    const finalParams = new URLSearchParams();
+    finalParams.set('tab', 'runes');
+    finalParams.set('mode', 'builder');
+    for (const [k, v] of out.entries()) finalParams.set(k, v);
+    return { ok: true, params: finalParams };
+  }
+
   return {
     init,
     hasRune,
@@ -1628,6 +1731,8 @@ window.BuildChecker = (() => {
     applyBuild,
     buildCardPayload,
     formatMarkdownSummary,
+    encodeShortCode,
+    decodeShortCode,
     syncStageUI() {
       renderStageBar();
       renderBuild();
