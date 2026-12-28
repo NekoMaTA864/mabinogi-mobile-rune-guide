@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2f0ea">
 <title>瑪奇 Mobile｜多功能工具站</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261228-01">
-<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261228-01">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261228-02">
+<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261228-02">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261228-01">
+<link rel="stylesheet" href="styles.css?v=20261228-02">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -21,13 +21,13 @@
     <div class="header-top">
       <div>
         <div class="title-lockup">
-          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261228-01" width="36" height="36" alt="">
+          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261228-02" width="36" height="36" alt="">
           <h1>瑪奇 Mobile｜多功能工具站</h1>
         </div>
         <p class="header-desc">免登入純功能查表站｜台北時間紫洞排程、S1／S0 符文與 21 職養成、深淵團本懶人包與物資商店試算。</p>
       </div>
       <div class="gt-actions">
-      <button class="tool-btn" id="site-find" type="button" aria-haspopup="dialog" title="全站搜尋（/）">搜尋</button>
+      <button class="tool-btn" id="site-find" type="button" aria-haspopup="dialog" title="全站搜尋（/ 或 Ctrl+K）">搜尋</button>
       <button id="theme-toggle" class="tool-btn theme-btn" type="button" aria-pressed="false">
         <svg class="theme-btn-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M5 18.5 C4.5 14, 5.5 11.5, 7 10 L6.4 4.8 L10.2 8 C11.4 7.7, 12.6 7.7, 13.8 8 L17.6 4.8 L17 10 C18.5 11.5, 19.5 14, 19 18.5 C15.2 20, 8.8 20, 5 18.5 Z" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
@@ -238,9 +238,27 @@
           <button id="builder-hide-defect" class="tool-btn" type="button" aria-pressed="false">隱藏有缺陷</button>
           <button id="builder-clear" class="tool-btn" type="button">清空重選</button>
           <button id="builder-copy" class="tool-btn" type="button">複製試配摘要</button>
+          <button id="builder-copy-md" class="tool-btn" type="button">複製論壇表格</button>
+          <button id="builder-card" class="tool-btn" type="button">產生配裝圖卡</button>
           <button id="builder-share" class="tool-btn" type="button">複製分享連結</button>
         </div>
       </div>
+      <dialog id="builder-card-dialog" class="bc-card-dialog" aria-labelledby="bc-card-title">
+        <div class="bc-card-head">
+          <h3 id="bc-card-title">配裝健檢圖卡預覽（1080×1350）</h3>
+          <button id="bc-card-theme" class="tool-btn" type="button">切換圖卡底色</button>
+        </div>
+        <div class="bc-card-preview">
+          <canvas id="bc-card-canvas" width="1080" height="1350"></canvas>
+        </div>
+        <p id="bc-card-status" class="panel-meta" role="status"></p>
+        <div class="pr-row bc-card-actions">
+          <button id="bc-card-copy" class="tool-btn is-primary" type="button">複製圖片</button>
+          <button id="bc-card-download" class="tool-btn" type="button">下載 PNG</button>
+          <button id="bc-card-share" class="tool-btn" type="button" hidden>分享圖片</button>
+          <button id="bc-card-close" class="tool-btn" type="button">關閉</button>
+        </div>
+      </dialog>
 
       <div id="builder-build" class="build-bar"></div>
       <details id="goal-panel" class="rules-collapse">
@@ -474,7 +492,7 @@
   <!-- ===== 主分頁 4：副本機制（深淵／團本懶人包與歷史紀錄） ===== -->
   <section id="tab-dungeons" hidden>
     <div id="dungeon-empty" class="dg-empty-callout" role="status">
-      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261228-01" width="84" height="84" alt="" aria-hidden="true">
+      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261228-02" width="84" height="84" alt="" aria-hidden="true">
       <div class="dg-empty-copy">
         <div class="dg-empty-head">
           <span class="dg-empty-status">尚未展開副本</span>
@@ -819,31 +837,31 @@
 <div id="rune-tooltip" class="rune-tooltip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="runes.js?v=20261228-01"></script>
-<script src="data/runes-s0.js?v=20261228-01"></script>
-<script src="data/class-guides.js?v=20261228-01"></script>
-<script src="data/class-builds.js?v=20261228-01"></script>
-<script src="modules/class-builds.js?v=20261228-01"></script>
-<script src="data/s1-systems.js?v=20261228-01"></script>
-<script src="data/dungeons.js?v=20261228-01"></script>
-<script src="data/schedule.js?v=20261228-01"></script>
-<script src="data/tools-catalog.js?v=20261228-01"></script>
-<script src="data/barter.js?v=20261228-01"></script>
-<script src="data/roadmap.js?v=20261228-01"></script>
-<script src="modules/armor-stats.js?v=20261228-01"></script>
-<script src="modules/rune-reserve.js?v=20261228-01"></script>
-<script src="modules/local-builds.js?v=20261228-01"></script>
-<script src="modules/build-checker.js?v=20261228-01"></script>
-<script src="modules/rune-center.js?v=20261228-01"></script>
-<script src="modules/growth-tools.js?v=20261228-01"></script>
-<script src="modules/class-guide.js?v=20261228-01"></script>
-<script src="modules/dungeon-guide.js?v=20261228-01"></script>
-<script src="modules/barter-finder.js?v=20261228-01"></script>
-<script src="modules/calculators.js?v=20261228-01"></script>
-<script src="modules/roadmap-view.js?v=20261228-01"></script>
-<script src="modules/timer-board.js?v=20261228-01"></script>
-<script src="modules/site-search.js?v=20261228-01"></script>
-<script src="modules/toolbox.js?v=20261228-01"></script>
+<script src="runes.js?v=20261228-02"></script>
+<script src="data/runes-s0.js?v=20261228-02"></script>
+<script src="data/class-guides.js?v=20261228-02"></script>
+<script src="data/class-builds.js?v=20261228-02"></script>
+<script src="modules/class-builds.js?v=20261228-02"></script>
+<script src="data/s1-systems.js?v=20261228-02"></script>
+<script src="data/dungeons.js?v=20261228-02"></script>
+<script src="data/schedule.js?v=20261228-02"></script>
+<script src="data/tools-catalog.js?v=20261228-02"></script>
+<script src="data/barter.js?v=20261228-02"></script>
+<script src="data/roadmap.js?v=20261228-02"></script>
+<script src="modules/armor-stats.js?v=20261228-02"></script>
+<script src="modules/rune-reserve.js?v=20261228-02"></script>
+<script src="modules/local-builds.js?v=20261228-02"></script>
+<script src="modules/build-checker.js?v=20261228-02"></script>
+<script src="modules/rune-center.js?v=20261228-02"></script>
+<script src="modules/growth-tools.js?v=20261228-02"></script>
+<script src="modules/class-guide.js?v=20261228-02"></script>
+<script src="modules/dungeon-guide.js?v=20261228-02"></script>
+<script src="modules/barter-finder.js?v=20261228-02"></script>
+<script src="modules/calculators.js?v=20261228-02"></script>
+<script src="modules/roadmap-view.js?v=20261228-02"></script>
+<script src="modules/timer-board.js?v=20261228-02"></script>
+<script src="modules/site-search.js?v=20261228-02"></script>
+<script src="modules/toolbox.js?v=20261228-02"></script>
 <script>
 (() => {
   const tabSections = {

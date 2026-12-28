@@ -14,6 +14,15 @@
 #site-query {min-width:0;flex:1;font-size:16px}
 #site-hits {margin-top:14px;color:var(--muted);line-height:1.6}
 #site-hits a {display:block;padding:10px 4px;border-bottom:1px solid var(--border-soft);color:var(--accent)}
+/* R23 全站指揮列：分區、高亮與收藏按鈕 */
+.site-hint, .site-notice {margin:6px 0 10px;font-size:13px;color:var(--muted)}
+.site-notice {color:var(--accent);font-weight:500}
+.site-sec-head {margin:12px 0 4px;font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--muted)}
+.site-hit-row {display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--border-soft);border-radius:8px;padding:0 4px}
+.site-hit-row.is-active {background:var(--surface-alt, rgba(127,127,127,.12));outline:1px solid var(--accent)}
+#site-hits .site-hit-link {flex:1 1 auto;min-width:0;border-bottom:0;padding:10px 6px;overflow-wrap:anywhere;text-decoration:none}
+.site-pin-btn {flex:0 0 auto;min-width:38px;min-height:38px;padding:0;border:1px solid var(--border);border-radius:8px;background:transparent;color:var(--muted);font-size:16px;line-height:1;cursor:pointer}
+.site-pin-btn[aria-pressed="true"] {color:#d48f00;border-color:#d48f00}
 #site-hits a:hover {background:var(--accent-soft)}
 .gt-output.goal-summary {display:flex;flex-wrap:wrap;column-gap:14px}
 .goal-summary strong {width:100%}
@@ -3466,4 +3475,17 @@ body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img {
   .pr-diff-item { grid-template-columns:minmax(0,1fr); }
   .pr-diff-item select { width:100%; min-height:40px; }
   .pr-diff-actions button { flex:1 1 auto; }
+}
+
+/* R22 直式純配裝健檢圖卡預覽 Dialog */
+.bc-card-dialog { width:min(94vw, 520px); max-height:92dvh; padding:16px; color:var(--text); background:var(--surface, #fff); border:1px solid var(--border); border-radius:14px; }
+.bc-card-dialog::backdrop { background:#07122199; }
+.bc-card-head { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; }
+.bc-card-head h3 { margin:0; font-size:16px; }
+.bc-card-preview { border:1px solid var(--border); border-radius:10px; overflow:hidden; background:var(--surface-alt, #ece8df); }
+#bc-card-canvas { display:block; width:100%; height:auto; }
+.bc-card-actions { justify-content:flex-end; margin-top:10px; }
+@media(max-width:560px) {
+  .bc-card-dialog { padding:12px; }
+  .bc-card-actions button { flex:1 1 auto; }
 }

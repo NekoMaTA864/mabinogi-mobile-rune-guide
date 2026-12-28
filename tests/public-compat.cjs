@@ -39,6 +39,10 @@ function loadDataContext() {
     'modules/class-builds.js',
     'data/schedule.js',
     'data/barter.js',
+    'data/s1-systems.js',
+    'data/dungeons.js',
+    'data/roadmap.js',
+    'data/tools-catalog.js',
     'modules/armor-stats.js',
     'modules/rune-reserve.js',
   ];
@@ -50,7 +54,7 @@ function loadDataContext() {
   Object.assign(
     ctx,
     vm.runInNewContext(
-      '({runeInfo, s0RuneInfo, s0Runes, runes, runesEarly, ClassBuilds, SCHEDULE_CONFIG, BARTER_DATA})',
+      '({runeInfo, s0RuneInfo, s0Runes, runes, runesEarly, runeAliases, ClassBuilds, SCHEDULE_CONFIG, BARTER_DATA, S1_SYSTEM_GUIDES, DUNGEON_GUIDES, ROADMAP_MILESTONES, COMMUNITY_TOOLS})',
       ctx
     )
   );
@@ -437,6 +441,50 @@ function assertNegativeMutationsCaught(ctx, htmlText) {
   }
 }
 
+// 6. R23：全站指揮列純邏輯驗證（俗稱、異體字、多關鍵字 AND、公開唯一 ID）
+function assertSiteSearchLogic(ctx, center) {
+  const ssSandbox = {
+    window: {},
+    URLSearchParams,
+    Set,
+    Map,
+    Array,
+    Object,
+    String,
+    JSON,
+    S1_SYSTEM_GUIDES: ctx.S1_SYSTEM_GUIDES,
+    RuneCenter: center,
+    ClassBuilds: ctx.ClassBuilds,
+    DUNGEON_GUIDES: ctx.DUNGEON_GUIDES,
+    ROADMAP_MILESTONES: ctx.ROADMAP_MILESTONES,
+    COMMUNITY_TOOLS: ctx.COMMUNITY_TOOLS,
+    BARTER_DATA: ctx.BARTER_DATA,
+    runeInfo: ctx.runeInfo,
+    s0RuneInfo: ctx.s0RuneInfo,
+    runeAliases: ctx.runeAliases,
+  };
+  const SiteSearch = vm.runInNewContext(read('modules/site-search.js') + '\nSiteSearch', ssSandbox, { filename: 'modules/site-search.js' });
+  const rows = SiteSearch._test.index();
+  assert.ok(rows.length >= 400, `Unexpected search index size: ${rows.length}`);
+  assert.equal(new Set(rows.map(r => r.id)).size, rows.length, 'Search row IDs must be unique');
+  assert.ok(rows.every(r => !r.id.includes('#') && !r.id.includes('?')), 'Public search IDs must not embed raw URLs');
+
+  const hitDark = SiteSearch._test.matchRows(rows, '黑法');
+  assert.ok(hitDark.some(r => r.label === '暗黑術士'), 'Synonym 黑法 should hit 暗黑術士');
+
+  const hitElec = SiteSearch._test.matchRows(rows, '雷法');
+  assert.ok(hitElec.some(r => r.label === '電擊術士'), 'Synonym 雷法 should hit 電擊術士');
+
+  const hitVariant = SiteSearch._test.matchRows(rows, '拼死');
+  assert.ok(hitVariant.some(r => r.label.includes('拚死')), 'Variant 拼死 should hit 拚死+');
+
+  const hitAnd = SiteSearch._test.matchRows(rows, '格鬥 強擊');
+  assert.ok(hitAnd.length > 0 && hitAnd.every(r => (r.group + r.label + r.info).includes('格鬥') || (r.group + r.label + r.info).includes('強擊')), 'AND query 格鬥 強擊 should return hits');
+  assert.ok(SiteSearch._test.matchRows(rows, '黑法 不存在的詞XYZ').length === 0, 'AND query must reject non-matching token');
+  assert.equal(SiteSearch._test.MAX_PINS, 6);
+  assert.equal(SiteSearch._test.MAX_RECENT, 5);
+}
+
 (async () => {
   const ctx = loadDataContext();
   const htmlText = read('index.html');
@@ -445,7 +493,8 @@ function assertNegativeMutationsCaught(ctx, htmlText) {
   const center = assertLegacyHashesAndNormalization(ctx);
   await assertLocalBuildsCompat(ctx, center.allJobs);
   assertNegativeMutationsCaught(ctx, htmlText);
-  console.log(`R20 public-compat PASSED (version=${assetInfo.version}, versionedAssets=${assetInfo.count}, negativeMutations=3/3 caught)`);
+  assertSiteSearchLogic(ctx, center);
+  console.log(`R20/R23 public-compat PASSED (version=${assetInfo.version}, versionedAssets=${assetInfo.count}, negativeMutations=3/3 caught)`);
 })().catch(err => {
   console.error('R20 public-compat FAILED:', err);
   process.exitCode = 1;

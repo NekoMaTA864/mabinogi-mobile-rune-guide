@@ -17,8 +17,11 @@ window.BuildChecker = (() => {
   let openCatalogForSlot = null;
 
   // DOM 節點
-  let builderStageBar, jobSelect, fillT0Btn, hideDefectBtn, clearBtn, copyBtn, shareBtn;
+  let builderStageBar, jobSelect, fillT0Btn, hideDefectBtn, clearBtn, copyBtn, copyMdBtn, cardBtn, shareBtn;
   let slotsGrid, reportBox, previewList;
+  let cardDialog, cardCanvas, cardStatus, cardThemeBtn, cardCopyBtn, cardDownloadBtn, cardShareBtn, cardCloseBtn;
+  let cardDark = false;
+  let cardOpener = null;
 
   let hideDefect = false;
   const perJobAccs = new Map();
@@ -838,23 +841,15 @@ window.BuildChecker = (() => {
       el('p','note-text','特化參考　'+build.combos.join(' ／ ')+'。未登記不代表未持有，換裝前請在試配檢查聯動與衝突。'));
   }
 
-  function renderReport() {
-    renderGoal();
-    renderComparison();
-    reserve?.refresh();
-    const { el } = app;
-    reportBox.replaceChildren();
-
+  function collectReportData() {
     const chosenAcc = state.accessories.filter(Boolean);
     const chosenArm = state.armors.filter(Boolean);
     const allChosen = [state.weapon, state.emblem, ...chosenAcc, ...chosenArm].filter(Boolean);
+    const alerts = []; // { level: 'warn' | 'ok' | 'info', title, desc }
 
     if (!allChosen.length) {
-      reportBox.append(el('p', 'note-text', '填入符文或點「套用該職 T0 預設」，即可查看聯動與衝突提示。'));
-      return;
+      return { chosenAcc, chosenArm, allChosen, alerts, hitT0: 0, hitT12: 0, rwMatches: [] };
     }
-
-    const alerts = []; // { level: 'warn' | 'ok' | 'info', title, desc }
 
     // 1. 重複符文檢查
     const dupAcc = chosenAcc.filter((v, i) => chosenAcc.indexOf(v) !== i);
@@ -960,9 +955,10 @@ window.BuildChecker = (() => {
     });
 
     // 8★ 飾品符文之語對照
+    let rwMatches = [];
     if (chosenAcc.length) {
       const chosenAccNames = chosenAcc.map(k => runeInfo[k].zh);
-      const rwMatches = safeRunewords
+      rwMatches = safeRunewords
         .filter(rw => rw.family.includes(`（${state.job}）`))
         .map(rw => {
           const hits = rw.runes.filter(rn => chosenAccNames.some(cn => rn.includes(cn) || cn.includes(rn.replace(/（.*）/, ''))));
@@ -981,8 +977,24 @@ window.BuildChecker = (() => {
       }
     }
 
+    return { chosenAcc, chosenArm, allChosen, alerts, hitT0, hitT12, rwMatches };
+  }
+
+  function renderReport() {
+    renderGoal();
+    renderComparison();
+    reserve?.refresh();
+    const { el } = app;
+    reportBox.replaceChildren();
+
+    const data = collectReportData();
+    if (!data.allChosen.length) {
+      reportBox.append(el('p', 'note-text', '填入符文或點「套用該職 T0 預設」，即可查看聯動與衝突提示。'));
+      return;
+    }
+
     const list = el('div', 'check-list');
-    for (const a of alerts) {
+    for (const a of data.alerts) {
       const item = el('div', `check-item is-${a.level}`);
       item.append(el('strong', '', a.title), el('p', '', a.desc));
       list.append(item);
@@ -1036,6 +1048,340 @@ window.BuildChecker = (() => {
       `■ 飾品：${state.accessories.map(fmt).join(' ＋ ')}`,
       `■ 防具：${state.armors.map(fmt).join(' ／ ')}`
     ].join('\n');
+  }
+
+  // R22：嚴格公開白名單，絕不讀取個人名稱、戰力面板、備註、備用庫或 MMH 預覽資料
+  function buildCardPayload() {
+    const build = matchedBuild();
+    const report = collectReportData();
+    const slotDefs = [
+      ['武器', state.weapon],
+      ['徽章', state.emblem],
+      ['飾品 1', state.accessories[0]],
+      ['飾品 2', state.accessories[1]],
+      ['飾品 3', state.accessories[2]],
+      ['頭盔', state.armors[0]],
+      ['上衣', state.armors[1]],
+      ['下著', state.armors[2]],
+      ['手套', state.armors[3]],
+      ['鞋子', state.armors[4]],
+    ];
+    const slots = slotDefs.map(([slotLabel, key]) => {
+      const info = key && runeInfo[key] ? runeInfo[key] : null;
+      return {
+        slotLabel,
+        key: info ? key : '',
+        zh: info ? info.zh : '未選擇',
+        tierTag: info ? (info.tierTag || info.slot || '') : '',
+        defect: Boolean(info && isDefectRune(info)),
+      };
+    });
+    const highlights = report.alerts
+      .filter(a => !a.title.startsWith('已填入 ') && a.title !== '8★ 飾品符文之語收藏對照')
+      .slice(0, 4)
+      .map(a => ({ level: a.level, title: a.title, desc: a.desc }));
+    const runewords = report.rwMatches
+      .slice(0, 2)
+      .map(x => `「${x.rw.name}」${x.hits.length}/5 顆（${x.hits.join('、')}）`);
+    return {
+      job: state.job,
+      stageLabel: getStageLabel(),
+      filledCount: report.allChosen.length,
+      hitT0: report.hitT0,
+      hitT12: report.hitT12,
+      build: build ? { label: build.label, preview: Boolean(build.preview), combos: [...build.combos] } : null,
+      slots,
+      runewords,
+      highlights,
+      dateStr: new Date().toISOString().slice(0, 10),
+    };
+  }
+
+  function formatMarkdownSummary() {
+    const p = buildCardPayload();
+    const lines = [
+      `### ${p.job}｜${p.stageLabel} 10 格純配裝健檢`,
+      ...(p.build ? [`- **流派**：${p.build.preview ? '（韓服前瞻）' : ''}${p.build.label}｜**特化**：${p.build.combos.join(' ／ ')}`] : []),
+      `- **對照進度**：已填 ${p.filledCount}/10 格（T0：${p.hitT0}、T1/T2：${p.hitT12}）`,
+      '',
+      '| 部位 | 符文 | 品階／狀態 |',
+      '| :--- | :--- | :--- |',
+      ...p.slots.map(s => `| ${s.slotLabel} | ${s.zh} | ${s.key ? (s.defect ? `${s.tierTag || '缺陷'}（缺陷）` : (s.tierTag || '—')) : '空槽'} |`),
+    ];
+    if (p.runewords.length) lines.push('', `- **符文之語**：${p.runewords.join('；')}`);
+    if (p.highlights.length) lines.push(`- **關鍵提醒**：${p.highlights.map(h => h.title).join('；')}`);
+    lines.push('', `> 來源：瑪奇 Mobile 多功能工具站（${p.dateStr}）`);
+    return lines.join('\n');
+  }
+
+  function wrapLines(ctx, text, maxWidth, maxLines) {
+    const src = String(text || '');
+    if (!src) return [];
+    const lines = [];
+    let cur = '';
+    for (const ch of src) {
+      if (ch === '\n') {
+        lines.push(cur);
+        cur = '';
+        if (lines.length === maxLines) break;
+        continue;
+      }
+      const next = cur + ch;
+      if (ctx.measureText(next).width > maxWidth && cur) {
+        lines.push(cur);
+        if (lines.length === maxLines) {
+          let last = lines[lines.length - 1];
+          while (last.length > 0 && ctx.measureText(last + '…').width > maxWidth) {
+            last = last.slice(0, -1);
+          }
+          lines[lines.length - 1] = last + '…';
+          return lines;
+        }
+        cur = ch;
+      } else {
+        cur = next;
+      }
+    }
+    if (cur && lines.length < maxLines) lines.push(cur);
+    return lines;
+  }
+
+  function roundRect(ctx, x, y, w, h, r) {
+    const rad = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rad, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rad);
+    ctx.arcTo(x + w, y + h, x, y + h, rad);
+    ctx.arcTo(x, y + h, x, y, rad);
+    ctx.arcTo(x, y, x + w, y, rad);
+    ctx.closePath();
+  }
+
+  async function renderBuildCardCanvas(canvas, payload, darkCard) {
+    if (!canvas) return;
+    const ready = (typeof document !== 'undefined' && document.fonts && document.fonts.ready)
+      ? document.fonts.ready
+      : Promise.resolve();
+    await Promise.race([ready, new Promise(r => setTimeout(r, 1200))]);
+
+    const W = 1080, H = 1350;
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    const font = '"Noto Sans TC", "Microsoft JhengHei", "PingFang TC", sans-serif';
+    const pal = darkCard
+      ? {
+          bg: '#141920', card: '#1d242e', cardEmpty: '#181e26',
+          border: '#323d4c', text: '#eef2f6', muted: '#9aa6b5',
+          accent: '#6fa8ff', warn: '#f08b8b', ok: '#7ad39c',
+          chipBg: '#273242', headerBg: '#19202a', warnBg: '#2d1e22', okBg: '#192b24', infoBg: '#1c2633',
+        }
+      : {
+          bg: '#f6f3ec', card: '#ffffff', cardEmpty: '#efebe2',
+          border: '#d6cfc2', text: '#1d2228', muted: '#5d656f',
+          accent: '#2359a8', warn: '#b23636', ok: '#226f48',
+          chipBg: '#e7e2d7', headerBg: '#ece7dc', warnBg: '#faebeb', okBg: '#eaf5ee', infoBg: '#ebf1fa',
+        };
+
+    // 背景
+    ctx.fillStyle = pal.bg;
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = pal.accent;
+    ctx.fillRect(0, 0, W, 10);
+
+    // 頂部標題區
+    roundRect(ctx, 52, 44, W - 104, 178, 22);
+    ctx.fillStyle = pal.headerBg;
+    ctx.fill();
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = `500 22px ${font}`;
+    ctx.fillText('瑪奇 MOBILE · 10 格純配裝健檢圖卡', 84, 92);
+
+    ctx.fillStyle = pal.text;
+    ctx.font = `700 54px ${font}`;
+    ctx.fillText(payload.job, 84, 158);
+
+    // 階段膠囊
+    const stageText = payload.stageLabel;
+    ctx.font = `700 24px ${font}`;
+    const stW = Math.ceil(ctx.measureText(stageText).width) + 42;
+    roundRect(ctx, W - 84 - stW, 68, stW, 46, 23);
+    ctx.fillStyle = pal.chipBg;
+    ctx.fill();
+    ctx.fillStyle = pal.accent;
+    ctx.fillText(stageText, W - 84 - stW + 21, 99);
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = `500 23px ${font}`;
+    const statText = `已填 ${payload.filledCount}/10 格  ·  T0 ${payload.hitT0}  ·  T1/T2 ${payload.hitT12}`;
+    const statW = ctx.measureText(statText).width;
+    ctx.fillText(statText, W - 84 - statW, 160);
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = `400 20px ${font}`;
+    const bText = payload.build
+      ? `${payload.build.preview ? '[韓服前瞻] ' : ''}${payload.build.label}｜特化：${payload.build.combos.join(' ／ ')}`
+      : '自由配裝（未套用固定流派）｜僅含公開符文，不含個人面板與備註';
+    const bLines = wrapLines(ctx, bText, W - 168, 1);
+    ctx.fillText(bLines[0] || '', 84, 198);
+
+    // 10 格符文卡（2 欄 × 5 列）
+    const startY = 250;
+    const colGap = 24, rowGap = 18;
+    const cardW = (W - 104 - colGap) / 2;
+    const cardH = 114;
+    payload.slots.forEach((s, idx) => {
+      const col = idx % 2;
+      const row = Math.floor(idx / 2);
+      const x = 52 + col * (cardW + colGap);
+      const y = startY + row * (cardH + rowGap);
+
+      roundRect(ctx, x, y, cardW, cardH, 16);
+      ctx.fillStyle = s.key ? pal.card : pal.cardEmpty;
+      ctx.fill();
+      ctx.strokeStyle = s.defect ? pal.warn : pal.border;
+      ctx.lineWidth = s.defect ? 2.5 : 1.5;
+      ctx.stroke();
+
+      // 部位小標
+      ctx.fillStyle = pal.muted;
+      ctx.font = `600 20px ${font}`;
+      ctx.fillText(s.slotLabel, x + 22, y + 36);
+
+      // 品階或缺陷標籤
+      const badge = s.key ? (s.defect ? '缺陷' : s.tierTag.replace(/・.*/, '')) : '';
+      if (badge) {
+        ctx.font = `600 18px ${font}`;
+        const bw = Math.min(200, Math.ceil(ctx.measureText(badge).width) + 22);
+        roundRect(ctx, x + cardW - 20 - bw, y + 14, bw, 30, 15);
+        ctx.fillStyle = s.defect ? pal.warnBg : pal.chipBg;
+        ctx.fill();
+        ctx.fillStyle = s.defect ? pal.warn : pal.muted;
+        const bClip = wrapLines(ctx, badge, bw - 14, 1)[0] || '';
+        ctx.fillText(bClip, x + cardW - 20 - bw + 11, y + 35);
+      }
+
+      // 符文中文名（安全換行防長名稱裁切）
+      ctx.fillStyle = s.key ? pal.text : pal.muted;
+      ctx.font = `700 30px ${font}`;
+      const nameLines = wrapLines(ctx, s.zh, cardW - 44, 1);
+      ctx.fillText(nameLines[0] || '', x + 22, y + 84);
+    });
+
+    // 下方：符文之語與關鍵聯動摘要
+    let curY = startY + 5 * (cardH + rowGap) + 18;
+    const footerY = H - 72;
+
+    if (payload.runewords.length) {
+      const rwText = '符文之語：' + payload.runewords.join('；');
+      ctx.font = `600 21px ${font}`;
+      const rwLines = wrapLines(ctx, rwText, W - 152, 2);
+      const boxH = 30 + rwLines.length * 30;
+      roundRect(ctx, 52, curY, W - 104, boxH, 14);
+      ctx.fillStyle = pal.okBg;
+      ctx.fill();
+      ctx.strokeStyle = pal.ok;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+      ctx.fillStyle = pal.ok;
+      rwLines.forEach((ln, i) => ctx.fillText(ln, 76, curY + 34 + i * 30));
+      curY += boxH + 14;
+    }
+
+    ctx.fillStyle = pal.text;
+    ctx.font = `700 24px ${font}`;
+    ctx.fillText('關鍵檢核與聯動提醒', 54, curY + 26);
+    curY += 42;
+
+    if (!payload.highlights.length) {
+      roundRect(ctx, 52, curY, W - 104, 68, 14);
+      ctx.fillStyle = pal.infoBg;
+      ctx.fill();
+      ctx.fillStyle = pal.muted;
+      ctx.font = `500 22px ${font}`;
+      ctx.fillText(payload.filledCount ? '目前組合無偵測到重複、唯一衝突或缺陷提醒。' : '尚未填入符文，可於工具站套用預設後再產圖。', 76, curY + 42);
+    } else {
+      for (const h of payload.highlights) {
+        if (curY + 66 > footerY - 12) break;
+        const bg = h.level === 'warn' ? pal.warnBg : h.level === 'ok' ? pal.okBg : pal.infoBg;
+        const fg = h.level === 'warn' ? pal.warn : h.level === 'ok' ? pal.ok : pal.accent;
+        ctx.font = `700 21px ${font}`;
+        const tLines = wrapLines(ctx, h.title, W - 156, 1);
+        ctx.font = `400 18px ${font}`;
+        const dLines = wrapLines(ctx, h.desc, W - 156, 1);
+        const hBox = 72;
+        if (curY + hBox > footerY - 12) break;
+        roundRect(ctx, 52, curY, W - 104, hBox, 12);
+        ctx.fillStyle = bg;
+        ctx.fill();
+        ctx.fillStyle = fg;
+        ctx.font = `700 21px ${font}`;
+        ctx.fillText(tLines[0] || '', 76, curY + 30);
+        ctx.fillStyle = pal.muted;
+        ctx.font = `400 18px ${font}`;
+        ctx.fillText(dLines[0] || '', 76, curY + 56);
+        curY += hBox + 10;
+      }
+    }
+
+    // 頁尾浮水印
+    ctx.strokeStyle = pal.border;
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(52, footerY);
+    ctx.lineTo(W - 52, footerY);
+    ctx.stroke();
+
+    ctx.fillStyle = pal.muted;
+    ctx.font = `500 20px ${font}`;
+    ctx.fillText('瑪奇 Mobile 多功能工具站  ·  nekomata864.github.io/mabinogi-mobile-rune-guide', 52, footerY + 38);
+    const dtW = ctx.measureText(payload.dateStr).width;
+    ctx.fillText(payload.dateStr, W - 52 - dtW, footerY + 38);
+  }
+
+  function canvasToPngBlob(canvas) {
+    return new Promise((resolve, reject) => {
+      canvas.toBlob(blob => {
+        if (blob) resolve(blob);
+        else reject(new Error('無法產生 PNG'));
+      }, 'image/png');
+    });
+  }
+
+  async function openCardDialog() {
+    if (!cardDialog || !cardCanvas) return;
+    cardOpener = document.activeElement;
+    cardDark = document.documentElement.dataset.theme === 'dark';
+    const payload = buildCardPayload();
+    cardStatus.textContent = '繪製預覽中…';
+    if (cardDialog.showModal) cardDialog.showModal();
+    else cardDialog.open = true;
+    await renderBuildCardCanvas(cardCanvas, payload, cardDark);
+    cardStatus.textContent = '已產生 1080×1350 純配裝圖卡（不含個人名稱、面板與備註）。';
+    if (cardShareBtn) {
+      let canShareFile = false;
+      try {
+        if (navigator.canShare && typeof File === 'function') {
+          const probe = new File([new Uint8Array([137,80,78,71])], 'probe.png', { type: 'image/png' });
+          canShareFile = navigator.canShare({ files: [probe] });
+        }
+      } catch { canShareFile = false; }
+      cardShareBtn.hidden = !canShareFile;
+    }
+  }
+
+  function closeCardDialog() {
+    if (!cardDialog) return;
+    if (cardDialog.open && cardDialog.close) cardDialog.close();
+    else cardDialog.open = false;
+    if (cardOpener && cardOpener.isConnected && cardOpener.focus) {
+      cardOpener.focus({ preventScroll: true });
+    }
+    cardOpener = null;
   }
 
   function render() {
@@ -1096,7 +1442,17 @@ window.BuildChecker = (() => {
     hideDefectBtn = document.querySelector('#builder-hide-defect');
     clearBtn = document.querySelector('#builder-clear');
     copyBtn = document.querySelector('#builder-copy');
+    copyMdBtn = document.querySelector('#builder-copy-md');
+    cardBtn = document.querySelector('#builder-card');
     shareBtn = document.querySelector('#builder-share');
+    cardDialog = document.querySelector('#builder-card-dialog');
+    cardCanvas = document.querySelector('#bc-card-canvas');
+    cardStatus = document.querySelector('#bc-card-status');
+    cardThemeBtn = document.querySelector('#bc-card-theme');
+    cardCopyBtn = document.querySelector('#bc-card-copy');
+    cardDownloadBtn = document.querySelector('#bc-card-download');
+    cardShareBtn = document.querySelector('#bc-card-share');
+    cardCloseBtn = document.querySelector('#bc-card-close');
     slotsGrid = document.querySelector('#builder-slots');
     reportBox = document.querySelector('#builder-report');
     previewList = document.querySelector('#builder-preview-chips');
@@ -1133,6 +1489,68 @@ window.BuildChecker = (() => {
         app.showToast('瀏覽器未允許自動複製，請手動選取');
       }
     };
+    if (copyMdBtn) {
+      copyMdBtn.onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(formatMarkdownSummary());
+          app.showToast(`已複製「${state.job}」論壇 Markdown 表格`);
+        } catch (_) {
+          app.showToast('瀏覽器未允許自動複製，請手動複製摘要');
+        }
+      };
+    }
+    if (cardBtn && cardDialog) {
+      cardBtn.onclick = () => { openCardDialog(); };
+      cardCloseBtn.onclick = closeCardDialog;
+      cardDialog.addEventListener('cancel', e => {
+        e.preventDefault();
+        closeCardDialog();
+      });
+      cardThemeBtn.onclick = async () => {
+        cardDark = !cardDark;
+        await renderBuildCardCanvas(cardCanvas, buildCardPayload(), cardDark);
+        cardStatus.textContent = `已切換為${cardDark ? '深色' : '淺色'}圖卡底色。`;
+      };
+      cardCopyBtn.onclick = async () => {
+        try {
+          if (typeof ClipboardItem === 'undefined' || !navigator.clipboard?.write) {
+            throw new Error('ClipboardItem unsupported');
+          }
+          const blob = await canvasToPngBlob(cardCanvas);
+          await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]);
+          cardStatus.textContent = '已複製 PNG 圖卡，可直接貼到 Discord 或巴哈。';
+          app.showToast('已複製配裝健檢圖卡');
+        } catch (_) {
+          cardStatus.textContent = '此瀏覽器未允許複製圖片，請改點「下載 PNG」儲存後貼上。';
+        }
+      };
+      cardDownloadBtn.onclick = async () => {
+        try {
+          const payload = buildCardPayload();
+          const blob = await canvasToPngBlob(cardCanvas);
+          const url = URL.createObjectURL(blob);
+          const a = app.el('a', '');
+          a.href = url;
+          a.download = `mabi-build-${payload.job}-${payload.dateStr}.png`;
+          a.click();
+          setTimeout(() => URL.revokeObjectURL(url), 30000);
+          cardStatus.textContent = `已下載 ${a.download}`;
+        } catch (_) {
+          cardStatus.textContent = '無法產生下載檔，請長按預覽圖儲存或截圖。';
+        }
+      };
+      cardShareBtn.onclick = async () => {
+        try {
+          const payload = buildCardPayload();
+          const blob = await canvasToPngBlob(cardCanvas);
+          const file = new File([blob], `mabi-build-${payload.job}-${payload.dateStr}.png`, { type: 'image/png' });
+          await navigator.share({ files: [file], title: `${payload.job} 配裝健檢圖卡` });
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          cardStatus.textContent = '無法開啟系統分享，請改用「下載 PNG」。';
+        }
+      };
+    }
     shareBtn.onclick = async () => {
       if (comparison.open && !rangeRows()) {
         app.showToast('請先修正比較區間，或收合比較再分享');
@@ -1208,6 +1626,8 @@ window.BuildChecker = (() => {
     hasRune,
     equipRune,
     applyBuild,
+    buildCardPayload,
+    formatMarkdownSummary,
     syncStageUI() {
       renderStageBar();
       renderBuild();
