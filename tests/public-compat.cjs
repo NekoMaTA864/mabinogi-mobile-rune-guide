@@ -262,12 +262,14 @@ function createLocalBuildsHarness(ctx, jobs, initialStore = null) {
 
   for (const id of [
     'pr-panel', 'pr-gear', 'pr-list', 'pr-status', 'pr-name',
-    'pr-new', 'pr-update', 'pr-load', 'pr-fresh', 'pr-delete',
+    'pr-new', 'pr-update', 'pr-load', 'pr-compare', 'pr-fresh', 'pr-delete',
     'pr-apply', 'pr-export', 'pr-export-one', 'pr-import', 'pr-file',
     'pr-verify-backup', 'pr-verify-file', 'pr-backup-meta', 'pr-backup-dot',
     'pr-undo-bar', 'pr-undo-label', 'pr-undo',
+    'pr-history-box', 'pr-history-list',
     'pr-diff-dialog', 'pr-diff-title', 'pr-diff-summary', 'pr-diff-list',
     'pr-diff-cancel', 'pr-diff-apply',
+    'pr-compare-dialog', 'pr-cmp-a', 'pr-cmp-b', 'pr-cmp-swap', 'pr-cmp-summary', 'pr-cmp-list', 'pr-cmp-close',
   ]) {
     makeNode(id);
   }
@@ -330,7 +332,7 @@ function createLocalBuildsHarness(ctx, jobs, initialStore = null) {
     trial: () => false,
   };
   sandbox.window.LocalBuilds.init(app, jobs, () => new URLSearchParams('mode=builder&job=魔法師'), () => {}, reserve);
-  return { nodes, store, status: () => nodes.get('pr-status').textContent, localStorage };
+  return { nodes, store, status: () => nodes.get('pr-status').textContent, localStorage, api: sandbox.window.LocalBuilds };
 }
 
 function makeSampleValues(ctx) {
@@ -627,6 +629,85 @@ function assertShortCodeCodec(ctx, jobs) {
   return { count, avgSavingPct };
 }
 
+// 9. R26：兩份存檔差異比較純邏輯、最多 5 筆歷史上限與 QuotaExceeded 不阻斷主存檔
+function assertR26CompareAndHistory(ctx, jobs) {
+  const baseVals = makeSampleValues(ctx);
+  const wKeys = Object.keys(ctx.runeInfo).filter(k => ctx.runeInfo[k].slot === '武器');
+  const a = {
+    name: '甲',
+    values: { ...baseVals, cp: '50000', notes0: '舊詞條' },
+    reserve: ctx.RuneReserve.blank(),
+    time: 1700000000000,
+    params: `mode=builder&job=魔法師&w=${wKeys[0]}&acc=,,&arm=,,,,`,
+  };
+  const b = {
+    name: '乙',
+    values: { ...baseVals, cp: '52500', notes0: '新詞條' },
+    reserve: { ...ctx.RuneReserve.blank(), items: [{ key: wKeys[1], kind: 'physical', pos: -1 }] },
+    time: 1700000001000,
+    params: `mode=builder&job=暗黑術士&stage=late&w=${wKeys[1]}&acc=,,&arm=,,,,`,
+  };
+
+  const h = createLocalBuildsHarness(ctx, jobs, [
+    ['mabinogi-mobile-rune-guide:profiles:v1', JSON.stringify({ version: 2, records: [a] })],
+  ]);
+  const { computeRecordDiff, historyKey, MAX_HISTORY } = h.api._test;
+  assert.equal(MAX_HISTORY, 5);
+  const sameDiff = computeRecordDiff(a, { ...a, name: '甲副本' });
+  assert.equal(sameDiff.identical, true);
+  assert.equal(sameDiff.rows.length, 0);
+
+  const d = computeRecordDiff(a, b);
+  assert.equal(d.identical, false);
+  const labels = d.rows.map(r => r.label);
+  assert.ok(labels.includes('職業'));
+  assert.ok(labels.includes('賽季階段'));
+  assert.ok(labels.includes('武器'));
+  assert.ok(labels.includes('戰鬥力'));
+  assert.equal(d.rows.find(r => r.label === '戰鬥力').delta, '+2500');
+  assert.ok(labels.includes('武器・符文／刻印詞條'));
+  assert.ok(labels.includes('備用符文庫'));
+  // 不得包含相同的空白欄位
+  assert.ok(!labels.includes('徽章'));
+
+  // 模擬連續刪除 7 次：historyKey 上限必須為 5
+  for (let i = 0; i < 7; i++) {
+    const rec = { ...a, name: '歷史' + i, values: { ...baseVals, cp: String(50000 + i * 100) } };
+    const hh = createLocalBuildsHarness(ctx, jobs, [
+      ['mabinogi-mobile-rune-guide:profiles:v1', JSON.stringify({ version: 2, records: [rec] })],
+      [historyKey, h.store.get(historyKey) || JSON.stringify({ version: 1, entries: [] })],
+    ]);
+    hh.nodes.get('pr-list').value = rec.name;
+    hh.nodes.get('pr-delete').onclick();
+    h.store.set(historyKey, hh.store.get(historyKey));
+  }
+  const histObj = JSON.parse(h.store.get(historyKey));
+  assert.equal(histObj.entries.length, 5, 'History must cap at 5 entries');
+  assert.equal(histObj.entries[0].record.name, '歷史6');
+
+  // QuotaExceeded 於 historyKey 時，不得阻斷主存檔刪除／更新
+  const hQuota = createLocalBuildsHarness(ctx, jobs, [
+    ['mabinogi-mobile-rune-guide:profiles:v1', JSON.stringify({ version: 2, records: [a] })],
+  ]);
+  const origSet = hQuota.localStorage.setItem;
+  hQuota.localStorage.setItem = (k, v) => {
+    if (k === historyKey) throw new DOMException('quota', 'QuotaExceededError');
+    return origSet(k, v);
+  };
+  hQuota.nodes.get('pr-list').value = '甲';
+  hQuota.nodes.get('pr-delete').onclick();
+  assert.equal(JSON.parse(hQuota.store.get('mabinogi-mobile-rune-guide:profiles:v1')).records.length, 0, 'History quota error must not block primary save');
+}
+
+// 10. R27：確認 GitHub Actions CI 工作流與 DATA_SCHEMA.md 存在且一致
+function assertR27CiAndSchema() {
+  const wf = read('.github/workflows/validate-data.yml');
+  assert.ok(wf.includes('node tests/public-compat.cjs'), 'CI workflow must run node tests/public-compat.cjs');
+  assert.ok(wf.includes('actions/checkout@'), 'CI workflow must checkout repo');
+  const schema = read('DATA_SCHEMA.md');
+  assert.ok(schema.includes('runes.js') && schema.includes('LocalBuilds') && schema.includes('node tests/public-compat.cjs'));
+}
+
 (async () => {
   const ctx = loadDataContext();
   const htmlText = read('index.html');
@@ -638,7 +719,9 @@ function assertShortCodeCodec(ctx, jobs) {
   assertSiteSearchLogic(ctx, center);
   assertScheduleAlertsAndIcs(ctx);
   const r25 = assertShortCodeCodec(ctx, center.allJobs);
-  console.log(`R20/R23/R24/R25 public-compat PASSED (version=${assetInfo.version}, versionedAssets=${assetInfo.count}, negativeMutations=3/3 caught, r25Profiles=${r25.count}, r25AvgSaving=${r25.avgSavingPct}%)`);
+  assertR26CompareAndHistory(ctx, center.allJobs);
+  assertR27CiAndSchema();
+  console.log(`R20/R23/R24/R25/R26/R27 public-compat PASSED (version=${assetInfo.version}, versionedAssets=${assetInfo.count}, negativeMutations=3/3 caught, r25Profiles=${r25.count}, r25AvgSaving=${r25.avgSavingPct}%)`);
 })().catch(err => {
   console.error('R20 public-compat FAILED:', err);
   process.exitCode = 1;

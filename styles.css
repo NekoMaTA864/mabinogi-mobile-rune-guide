@@ -3515,3 +3515,29 @@ body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img {
   flex: none;
   margin: 0;
 }
+
+/* R26 任意兩份存檔差異比較與近期變更紀錄 */
+.pr-cmp-row, .pr-hist-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 6px 10px;
+  align-items: center;
+  padding: 9px 4px;
+  border-bottom: 1px solid var(--border-soft, var(--border));
+  font-size: 13px;
+}
+.pr-cmp-row { grid-template-columns: minmax(90px, 120px) minmax(0, 1fr); }
+.pr-cmp-label { font-weight: 600; color: var(--text); overflow-wrap: anywhere; }
+.pr-cmp-vals { min-width: 0; color: var(--muted); overflow-wrap: anywhere; line-height: 1.45; }
+.pr-cmp-vals strong { color: var(--text); }
+.pr-cmp-delta { color: var(--accent); font-weight: 600; margin-left: 6px; white-space: nowrap; }
+.pr-hist-meta { min-width: 0; overflow-wrap: anywhere; }
+.pr-hist-meta small { display: block; color: var(--muted); margin-top: 2px; font-size: 12px; }
+#pr-compare-dialog .pr-row select { flex: 1 1 160px; }
+#pr-compare-dialog #pr-cmp-swap { flex: 0 0 auto; }
+@media(max-width:560px) {
+  .pr-cmp-row, .pr-hist-row { grid-template-columns: minmax(0, 1fr); }
+  .pr-hist-row button { width: 100%; min-height: 40px; }
+  #pr-compare-dialog .pr-row select { flex-basis: 100%; }
+  #pr-compare-dialog #pr-cmp-swap { width: 100%; }
+}

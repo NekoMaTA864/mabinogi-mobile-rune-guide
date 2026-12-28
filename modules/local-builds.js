@@ -3,8 +3,11 @@ window.LocalBuilds = (() => {
   const storageKey = 'mabinogi-mobile-rune-guide:profiles:v1';
   const metaKey = 'mabinogi-mobile-rune-guide:profiles-meta:v1';
   const undoKey = 'mabinogi-mobile-rune-guide:profiles-undo:v1';
+  const historyKey = 'mabinogi-mobile-rune-guide:profiles-history:v1';
   const MAX_RECORDS = 100;
   const MAX_BYTES = 4 * 1024 * 1024;
+  const MAX_HISTORY = 5;
+  const MAX_HISTORY_BYTES = 512 * 1024;
   const BACKUP_WARN_DAYS = 7;
   const BACKUP_WARN_DIRTY = 5;
   const parts = ['武器','徽章','飾品 1','飾品 2','飾品 3','頭盔','上衣','下著','手套','鞋子'];
@@ -89,6 +92,81 @@ window.LocalBuilds = (() => {
 
   function safeFilename(name) {
     return String(name).replace(/[\\/:*?"<>|\x00-\x1f]/g, '_').slice(0, 30) || 'build';
+  }
+
+  function runeLabel(key) {
+    if (!key) return '未選擇';
+    return (typeof runeInfo !== 'undefined' && runeInfo[key]?.zh) ? runeInfo[key].zh : key;
+  }
+
+  // R26：純函式比較兩份存檔，僅輸出有差異之項目
+  function computeRecordDiff(a, b) {
+    const rows = [];
+    const qa = new URLSearchParams(a.params || '');
+    const qb = new URLSearchParams(b.params || '');
+    const stageA = qa.get('stage') === 'late' ? 'S1 季末／終局' : 'S1 開季／過渡';
+    const stageB = qb.get('stage') === 'late' ? 'S1 季末／終局' : 'S1 開季／過渡';
+    const sa = extractSlotMap(a.params || '');
+    const sb = extractSlotMap(b.params || '');
+
+    if (sa.job !== sb.job) {
+      rows.push({ group: '基本', label: '職業', valA: sa.job || '—', valB: sb.job || '—', delta: '' });
+    }
+    if (stageA !== stageB) {
+      rows.push({ group: '基本', label: '賽季階段', valA: stageA, valB: stageB, delta: '' });
+    }
+    for (let i = 0; i < 10; i++) {
+      if (sa.slots[i] !== sb.slots[i]) {
+        rows.push({ group: '符文', label: parts[i], valA: runeLabel(sa.slots[i]), valB: runeLabel(sb.slots[i]), delta: '' });
+      }
+    }
+    for (const [id, label] of profileFields) {
+      const va = (a.values && a.values[id]) || '';
+      const vb = (b.values && b.values[id]) || '';
+      if (va === vb) continue;
+      let delta = '';
+      if (va !== '' && vb !== '') {
+        const na = Number(va), nb = Number(vb);
+        if (Number.isFinite(na) && Number.isFinite(nb)) {
+          const d = Math.round((nb - na) * 100) / 100;
+          delta = d > 0 ? `+${d}` : `${d}`;
+        }
+      }
+      rows.push({ group: '面板', label, valA: va || '未填', valB: vb || '未填', delta });
+    }
+    for (let i = 0; i < parts.length; i++) {
+      for (const [k, title] of itemFields) {
+        const id = k + i;
+        const va = (a.values && a.values[id]) || '';
+        const vb = (b.values && b.values[id]) || '';
+        if (va !== vb) {
+          rows.push({ group: '部位', label: `${parts[i]}・${title}`, valA: va || '未填', valB: vb || '未填', delta: '' });
+        }
+      }
+    }
+    if (canonicalJson(a.reserve) !== canonicalJson(b.reserve)) {
+      const ia = (a.reserve && Array.isArray(a.reserve.items)) ? a.reserve.items : [];
+      const ib = (b.reserve && Array.isArray(b.reserve.items)) ? b.reserve.items : [];
+      const keySet = items => new Set(items.map(x => `${x.key || ''}:${x.kind || ''}:${x.pos ?? -1}`));
+      const saKeys = keySet(ia), sbKeys = keySet(ib);
+      const added = ib.filter(x => !saKeys.has(`${x.key || ''}:${x.kind || ''}:${x.pos ?? -1}`)).map(x => runeLabel(x.key));
+      const removed = ia.filter(x => !sbKeys.has(`${x.key || ''}:${x.kind || ''}:${x.pos ?? -1}`)).map(x => runeLabel(x.key));
+      const note = [
+        added.length ? `＋${added.slice(0, 4).join('、')}${added.length > 4 ? '…' : ''}` : '',
+        removed.length ? `－${removed.slice(0, 4).join('、')}${removed.length > 4 ? '…' : ''}` : '',
+      ].filter(Boolean).join(' / ');
+      rows.push({
+        group: '備用庫',
+        label: '備用符文庫',
+        valA: `${ia.length} 筆`,
+        valB: `${ib.length} 筆`,
+        delta: note || '設定不同',
+      });
+    }
+    if (!rows.length && a.params !== b.params) {
+      rows.push({ group: '設定', label: '防具比較參數', valA: '不同設定', valB: '不同設定', delta: '' });
+    }
+    return { identical: rows.length === 0, rows };
   }
 
   function init(app, jobs, snapshot, apply, reserve) {
@@ -192,6 +270,52 @@ window.LocalBuilds = (() => {
       }
     }
 
+    function readHistory() {
+      try {
+        const raw = localStorage.getItem(historyKey);
+        if (!raw) return [];
+        const parsed = JSON.parse(raw);
+        if (!plain(parsed) || parsed.version !== 1 || !Array.isArray(parsed.entries)) return [];
+        return parsed.entries.filter(e =>
+          plain(e) && typeof e.id === 'string' && Number.isSafeInteger(e.at) && typeof e.label === 'string' && plain(e.record)
+        ).slice(0, MAX_HISTORY);
+      } catch {
+        return [];
+      }
+    }
+
+    function writeHistory(entries) {
+      let list = entries.slice(0, MAX_HISTORY);
+      while (list.length) {
+        const raw = JSON.stringify({ version: 1, entries: list });
+        if (new Blob([raw]).size <= MAX_HISTORY_BYTES) {
+          try {
+            localStorage.setItem(historyKey, raw);
+            return true;
+          } catch {
+            list = list.slice(0, list.length - 1);
+            continue;
+          }
+        }
+        list = list.slice(0, list.length - 1);
+      }
+      return false;
+    }
+
+    function pushHistorySnapshots(action, label, oldRecords) {
+      if (!Array.isArray(oldRecords) || !oldRecords.length) return;
+      const existing = readHistory();
+      const now = Date.now();
+      const added = oldRecords.slice(0, MAX_HISTORY).map((rec, idx) => ({
+        id: `${now}-${idx}-${Math.random().toString(36).slice(2, 7)}`,
+        at: now,
+        action,
+        label,
+        record: JSON.parse(JSON.stringify(rec)),
+      }));
+      writeHistory([...added, ...existing]);
+    }
+
     let records=[], last=null;
     let meta = readMeta();
     let pendingImport = null;
@@ -225,13 +349,64 @@ window.LocalBuilds = (() => {
       }
     }
 
+    function renderHistory() {
+      const box = $('history-list');
+      if (!box) return;
+      const entries = readHistory();
+      box.replaceChildren();
+      if (!entries.length) {
+        box.append(app.el('p', 'panel-meta', '目前尚無變更快照。覆寫、刪除或匯入覆蓋時會自動保留舊版快照。'));
+        return;
+      }
+      for (const entry of entries) {
+        const row = app.el('div', 'pr-hist-row');
+        const metaWrap = app.el('div', 'pr-hist-meta');
+        const job = new URLSearchParams(entry.record.params || '').get('job') || '';
+        metaWrap.append(
+          app.el('strong', '', `${entry.record.name} · ${job}`),
+          app.el('small', '', `${entry.label}｜${formatTime(entry.at)}`)
+        );
+        const btn = app.el('button', 'tool-btn', '另存還原為副本');
+        btn.type = 'button';
+        btn.onclick = guard(() => {
+          const checkRec = JSON.parse(JSON.stringify(entry.record));
+          validate({ version: 2, records: [checkRec] });
+          const used = new Set(records.map(r => r.name));
+          const targetName = used.has(checkRec.name)
+            ? uniqueCopyName(checkRec.name.slice(0, 30) + ' 舊版', used)
+            : checkRec.name;
+          const restored = { ...checkRec, name: targetName, time: Date.now() };
+          persist(
+            [restored, ...records],
+            targetName,
+            `已另存還原為「${targetName}」（原較新存檔未更動）。`,
+            {
+              undo: {
+                action: 'import',
+                label: `還原副本「${targetName}」`,
+                prevOrder: records.map(r => r.name),
+                affected: [],
+                addedNames: [targetName],
+              },
+              toast: true,
+            }
+          );
+        });
+        row.append(metaWrap, btn);
+        box.append(row);
+      }
+    }
+
     function refresh(name='') {
       const list=$('list');
       list.replaceChildren(new Option(records.length?'選擇存檔（'+records.length+'）':'尚無存檔',''));
       for(const r of records) list.add(new Option(r.name+' · '+new URLSearchParams(r.params).get('job'),r.name));
       list.value=name;
+      const cmpBtn = $('compare');
+      if (cmpBtn) cmpBtn.disabled = records.length < 2;
       list.onchange();
       updateBackupUI();
+      renderHistory();
     }
     function selected() { return records.find(r=>r.name===$('list').value); }
     $('list').onchange=()=>{
@@ -263,6 +438,11 @@ window.LocalBuilds = (() => {
           lastMutatedAt: Date.now(),
         };
         writeMeta(meta);
+      }
+
+      // 寫入近期變更快照（獨立鍵，空間不足不阻斷主存檔寫入）
+      if (opts.history) {
+        try { pushHistorySnapshots(opts.history.action, opts.history.label, opts.history.records); } catch {}
       }
 
       // 儲存或清除單步 Undo 快照
@@ -326,7 +506,12 @@ window.LocalBuilds = (() => {
         [record,...records.filter(r=>r!==current)],
         name,
         '已保存「'+name+'」。',
-        { undo: undoInfo, clearUndo: !undoInfo, toast: Boolean(undoInfo) }
+        {
+          undo: undoInfo,
+          clearUndo: !undoInfo,
+          history: current ? { action: 'update', label: `覆寫「${current.name}」前`, records: [current] } : null,
+          toast: Boolean(undoInfo),
+        }
       );
     }
 
@@ -359,7 +544,16 @@ window.LocalBuilds = (() => {
         affected: [JSON.parse(JSON.stringify(r))],
         addedNames: [],
       };
-      persist(records.filter(x=>x!==r),'','存檔已刪除，畫面資料仍保留。',{ undo: undoInfo, toast: true });
+      persist(
+        records.filter(x=>x!==r),
+        '',
+        '存檔已刪除，畫面資料仍保留。',
+        {
+          undo: undoInfo,
+          history: { action: 'delete', label: `刪除「${r.name}」前`, records: [r] },
+          toast: true,
+        }
+      );
     });
 
     const undoBtn = $('undo');
@@ -537,7 +731,13 @@ window.LocalBuilds = (() => {
         };
         const msg = `已匯入：新增 ${m.addCount}、副本 ${m.copyCount}、覆蓋 ${m.overwriteCount}、略過 ${m.skipCount}。`;
         closeDiff(false);
-        persist(m.nextRecords, '', msg, { undo: undoInfo, toast: true });
+        persist(m.nextRecords, '', msg, {
+          undo: undoInfo,
+          history: m.overwrittenOriginals.length
+            ? { action: 'import', label: '匯入覆蓋前', records: m.overwrittenOriginals.slice(0, MAX_HISTORY) }
+            : null,
+          toast: true,
+        });
       });
     }
 
@@ -605,6 +805,88 @@ window.LocalBuilds = (() => {
       else if (dialog) dialog.open = true;
     });
 
+    // R26：任意兩份存檔差異比較 Dialog
+    const cmpBtn = $('compare');
+    const cmpDialog = $('compare-dialog');
+    const cmpA = $('cmp-a');
+    const cmpB = $('cmp-b');
+    const cmpSwap = $('cmp-swap');
+    const cmpSummary = $('cmp-summary');
+    const cmpList = $('cmp-list');
+    const cmpClose = $('cmp-close');
+
+    function renderCompareDialog() {
+      if (!cmpA || !cmpB || !cmpSummary || !cmpList) return;
+      const a = records.find(r => r.name === cmpA.value);
+      const b = records.find(r => r.name === cmpB.value);
+      cmpList.replaceChildren();
+      if (!a || !b) {
+        cmpSummary.textContent = '請選擇兩份存檔進行比較。';
+        return;
+      }
+      if (a.name === b.name) {
+        cmpSummary.textContent = '請選擇兩份不同存檔進行比較。';
+        return;
+      }
+      const diff = computeRecordDiff(a, b);
+      if (diff.identical) {
+        cmpSummary.textContent = `「${a.name}」與「${b.name}」內容完全相同，沒有任何差異。`;
+        return;
+      }
+      cmpSummary.textContent = `共有 ${diff.rows.length} 項差異（僅顯示不同項目）：${a.name} → ${b.name}`;
+      for (const r of diff.rows) {
+        const row = app.el('div', 'pr-cmp-row');
+        row.append(app.el('span', 'pr-cmp-label', `${r.group}｜${r.label}`));
+        const vals = app.el('span', 'pr-cmp-vals');
+        vals.append(
+          document.createTextNode(`${r.valA} → `),
+          app.el('strong', '', r.valB)
+        );
+        if (r.delta) vals.append(app.el('span', 'pr-cmp-delta', `(${r.delta})`));
+        row.append(vals);
+        cmpList.append(row);
+      }
+    }
+
+    function closeCompareDialog() {
+      if (cmpDialog && cmpDialog.open && cmpDialog.close) cmpDialog.close();
+      else if (cmpDialog) cmpDialog.open = false;
+      if (cmpBtn && cmpBtn.focus) cmpBtn.focus();
+    }
+
+    if (cmpBtn && cmpDialog && cmpA && cmpB) {
+      cmpBtn.onclick = () => {
+        if (records.length < 2) return;
+        const opts = () => records.map(r => new Option(`${r.name} · ${new URLSearchParams(r.params).get('job') || ''}`, r.name));
+        cmpA.replaceChildren(...opts());
+        cmpB.replaceChildren(...opts());
+        const curName = $('list').value;
+        cmpA.value = records.some(r => r.name === curName) ? curName : records[0].name;
+        const second = records.find(r => r.name !== cmpA.value);
+        cmpB.value = second ? second.name : records[0].name;
+        renderCompareDialog();
+        if (cmpDialog.showModal) cmpDialog.showModal();
+        else cmpDialog.open = true;
+      };
+      cmpA.onchange = renderCompareDialog;
+      cmpB.onchange = renderCompareDialog;
+      if (cmpSwap) {
+        cmpSwap.onclick = () => {
+          const tmp = cmpA.value;
+          cmpA.value = cmpB.value;
+          cmpB.value = tmp;
+          renderCompareDialog();
+        };
+      }
+      if (cmpClose) cmpClose.onclick = closeCompareDialog;
+      if (cmpDialog.addEventListener) {
+        cmpDialog.addEventListener('cancel', e => {
+          e.preventDefault();
+          closeCompareDialog();
+        });
+      }
+    }
+
     refresh();
     guard(()=>{
       const raw=localStorage.getItem(storageKey);
@@ -616,5 +898,5 @@ window.LocalBuilds = (() => {
       refresh();
     })();
   }
-  return {init};
+  return { init, _test: { computeRecordDiff, historyKey, MAX_HISTORY } };
 })();
