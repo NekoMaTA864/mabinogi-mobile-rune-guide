@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#f2f0ea">
 <title>瑪奇 Mobile｜多功能工具站</title>
-<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261227-02">
-<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261227-02">
+<link rel="icon" type="image/svg+xml" href="favicon.svg?v=20261228-01">
+<link rel="icon" type="image/png" href="assets/nekomata-a5-icon.png?v=20261228-01">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css?v=20261227-02">
+<link rel="stylesheet" href="styles.css?v=20261228-01">
 </head>
 <body>
 <a class="skip-link" href="#main-content">跳至主要內容</a>
@@ -21,7 +21,7 @@
     <div class="header-top">
       <div>
         <div class="title-lockup">
-          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261227-02" width="36" height="36" alt="">
+          <img class="masthead-sigil" src="assets/nekomata-a5-icon.png?v=20261228-01" width="36" height="36" alt="">
           <h1>瑪奇 Mobile｜多功能工具站</h1>
         </div>
         <p class="header-desc">免登入純功能查表站｜台北時間紫洞排程、S1／S0 符文與 21 職養成、深淵團本懶人包與物資商店試算。</p>
@@ -158,7 +158,7 @@
 
     <section id="view-builder" class="surface-box" hidden>
       <details id="personal" class="rules-collapse">
-        <summary>我的角色 · 本機配裝</summary>
+        <summary>我的角色 · 本機配裝 <span id="pr-backup-dot" class="pr-dot" hidden aria-label="建議備份" title="建議備份"></span></summary>
         <p>只存在此瀏覽器。先調整下方試配，再另存或更新。換裝置或清除資料前請匯出備份。</p>
         <div class="pr-row">
           <select id="pr-list" class="tool-select" aria-label="選擇角色存檔"></select>
@@ -166,6 +166,10 @@
           <button id="pr-delete" type="button" class="tool-btn">刪除</button>
         </div>
         <p id="pr-status" role="status"></p>
+        <div class="pr-row pr-undo-bar" id="pr-undo-bar" hidden>
+          <span id="pr-undo-label"></span>
+          <button id="pr-undo" type="button" class="tool-btn">復原上次變更</button>
+        </div>
         <div class="pr-row">
           <input id="pr-name" class="num-input" maxlength="36" placeholder="名稱，例如 舞者・打王" aria-label="角色與配裝名稱">
           <button id="pr-new" type="button" class="tool-btn is-primary">另存</button>
@@ -182,14 +186,27 @@
           <div id="pr-gear"></div>
         </details>
         <details><summary>備份與匯入</summary>
-          <p>備份包含名稱、面板、備註與備用庫，只匯出已保存的配置。可跨瀏覽器轉移，重名另加編號。最多 100 份。</p>
+          <p>備份包含名稱、面板、備註與備用庫，只匯出已保存的配置。可跨瀏覽器轉移，匯入前會先顯示差異預覽。最多 100 份。</p>
+          <p id="pr-backup-meta" class="panel-meta"></p>
           <div class="pr-row">
             <button id="pr-export" type="button" class="tool-btn">匯出全部 JSON</button>
+            <button id="pr-export-one" type="button" class="tool-btn" disabled>匯出所選單角</button>
             <button id="pr-import" type="button" class="tool-btn">匯入 JSON</button>
+            <button id="pr-verify-backup" type="button" class="tool-btn">驗證備份檔</button>
             <input hidden id="pr-file" type="file" accept=".json,application/json">
+            <input hidden id="pr-verify-file" type="file" accept=".json,application/json">
           </div>
         </details>
       </details>
+      <dialog id="pr-diff-dialog" class="pr-diff-dialog" aria-labelledby="pr-diff-title">
+        <h3 id="pr-diff-title">匯入差異預覽</h3>
+        <p id="pr-diff-summary" class="panel-meta"></p>
+        <div id="pr-diff-list" class="pr-diff-list"></div>
+        <div class="pr-row pr-diff-actions">
+          <button id="pr-diff-cancel" type="button" class="tool-btn">取消匯入</button>
+          <button id="pr-diff-apply" type="button" class="tool-btn is-primary">確認套用匯入</button>
+        </div>
+      </dialog>
       <details id="rv-library" class="rules-collapse">
         <summary id="rv-count">備用符文庫</summary>
         <p>隨「我的角色」另存或更新，未存的變更不會保留。飾品依試配職業列出，防具可指定部位。</p>
@@ -457,7 +474,7 @@
   <!-- ===== 主分頁 4：副本機制（深淵／團本懶人包與歷史紀錄） ===== -->
   <section id="tab-dungeons" hidden>
     <div id="dungeon-empty" class="dg-empty-callout" role="status">
-      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261227-02" width="84" height="84" alt="" aria-hidden="true">
+      <img class="dg-empty-cat" src="assets/nekomata-stretch.png?v=20261228-01" width="84" height="84" alt="" aria-hidden="true">
       <div class="dg-empty-copy">
         <div class="dg-empty-head">
           <span class="dg-empty-status">尚未展開副本</span>
@@ -802,31 +819,31 @@
 <div id="rune-tooltip" class="rune-tooltip" role="tooltip" hidden></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<script src="runes.js?v=20261227-02"></script>
-<script src="data/runes-s0.js?v=20261227-02"></script>
-<script src="data/class-guides.js?v=20261227-02"></script>
-<script src="data/class-builds.js?v=20261227-02"></script>
-<script src="modules/class-builds.js?v=20261227-02"></script>
-<script src="data/s1-systems.js?v=20261227-02"></script>
-<script src="data/dungeons.js?v=20261227-02"></script>
-<script src="data/schedule.js?v=20261227-02"></script>
-<script src="data/tools-catalog.js?v=20261227-02"></script>
-<script src="data/barter.js?v=20261227-02"></script>
-<script src="data/roadmap.js?v=20261227-02"></script>
-<script src="modules/armor-stats.js?v=20261227-02"></script>
-<script src="modules/rune-reserve.js?v=20261227-02"></script>
-<script src="modules/local-builds.js?v=20261227-02"></script>
-<script src="modules/build-checker.js?v=20261227-02"></script>
-<script src="modules/rune-center.js?v=20261227-02"></script>
-<script src="modules/growth-tools.js?v=20261227-02"></script>
-<script src="modules/class-guide.js?v=20261227-02"></script>
-<script src="modules/dungeon-guide.js?v=20261227-02"></script>
-<script src="modules/barter-finder.js?v=20261227-02"></script>
-<script src="modules/calculators.js?v=20261227-02"></script>
-<script src="modules/roadmap-view.js?v=20261227-02"></script>
-<script src="modules/timer-board.js?v=20261227-02"></script>
-<script src="modules/site-search.js?v=20261227-02"></script>
-<script src="modules/toolbox.js?v=20261227-02"></script>
+<script src="runes.js?v=20261228-01"></script>
+<script src="data/runes-s0.js?v=20261228-01"></script>
+<script src="data/class-guides.js?v=20261228-01"></script>
+<script src="data/class-builds.js?v=20261228-01"></script>
+<script src="modules/class-builds.js?v=20261228-01"></script>
+<script src="data/s1-systems.js?v=20261228-01"></script>
+<script src="data/dungeons.js?v=20261228-01"></script>
+<script src="data/schedule.js?v=20261228-01"></script>
+<script src="data/tools-catalog.js?v=20261228-01"></script>
+<script src="data/barter.js?v=20261228-01"></script>
+<script src="data/roadmap.js?v=20261228-01"></script>
+<script src="modules/armor-stats.js?v=20261228-01"></script>
+<script src="modules/rune-reserve.js?v=20261228-01"></script>
+<script src="modules/local-builds.js?v=20261228-01"></script>
+<script src="modules/build-checker.js?v=20261228-01"></script>
+<script src="modules/rune-center.js?v=20261228-01"></script>
+<script src="modules/growth-tools.js?v=20261228-01"></script>
+<script src="modules/class-guide.js?v=20261228-01"></script>
+<script src="modules/dungeon-guide.js?v=20261228-01"></script>
+<script src="modules/barter-finder.js?v=20261228-01"></script>
+<script src="modules/calculators.js?v=20261228-01"></script>
+<script src="modules/roadmap-view.js?v=20261228-01"></script>
+<script src="modules/timer-board.js?v=20261228-01"></script>
+<script src="modules/site-search.js?v=20261228-01"></script>
+<script src="modules/toolbox.js?v=20261228-01"></script>
 <script>
 (() => {
   const tabSections = {

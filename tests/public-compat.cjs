@@ -1,0 +1,452 @@
+'use strict';
+// R20 (P7 基礎)：公開可執行的零依賴相容性與資料完整性驗證入口。
+// 僅使用合成樣本，禁止放入任何個人角色資料或私人快照。
+const fs = require('node:fs');
+const path = require('node:path');
+const vm = require('node:vm');
+const assert = require('node:assert/strict');
+
+const root = path.resolve(__dirname, '..');
+const read = rel => fs.readFileSync(path.join(root, rel), 'utf8');
+
+function loadDataContext() {
+  const ctx = {
+    window: {},
+    URLSearchParams,
+    console,
+    Math,
+    Number,
+    String,
+    Array,
+    Object,
+    Set,
+    Map,
+    RegExp,
+    JSON,
+    Date,
+    Error,
+    isNaN,
+    isFinite,
+    parseInt,
+    parseFloat,
+  };
+  ctx.globalThis = ctx;
+  const files = [
+    'runes.js',
+    'data/runes-s0.js',
+    'data/class-guides.js',
+    'data/class-builds.js',
+    'modules/class-builds.js',
+    'data/schedule.js',
+    'data/barter.js',
+    'modules/armor-stats.js',
+    'modules/rune-reserve.js',
+  ];
+  for (const f of files) {
+    vm.runInNewContext(read(f), ctx, { filename: f });
+  }
+  ctx.ArmorStats = ctx.window.ArmorStats;
+  ctx.RuneReserve = ctx.window.RuneReserve;
+  Object.assign(
+    ctx,
+    vm.runInNewContext(
+      '({runeInfo, s0RuneInfo, s0Runes, runes, runesEarly, ClassBuilds, SCHEDULE_CONFIG, BARTER_DATA})',
+      ctx
+    )
+  );
+  return ctx;
+}
+
+// 1. 檢查 index.html 所有本地 JS/CSS 查詢參數版號一致性
+function assertAssetVersionsConsistent(htmlText) {
+  const matches = [...htmlText.matchAll(/(?:src|href)="([^"#]+)"/g)].map(m => m[1]);
+  const versioned = [];
+  for (const raw of matches) {
+    if (/^(?:https?:|mailto:|data:)/.test(raw) || raw === '#') continue;
+    const [filePart, query = ''] = raw.split('?');
+    if (!/\.(?:js|css)$/i.test(filePart)) continue;
+    const qs = new URLSearchParams(query);
+    const v = qs.getAll('v');
+    assert.equal(v.length, 1, `Asset ${raw} must have exactly one ?v= parameter`);
+    assert.ok(/^\d{8}-\d{2}$/.test(v[0]), `Asset ${raw} has invalid ?v= format: ${v[0]}`);
+    versioned.push({ filePart, v: v[0] });
+  }
+  assert.ok(versioned.length >= 20, `Expected >=20 versioned assets, got ${versioned.length}`);
+  const versions = [...new Set(versioned.map(x => x.v))];
+  assert.equal(versions.length, 1, `Mismatched asset versions found: ${versions.join(', ')}`);
+  return { version: versions[0], count: versioned.length };
+}
+
+// 2. 檢查跨檔符文 key、部位、職業與防 NaN 數值
+function assertCrossFileDataIntegrity(ctx) {
+  const { runeInfo, s0RuneInfo, s0Runes, runes, runesEarly, ClassBuilds, SCHEDULE_CONFIG, BARTER_DATA, ArmorStats } =
+    vm.runInNewContext(
+      '({runeInfo, s0RuneInfo, s0Runes, runes, runesEarly, ClassBuilds, SCHEDULE_CONFIG, BARTER_DATA, ArmorStats})',
+      ctx
+    );
+
+  // S1 流派引用符文存在性與部位/職業檢查
+  const jobs = Object.keys(runes);
+  assert.equal(jobs.length, 21, `Expected 21 jobs, got ${jobs.length}`);
+  for (const stage of ['early', 'late']) {
+    for (const job of jobs) {
+      const list = ClassBuilds.list(job, stage);
+      assert.ok(list.length >= 1, `No builds for ${job}/${stage}`);
+      for (const b of list) {
+        assert.equal(b.keys.length, 3, `Build ${job}/${stage}/${b.id} must have 3 accessories`);
+        for (const k of b.keys) {
+          assert.ok(Object.hasOwn(runeInfo, k), `Missing S1 rune key "${k}" in ${job}/${stage}/${b.id}`);
+          assert.equal(runeInfo[k].slot, '飾品', `Rune "${k}" in ${job}/${stage}/${b.id} is not 飾品`);
+          assert.equal(runeInfo[k].job, job, `Rune "${k}" in ${job}/${stage}/${b.id} belongs to ${runeInfo[k].job}`);
+        }
+      }
+    }
+  }
+
+  // runes / runesEarly 推薦表檢查（職數一致、4 槽 × 3 階）
+  assert.deepEqual(Object.keys(runesEarly).sort(), [...jobs].sort(), 'runesEarly job keys mismatch');
+  for (const [label, table] of [['late', runes], ['early', runesEarly]]) {
+    for (const job of jobs) {
+      assert.equal(table[job].length, 4, `${label}.${job} must have 4 slots`);
+      for (const tier of table[job]) {
+        assert.equal(tier.length, 3, `${label}.${job} slot must have 3 tiers`);
+      }
+    }
+  }
+
+  // S0 基礎完整性檢查
+  assert.ok(Object.keys(s0RuneInfo).length >= 100, 'S0 runeInfo unexpectedly small');
+  for (const [k, info] of Object.entries(s0RuneInfo)) {
+    assert.ok(info.zh && info.slot && info.effect, `S0 rune "${k}" missing required fields`);
+  }
+  assert.deepEqual(Object.keys(s0Runes).sort(), [...jobs].sort(), 's0Runes job keys mismatch');
+
+  // 數值防 NaN：schedule / barter / armor-stats
+  for (const field of ['resetHour', 'fieldBossPreEntryMins', 'fieldBossDurationMins', 'summonBarrierPrepMins', 'summonBarrierFightMins']) {
+    assert.ok(Number.isFinite(SCHEDULE_CONFIG[field]), `SCHEDULE_CONFIG.${field} must be finite`);
+  }
+  const ph = SCHEDULE_CONFIG.purpleHole;
+  assert.ok(Number.isFinite(Date.parse(ph.defaultAnchorIso)), 'purpleHole.defaultAnchorIso must be a valid date');
+  for (const field of ['cycleMins', 'durationMins', 'preAlertMins']) {
+    assert.ok(Number.isFinite(ph[field]) && ph[field] > 0, `purpleHole.${field} must be finite > 0`);
+  }
+  for (const [i, row] of BARTER_DATA.entries()) {
+    assert.ok(row.get && row.give && row.npc, `BARTER_DATA[${i}] missing text field`);
+    if (row.dailyLimit !== undefined && row.dailyLimit !== null) {
+      assert.ok(Number.isFinite(row.dailyLimit) && row.dailyLimit >= 0, `BARTER_DATA[${i}].dailyLimit invalid`);
+    }
+  }
+  assert.ok(Array.isArray(ArmorStats.fields) && ArmorStats.fields.length >= 13, 'ArmorStats.fields unexpectedly small');
+  for (const f of ArmorStats.fields) {
+    assert.ok(f[0] && f[1] && Number.isFinite(f[2]) && f[2] > 0, `ArmorStats.fields entry invalid: ${JSON.stringify(f)}`);
+  }
+}
+
+// 3. 驗證舊 URL Hash 正規化與參數還原（無拋例外）
+function assertLegacyHashesAndNormalization(ctx) {
+  const center = vm.runInNewContext(read('modules/rune-center.js'), { window: {} });
+  const expectedLegacy = [
+    ['弓箭手', '弓手'],
+    ['弩弓手', '弩手'],
+    ['冰結術士', '冰霜術士'],
+    ['雙劍士', '雙刀客'],
+  ];
+  for (const [oldName, newName] of expectedLegacy) {
+    assert.equal(center.normalizeJobNames(oldName), newName);
+    assert.equal(center.normalizeJobNames(newName), newName);
+    assert.ok(center.allJobs.includes(newName));
+    assert.ok(!center.allJobs.includes(oldName));
+  }
+
+  const samples = [
+    '雙劍士',
+    'tab=runes&season=s0&job=冰結術士',
+    'tab=runes&mode=builder&job=弓箭手&acc=,,&arm=,,,,',
+    'tab=runes&mode=builder&stage=late&job=暗黑術士&goal=1',
+    'tab=runes&mode=builder&time=0-60&ref=dawn&alt=주문매듭&cross=1&autoLine=1&job=魔法師',
+    'tab=runes&mode=builder&job=未知職業&w=不存在的符文&acc=壞資料',
+    'tab=economy&sub=planning&tool=stones',
+    'tab=dungeons&id=bari-cavern',
+  ];
+  for (const raw of samples) {
+    const p = new URLSearchParams(raw);
+    const decoded = center.normalizeJobNames(p.keys().next().value || '');
+    assert.equal(typeof decoded, 'string');
+    if (p.has('job')) {
+      p.set('job', center.normalizeJobNames(p.get('job')));
+      assert.equal(typeof p.get('job'), 'string');
+    }
+  }
+  return center;
+}
+
+// 4. 直接掛載 LocalBuilds.init 的最小假 DOM，驗證真實 validate() 邏輯（含 v1 升級與負向攔截）
+function createLocalBuildsHarness(ctx, jobs, initialStore = null) {
+  const store = new Map(initialStore || []);
+  const nodes = new Map();
+  function makeNode(id = '', tag = 'div') {
+    const node = {
+      id,
+      tagName: tag.toUpperCase(),
+      value: '',
+      type: 'text',
+      min: '',
+      max: '',
+      step: '',
+      textContent: '',
+      hidden: false,
+      disabled: false,
+      open: false,
+      options: [],
+      files: [],
+      children: [],
+      validity: { valid: true },
+      add(opt) {
+        this.options.push(opt);
+      },
+      append(...els) {
+        this.children.push(...els);
+        for (const e of els) {
+          if (e && e.id) nodes.set(e.id, e);
+          if (e && e.__isOption) this.options.push(e);
+        }
+      },
+      replaceChildren(...els) {
+        this.options = [];
+        this.children = [];
+        this.append(...els);
+      },
+      cloneNode() {
+        const clone = makeNode(this.id, this.tagName);
+        Object.assign(clone, { type: this.type, min: this.min, max: this.max, step: this.step });
+        Object.defineProperty(clone, 'value', {
+          get() { return this._v ?? ''; },
+          set(v) {
+            const s = String(v);
+            if (this.type === 'number') {
+              const n = Number(s);
+              const maxN = Number(this.max);
+              const minN = this.min === '' ? 0 : Number(this.min);
+              if (s === '' || !Number.isFinite(n) || n < minN || (Number.isFinite(maxN) && n > maxN)) {
+                this._v = '';
+                this.validity = { valid: false };
+                return;
+              }
+              if (this.step === 1 && !Number.isInteger(n)) {
+                this._v = s;
+                this.validity = { valid: false };
+                return;
+              }
+            }
+            this._v = s;
+            this.validity = { valid: true };
+          },
+        });
+        return clone;
+      },
+      closest() { return { open: false }; },
+      reportValidity() {},
+      setAttribute() {},
+      addEventListener() {},
+      click() {},
+      showModal() { this.open = true; },
+      close() { this.open = false; },
+    };
+    if (id) nodes.set(id, node);
+    return node;
+  }
+
+  for (const id of [
+    'pr-panel', 'pr-gear', 'pr-list', 'pr-status', 'pr-name',
+    'pr-new', 'pr-update', 'pr-load', 'pr-fresh', 'pr-delete',
+    'pr-apply', 'pr-export', 'pr-export-one', 'pr-import', 'pr-file',
+    'pr-verify-backup', 'pr-verify-file', 'pr-backup-meta', 'pr-backup-dot',
+    'pr-undo-bar', 'pr-undo-label', 'pr-undo',
+    'pr-diff-dialog', 'pr-diff-title', 'pr-diff-summary', 'pr-diff-list',
+    'pr-diff-cancel', 'pr-diff-apply',
+  ]) {
+    makeNode(id);
+  }
+
+  const localStorage = {
+    getItem: k => (store.has(k) ? store.get(k) : null),
+    setItem: (k, v) => { store.set(k, String(v)); },
+    removeItem: k => { store.delete(k); },
+  };
+  const doc = {
+    getElementById: id => nodes.get(id) || makeNode(id),
+    createElement: tag => makeNode('', tag),
+  };
+  function FakeOption(text, value) {
+    this.__isOption = true;
+    this.text = text;
+    this.value = value;
+  }
+  const sandbox = {
+    window: {},
+    document: doc,
+    localStorage,
+    Option: FakeOption,
+    Blob,
+    URL,
+    URLSearchParams,
+    Date,
+    Number,
+    String,
+    Array,
+    Object,
+    Set,
+    Map,
+    JSON,
+    Math,
+    Error,
+    DOMException,
+    setTimeout: () => 0,
+    confirm: () => true,
+    runeInfo: ctx.runeInfo,
+    ArmorStats: ctx.ArmorStats,
+    RuneReserve: ctx.RuneReserve,
+  };
+  vm.runInNewContext(read('modules/local-builds.js'), sandbox, { filename: 'modules/local-builds.js' });
+  const app = {
+    el: (tag, cls, text) => {
+      const n = makeNode('', tag);
+      n.className = cls || '';
+      n.textContent = text === undefined || text === null ? '' : String(text);
+      return n;
+    },
+    syncHash: () => {},
+    showToast: () => {},
+  };
+  const reserve = {
+    blank: () => ctx.RuneReserve.blank(),
+    save: () => ctx.RuneReserve.blank(),
+    load: () => {},
+    ready: () => true,
+    trial: () => false,
+  };
+  sandbox.window.LocalBuilds.init(app, jobs, () => new URLSearchParams('mode=builder&job=魔法師'), () => {}, reserve);
+  return { nodes, store, status: () => nodes.get('pr-status').textContent, localStorage };
+}
+
+function makeSampleValues(ctx) {
+  const values = { cp: '50000' };
+  for (const [id] of ctx.ArmorStats.fields.slice(0, 13)) values[id] = '';
+  for (let i = 0; i < 10; i++) {
+    values['stars' + i] = '';
+    values['level' + i] = '';
+    values['notes' + i] = '';
+  }
+  return values;
+}
+
+function assertLocalBuildsCompat(ctx, jobs) {
+  const h = createLocalBuildsHarness(ctx, jobs);
+  const validValues = makeSampleValues(ctx);
+  const weaponKey = Object.keys(ctx.runeInfo).find(k => ctx.runeInfo[k].slot === '武器');
+  const validParams = `mode=builder&job=魔法師&w=${weaponKey}&acc=,,&arm=,,,,`;
+  const validV2Record = {
+    name: '合成測試甲',
+    values: validValues,
+    reserve: ctx.RuneReserve.blank(),
+    time: 1700000000000,
+    params: validParams,
+  };
+
+  async function tryImport(target, obj) {
+    const fileInput = target.nodes.get('pr-file');
+    fileInput.files = [{ size: JSON.stringify(obj).length, text: async () => JSON.stringify(obj) }];
+    await fileInput.onchange();
+  }
+
+  return (async () => {
+    // 1. 合法 v1（無 reserve）啟動載入應自動補上空白 reserve 並讀進清單
+    const v1Record = { name: '舊版測試', values: validValues, time: 1700000000000, params: validParams };
+    const hV1 = createLocalBuildsHarness(ctx, jobs, [
+      ['mabinogi-mobile-rune-guide:profiles:v1', JSON.stringify({ version: 1, records: [v1Record] })],
+    ]);
+    await Promise.resolve();
+    await Promise.resolve();
+    assert.equal(hV1.nodes.get('pr-list').options.length, 2, `Valid v1 load failed: ${hV1.status()}`);
+    assert.equal(hV1.nodes.get('pr-list').options[1].value, '舊版測試');
+
+    // 2. 合法 v1 / v2 匯入測試（相容 R20 舊版直接 confirm 與 R21 #pr-diff-dialog）
+    await tryImport(h, { version: 1, records: [v1Record] });
+    assert.ok(!h.status().includes('未匯入'), `Valid v1 import rejected: ${h.status()}`);
+    assert.ok(h.nodes.get('pr-diff-dialog').open || h.status().includes('已匯入'), 'Valid v1 should open diff dialog or import');
+    if (h.nodes.get('pr-diff-cancel').onclick) {
+      h.nodes.get('pr-diff-cancel').onclick();
+      assert.equal(h.nodes.get('pr-list').options.length, 1, 'Cancel import must not write any record');
+    }
+
+    const hV2 = createLocalBuildsHarness(ctx, jobs);
+    await tryImport(hV2, { version: 2, records: [validV2Record] });
+    assert.ok(!hV2.status().includes('未匯入'), `Valid v2 import rejected: ${hV2.status()}`);
+    if (hV2.nodes.get('pr-diff-cancel').onclick) {
+      hV2.nodes.get('pr-diff-cancel').onclick();
+      assert.equal(hV2.nodes.get('pr-list').options.length, 1, 'Cancel import must not write any record');
+    }
+
+    // 3. 蓄意錯誤樣本必須全數被攔截（顯示「未匯入」且不寫入）
+    const hBad = createLocalBuildsHarness(ctx, jobs);
+    const accKeyOfOtherJob = Object.keys(ctx.runeInfo).find(k => ctx.runeInfo[k].slot === '飾品' && ctx.runeInfo[k].job === '戰士');
+    const badSamples = [
+      ['version:0', { version: 0, records: [validV2Record] }],
+      ['version:3', { version: 3, records: [validV2Record] }],
+      ['duplicate names', { version: 2, records: [validV2Record, { ...validV2Record }] }],
+      ['over 100 records', { version: 2, records: Array.from({ length: 101 }, (_, i) => ({ ...validV2Record, name: 'R' + i })) }],
+      ['extra field in values', { version: 2, records: [{ ...validV2Record, values: { ...validValues, extra: '1' } }] }],
+      ['missing field in values', { version: 2, records: [{ ...validV2Record, values: { cp: '1' } }] }],
+      ['params >= 8192', { version: 2, records: [{ ...validV2Record, params: validParams + '&x=' + 'a'.repeat(8200) }] }],
+      ['invalid rune key', { version: 2, records: [{ ...validV2Record, params: 'mode=builder&job=魔法師&w=NO_SUCH_RUNE' }] }],
+      ['cross-job accessory', { version: 2, records: [{ ...validV2Record, params: `mode=builder&job=魔法師&acc=${accKeyOfOtherJob},,` }] }],
+      ['invalid star number', { version: 2, records: [{ ...validV2Record, values: { ...validValues, stars0: '99' } }] }],
+      ['bad reserve object', { version: 2, records: [{ ...validV2Record, reserve: { items: 'bad' } }] }],
+    ];
+    for (const [label, payload] of badSamples) {
+      await tryImport(hBad, payload);
+      assert.match(hBad.status(), /未匯入/, `Bad sample "${label}" should be rejected, got: ${hBad.status()}`);
+      assert.equal(hBad.nodes.get('pr-list').options.length, 1, `Bad sample "${label}" mutated store!`);
+    }
+  })();
+}
+
+// 5. 記憶體內負向突變測試（證明檢查函式真會擋錯，不改實體檔）
+function assertNegativeMutationsCaught(ctx, htmlText) {
+  // (a) 版號不一致必須報錯
+  const mutatedHtml = htmlText.replace(/(\.(?:js|css))\?v=(\d{8}-\d{2})/, '$1?v=19990101-01');
+  assert.throws(() => assertAssetVersionsConsistent(mutatedHtml), /Mismatched asset versions/);
+
+  // (b) NaN 數值必須報錯
+  const origCycle = ctx.SCHEDULE_CONFIG.purpleHole.cycleMins;
+  try {
+    ctx.SCHEDULE_CONFIG.purpleHole.cycleMins = NaN;
+    assert.throws(() => assertCrossFileDataIntegrity(ctx), /cycleMins/);
+  } finally {
+    ctx.SCHEDULE_CONFIG.purpleHole.cycleMins = origCycle;
+  }
+
+  // (c) 不存在的符文 key 必須報錯
+  const sampleBuild = ctx.ClassBuilds.list('魔法師', 'late')[0];
+  const origKey = sampleBuild.keys[0];
+  try {
+    sampleBuild.keys[0] = '__NON_EXISTENT_RUNE__';
+    assert.throws(() => assertCrossFileDataIntegrity(ctx), /Missing S1 rune key/);
+  } finally {
+    sampleBuild.keys[0] = origKey;
+  }
+}
+
+(async () => {
+  const ctx = loadDataContext();
+  const htmlText = read('index.html');
+  const assetInfo = assertAssetVersionsConsistent(htmlText);
+  assertCrossFileDataIntegrity(ctx);
+  const center = assertLegacyHashesAndNormalization(ctx);
+  await assertLocalBuildsCompat(ctx, center.allJobs);
+  assertNegativeMutationsCaught(ctx, htmlText);
+  console.log(`R20 public-compat PASSED (version=${assetInfo.version}, versionedAssets=${assetInfo.count}, negativeMutations=3/3 caught)`);
+})().catch(err => {
+  console.error('R20 public-compat FAILED:', err);
+  process.exitCode = 1;
+});

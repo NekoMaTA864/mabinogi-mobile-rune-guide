@@ -3442,3 +3442,28 @@ body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img {
 #rv-library #rv-only { width:17px; height:17px; min-height:0; flex:none; margin:0; }
 #rv-library .pr-row label { display:flex; align-items:center; gap:6px; cursor:pointer; font-size:14px; }
 .rv-row button { min-height:40px; }
+
+/* R21 本機存檔安全網：未備份紅點、單步復原條與匯入差異預覽 dialog */
+.pr-dot { display:inline-block; width:8px; height:8px; margin-left:6px; border-radius:999px; background:#d14343; vertical-align:middle; }
+.pr-dot[hidden], .pr-undo-bar[hidden] { display:none; }
+.pr-undo-bar { justify-content:space-between; padding:8px 10px; border:1px solid var(--border); border-radius:10px; background:var(--surface-alt, rgba(127,127,127,.08)); font-size:13px; }
+.pr-undo-bar span { min-width:0; flex:1 1 180px; color:var(--text); overflow-wrap:anywhere; }
+.pr-diff-dialog { width:min(94vw, 620px); max-height:82dvh; padding:18px; color:var(--text); background:var(--surface, #fff); border:1px solid var(--border); border-radius:14px; }
+.pr-diff-dialog::backdrop { background:#07122180; }
+.pr-diff-dialog h3 { margin:0 0 6px; font-size:18px; }
+.pr-diff-list { max-height:48dvh; overflow:auto; margin:10px 0; border-top:1px solid var(--border-soft, var(--border)); }
+.pr-diff-item { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:8px; align-items:center; padding:10px 4px; border-bottom:1px solid var(--border-soft, var(--border)); font-size:13px; }
+.pr-diff-main { min-width:0; overflow-wrap:anywhere; }
+.pr-diff-head { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-bottom:3px; }
+.pr-diff-badge { display:inline-block; padding:1px 6px; border-radius:999px; font-size:11px; font-weight:600; border:1px solid var(--border); color:var(--muted); }
+.pr-diff-badge.is-new { border-color:var(--accent); color:var(--accent); }
+.pr-diff-badge.is-conflict { border-color:#d14343; color:#d14343; }
+.pr-diff-detail { color:var(--muted); font-size:12px; line-height:1.45; }
+.pr-diff-item select { min-width:116px; max-width:100%; font-size:14px; }
+.pr-diff-actions { justify-content:flex-end; margin-top:12px; }
+@media(max-width:560px) {
+  .pr-diff-dialog { padding:14px; }
+  .pr-diff-item { grid-template-columns:minmax(0,1fr); }
+  .pr-diff-item select { width:100%; min-height:40px; }
+  .pr-diff-actions button { flex:1 1 auto; }
+}
