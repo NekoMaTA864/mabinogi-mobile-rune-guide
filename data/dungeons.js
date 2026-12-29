@@ -23,10 +23,10 @@ const DUNGEON_GUIDES = [
       { room: "王房", cue: "地獄火焰出現分攤提示", action: "全隊進同一個圈分傷。" }
     ],
     meta: {
-      entry: "Lv.85＋主線第 3 章｜入門 20K／困難 30K／非困 35K",
-      limits: "限時 10 分鐘｜入門復活 6 次／困難 4 次",
-      party: "未滿 4 人也能進，沒有單人難度。全難度可用偶遇，僅入門可花 25 愛心幣帶 NPC。建議 1 補師＋至少 1 遠程（減少長槍與地板全砸近戰）",
-      rewards: "8★ 符文材料、深淵獎章、重複通關機率掉「內弗隆雕像箱」"
+      entry: "Lv.85 完成第 3 章「籠罩王國的陰影」後，解完「前往另一個深淵」。入門 20K／困難 30K／非困 35K。",
+      limits: "挑戰 10 分鐘，超時仍可通關，不影響進困難／非困。入門復活 6 次／困難 4 次",
+      party: "入門至非困可獨自進場或用偶遇，沒有單人難度。僅入門可花 25 愛心幣帶 NPC。建議 1 補師＋至少 1 遠程（減少長槍與地板全砸近戰）",
+      rewards: "入門至非困通關獎含秘術骰與 10 萬金幣。各難度首次限時通關另得魔石 50／80／100 顆（入門／困難／非困）及許願壺 3 個。重複通關有機會取得內弗隆雕像箱。"
     },
     chant: "先殺 4 術士 → 小蟲踩毒吃黃 Buff → 尾王只吃同色球 → 破球斷手＋合站分攤",
     quickCallout: [
@@ -45,6 +45,8 @@ const DUNGEON_GUIDES = [
       { label: "巴哈｜台服巴里非困單通競速大樓", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=4080" },
       { label: "PTT｜台服巴里三區實戰心得", url: "https://www.pttweb.cc/bbs/mobile-game/M.1796376117.A.16D" },
       { label: "YouTube｜C.K.魁桑繁中解說・地下大空洞（韓服畫面）", url: "https://www.youtube.com/watch?v=YBzTbvFQNAY&t=54s" },
+      { label: "台服公告｜前置任務與限時獎勵", url: "https://forum.nexon.com/MabinogiMobileTW/board_view?board=7127&thread=3586805" },
+      { label: "台服攻略｜超時與每週獎勵", url: "https://mabinogimobile.nipponhashi.com/guides/bari-abyss-time-challenge-1217/" },
       { label: "台服 12/2 巴里深淵開放公告", url: "https://erinn.tw/notices/3582716" },
       { label: "韓文｜巴里三區開荒（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
       { label: "韓文｜巴里深淵百科（Namu Wiki）", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%B0%94%EB%A6%AC" },
@@ -71,10 +73,10 @@ const DUNGEON_GUIDES = [
       { room: "王房", cue: "王約 10% 血，開始回血放大招", action: "停手退開，專心躲技能，等王自行扣血。" }
     ],
     meta: {
-      entry: "Lv.85＋主線第 3 章｜入門 20K／困難 30K／非困 35K",
-      limits: "限時 10 分鐘｜野團最常卡「幻覺出來沒斷招」與「殘血硬貪」",
-      party: "未滿 4 人也能進，沒有單人難度。全難度可用偶遇，僅入門可花 25 愛心幣帶 NPC。建議 1 補師＋高破防職業（出來斷全滅詠唱壓力大）",
-      rewards: "8★ 符文材料、深淵獎章、重複通關機率掉「內弗隆雕像箱」"
+      entry: "Lv.85 完成第 3 章「籠罩王國的陰影」後，解完「前往另一個深淵」。入門 20K／困難 30K／非困 35K。",
+      limits: "挑戰 10 分鐘，超時仍可通關，不影響進困難／非困。野團最常卡「幻覺出來沒斷招」與「殘血硬貪」",
+      party: "入門至非困可獨自進場或用偶遇，沒有單人難度。僅入門可花 25 愛心幣帶 NPC。建議 1 補師＋高破防職業（出來斷全滅詠唱壓力大）",
+      rewards: "入門至非困通關獎含秘術骰與 10 萬金幣。各難度首次限時通關另得魔石 50／80／100 顆（入門／困難／非困）及許願壺 3 個。重複通關有機會取得內弗隆雕像箱。"
     },
     chant: "連線站一直線引斧 → 祭壇打 2 藍留紅 → 進暗空間找 3 道光出來斷招 → 10% 停手閃大招",
     quickCallout: [
@@ -93,6 +95,8 @@ const DUNGEON_GUIDES = [
       { label: "巴哈｜台服巴里非困單通競速大樓", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=4080" },
       { label: "PTT｜台服巴里三區實戰心得", url: "https://www.pttweb.cc/bbs/mobile-game/M.1796376117.A.16D" },
       { label: "YouTube｜C.K.魁桑繁中解說・混沌神殿（韓服畫面）", url: "https://www.youtube.com/watch?v=YBzTbvFQNAY&t=124s" },
+      { label: "台服公告｜前置任務與限時獎勵", url: "https://forum.nexon.com/MabinogiMobileTW/board_view?board=7127&thread=3586805" },
+      { label: "台服攻略｜超時與每週獎勵", url: "https://mabinogimobile.nipponhashi.com/guides/bari-abyss-time-challenge-1217/" },
       { label: "台服 12/2 巴里深淵開放公告", url: "https://erinn.tw/notices/3582716" },
       { label: "韓文｜巴里三區開荒（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
       { label: "韓文｜巴里深淵百科（Namu Wiki）", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%B0%94%EB%A6%AC" }
@@ -117,10 +121,10 @@ const DUNGEON_GUIDES = [
       { room: "王房", cue: "煉獄與旋轉雷射", action: "退到外圈跟著雷射方向跑，順路拆 3 座祭壇。" }
     ],
     meta: {
-      entry: "Lv.85＋主線第 3 章｜入門 20K／困難 30K／非困 35K",
-      limits: "限時 10 分鐘｜進王房前務必在營火補滿復活與變身次數",
-      party: "未滿 4 人也能進，沒有單人難度。全難度可用偶遇，僅入門可花 25 愛心幣帶 NPC。建議 1 補師＋至少 1 遠程（方便安全撿槍與拉頭）",
-      rewards: "8★ 符文材料、深淵獎章、重複通關機率掉「內弗隆雕像箱」"
+      entry: "Lv.85 完成第 3 章「籠罩王國的陰影」後，解完「前往另一個深淵」。入門 20K／困難 30K／非困 35K。",
+      limits: "挑戰 10 分鐘，超時仍可通關，不影響進困難／非困。進王房前務必在營火補滿復活與變身次數",
+      party: "入門至非困可獨自進場或用偶遇，沒有單人難度。僅入門可花 25 愛心幣帶 NPC。建議 1 補師＋至少 1 遠程（方便安全撿槍與拉頭）",
+      rewards: "入門至非困通關獎含秘術骰與 10 萬金幣。各難度首次限時通關另得魔石 50／80／100 顆（入門／困難／非困）及許願壺 3 個。重複通關有機會取得內弗隆雕像箱。"
     },
     chant: "打未結晶守門員 → 吐息拉開隊友 → 進王前補營火 → 躲旋轉雷射＋撿啟示之槍丟王破防",
     quickCallout: [
@@ -139,6 +143,8 @@ const DUNGEON_GUIDES = [
       { label: "巴哈｜台服巴里非困單通競速大樓", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=4080" },
       { label: "PTT｜台服巴里三區實戰心得", url: "https://www.pttweb.cc/bbs/mobile-game/M.1796376117.A.16D" },
       { label: "YouTube｜C.K.魁桑繁中解說・復活祭壇（韓服畫面）", url: "https://www.youtube.com/watch?v=YBzTbvFQNAY&t=209s" },
+      { label: "台服公告｜前置任務與限時獎勵", url: "https://forum.nexon.com/MabinogiMobileTW/board_view?board=7127&thread=3586805" },
+      { label: "台服攻略｜超時與每週獎勵", url: "https://mabinogimobile.nipponhashi.com/guides/bari-abyss-time-challenge-1217/" },
       { label: "台服 12/2 巴里深淵開放公告", url: "https://erinn.tw/notices/3582716" },
       { label: "韓文｜巴里三區開荒（Inven）", url: "https://www.inven.co.kr/board/mabimo/6366/591" },
       { label: "韓文｜巴里深淵百科（Namu Wiki）", url: "https://namu.wiki/w/%EB%A7%88%EB%B9%84%EB%85%B8%EA%B8%B0%20%EB%AA%A8%EB%B0%94%EC%9D%BC/%EC%96%B4%EB%B9%84%EC%8A%A4/%EB%B0%94%EB%A6%AC" }
