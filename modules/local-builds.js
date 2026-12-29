@@ -334,7 +334,7 @@ window.LocalBuilds = (() => {
         } else {
           const exportTxt = meta.lastExportAt ? `上次匯出：${formatTime(meta.lastExportAt)}` : '尚未匯出過全部備份';
           const verifyTxt = meta.lastVerifiedAt ? `｜上次驗證備份：${formatTime(meta.lastVerifiedAt)}` : '｜尚未驗證備份檔';
-          const dirtyTxt = meta.dirtyCount > 0 ? `｜未匯出異動：${meta.dirtyCount} 次` : '｜已與上次匯出同步';
+          const dirtyTxt = meta.dirtyCount > 0 ? `｜未匯出異動：${meta.dirtyCount} 次` : (meta.lastExportAt ? '｜匯出後無異動，請確認下載完成' : '');
           metaEl.textContent = exportTxt + verifyTxt + dirtyTxt + (shouldWarn ? '（建議立即匯出備份）' : '');
         }
       }
@@ -418,12 +418,16 @@ window.LocalBuilds = (() => {
       tell(chosen?'所選存檔更新於 '+new Date(chosen.time).toLocaleString('zh-TW')+'，按讀取才會套用。':'');
     };
 
+    function checkCurrentSnapshot() {
+      if (localStorage.getItem(storageKey) !== last) throw Error('其他分頁已變更存檔，請重新整理後再操作。');
+      meta = readMeta();
+    }
+
     function persist(next, name, message, opts = {}) {
       if(next.length>MAX_RECORDS) { tell('最多保存 100 份，請先匯出整理。'); return false; }
       const data={version:2,records:next};
       validate(data);
-      const currentRaw = localStorage.getItem(storageKey);
-      if (currentRaw!==last) throw Error('其他分頁已變更存檔，請重新整理後再操作。');
+      checkCurrentSnapshot();
       const raw=JSON.stringify(data);
       if(new Blob([JSON.stringify(data,null,2)]).size>MAX_BYTES) { tell('超過 4 MB 備份上限，請精簡資料後再儲存。'); return false; }
       localStorage.setItem(storageKey,raw);
@@ -588,6 +592,7 @@ window.LocalBuilds = (() => {
     };
 
     $('export').onclick=guard(()=>{
+      checkCurrentSnapshot();
       if (!records.length) return tell('目前沒有已存檔案。');
       downloadJson({version:2,records}, 'mabi-builds-'+new Date().toISOString().slice(0,10)+'.json');
       meta = { ...meta, lastExportAt: Date.now(), dirtyCount: 0 };
@@ -599,6 +604,7 @@ window.LocalBuilds = (() => {
     const exportOneBtn = $('export-one');
     if (exportOneBtn) {
       exportOneBtn.onclick = guard(() => {
+        checkCurrentSnapshot();
         const chosen = selected();
         if (!chosen) return tell('請先選取一份存檔。');
         downloadJson({ version: 2, records: [chosen] }, `mabi-build-${safeFilename(chosen.name)}-${new Date().toISOString().slice(0,10)}.json`);
@@ -618,6 +624,7 @@ window.LocalBuilds = (() => {
         let incoming;
         try { incoming = validate(JSON.parse(await file.text())); }
         catch { return tell('備份檔格式、內容或版本有誤，驗證失敗。'); }
+        checkCurrentSnapshot();
         const localByName = new Map(records.map(r => [r.name, r]));
         const inNames = new Set(incoming.map(r => r.name));
         let same = 0, diff = 0, onlyFile = 0;

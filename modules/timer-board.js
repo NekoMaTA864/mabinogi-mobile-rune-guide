@@ -438,7 +438,21 @@ window.TimerBoard = (() => {
     }
 
     lines.push('END:VCALENDAR', '');
-    return lines.join('\r\n');
+    // RFC 5545 §3.1：每行 75 個 UTF-8 位元組，續行空格也計入。
+    const encoder = new TextEncoder();
+    return lines.map(line => {
+      let width = 0, result = '';
+      for (const ch of line) {
+        const size = encoder.encode(ch).length;
+        if (width + size > 75) {
+          result += '\r\n ';
+          width = 1;
+        }
+        result += ch;
+        width += size;
+      }
+      return result;
+    }).join('\r\n');
   }
 
   function downloadIcs(filename, content) {
@@ -667,7 +681,28 @@ window.TimerBoard = (() => {
     }
   }
 
+  let eventMinute = null;
+  function activeEvents(now) {
+    return SCHEDULE_CONFIG.events.filter(e => Date.parse(e.start) <= now && now < Date.parse(e.end));
+  }
+  function renderSeasonEvents(now) {
+    const minute = Math.floor(now / 60000);
+    if (eventMinute === minute) return;
+    eventMinute = minute;
+    const box = document.querySelector('#season-events');
+    if (!box) return;
+    const events = activeEvents(now);
+    box.hidden = !events.length;
+    if (!events.length) return;
+    box.querySelector('summary').textContent = '限時｜' + events.map(e => e.name).join('、');
+    box.querySelector('ul').replaceChildren(...events.map(e => {
+      const end = e.end.slice(5,16).replace('-', '/').replace('T',' ');
+      return app.el('li', '', e.name + '（' + end + ' 截止）' + e.note);
+    }));
+  }
+
   function renderTick() {
+    renderSeasonEvents(Date.now());
     const { el } = app;
     const state = computeEvents(Date.now());
     clockMain.textContent = state.taipeiClock;
@@ -880,6 +915,7 @@ window.TimerBoard = (() => {
   }
 
   window.TimerBoardHelpers = {
+    activeEvents,
     evaluateAlerts,
     buildUpcomingIcs,
     loadAlertPrefs,

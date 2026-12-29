@@ -490,6 +490,7 @@ function assertSiteSearchLogic(ctx, center) {
 // 7. R24：排程提醒純邏輯與 .ics 行事曆輸出驗證
 function assertScheduleAlertsAndIcs(ctx) {
   const tbSandbox = {
+    TextEncoder,
     window: {},
     Date,
     Math,
@@ -503,6 +504,12 @@ function assertScheduleAlertsAndIcs(ctx) {
   };
   vm.runInNewContext(read('modules/timer-board.js'), tbSandbox, { filename: 'modules/timer-board.js' });
   const h = tbSandbox.window.TimerBoardHelpers;
+  for (const event of ctx.SCHEDULE_CONFIG.events) {
+    const start = Date.parse(event.start), end = Date.parse(event.end);
+    assert.ok(start < end && event.start.endsWith('+08:00') && event.end.endsWith('+08:00'), event.name);
+    const visible = t => h.activeEvents(t).includes(event);
+    assert.deepEqual([start-1,start,end-1,end].map(visible),[false,true,true,false],event.name);
+  }
   assert.ok(h && typeof h.evaluateAlerts === 'function' && typeof h.buildUpcomingIcs === 'function');
 
   const anchorMs = Date.parse('2026-12-19T15:04:00+08:00');
@@ -546,6 +553,11 @@ function assertScheduleAlertsAndIcs(ctx) {
   assert.ok(!icsPhOnly.includes('UID:boss-'));
   const icsWithBoss = h.buildUpcomingIcs({ nowMs: anchorMs, anchorMs, includeBoss: true, days: 3 });
   assert.ok(icsWithBoss.includes('UID:ph-') && icsWithBoss.includes('UID:boss-'));
+  const yearEnd = h.buildUpcomingIcs({ nowMs: Date.parse('2026-12-31T23:59:00+08:00'), anchorMs: Date.parse('2027-01-01T01:00:00+08:00'), includeBoss:true, days:1 });
+  assert.ok(yearEnd.includes('DTSTART:20270101T040000Z'));
+  assert.equal(yearEnd.match(/UID:boss-/g).length,4);
+  assert.ok(yearEnd.split('\r\n').every(line=>Buffer.byteLength(line)<=75),'ICS lines exceed 75 octets');
+  assert.ok(yearEnd.replace(/\r\n /g,'').includes('不扣藍／紅洞次數。'));
 }
 
 // 8. R25：短碼 #b=1. 全 158 組流派往復、白名單過濾與負向攔截

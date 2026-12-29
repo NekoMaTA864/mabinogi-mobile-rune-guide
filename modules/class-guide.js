@@ -340,7 +340,10 @@ window.ClassGuide = (() => {
     const cSpec = el('article', 'growth-card');
     cSpec.append(
       el('h3', '', '技能特化與實戰循環'),
-      makeTagRow('搭配飾品符文', [build.names.join('、')], 'is-t0')
+      makeTagRow('飾品改造技能', build.keys.map(key => {
+        const rune = runeInfo[key];
+        return rune.zh + ' · ' + rune.skillNo + ' 技 ' + rune.skill;
+      }), 'is-t0')
     );
     const comboRow = el('div', 'growth-kv');
     comboRow.append(el('span', 'growth-k', '對應技能特化'));
