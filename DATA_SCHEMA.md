@@ -28,7 +28,7 @@
 ## 3. 靜態資源版號規則
 
 - `index.html` 中所有本地 `.js`／`.css` 必須使用完全一致的 `?v=YYYYMMDD-NN` 查詢參數（目前共 26 個版號化資源）。
-- 每次發版更新 `?v=` 時，必須同步修改外層 `screenshots/_tools/verify.py` 的 `EXPECTED_ASSET_VERSION`。
+- 每次發版更新 `?v=` 時，必須同步修改 `sw.js` 的 `APP_VERSION`、`index.html` 內聯腳本之 `APP_VERSION`／頁尾版本文字，以及外層 `screenshots/_tools/verify.py` 的 `EXPECTED_ASSET_VERSION`（`tests/public-compat.cjs` 會自動攔截版號不一致）。
 
 ## 4. 向後相容不變量
 

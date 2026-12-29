@@ -3541,3 +3541,43 @@ body.is-nav-cat-tight[data-tab="toolbox"] .footer-cat-img {
   #pr-compare-dialog .pr-row select { flex-basis: 100%; }
   #pr-compare-dialog #pr-cmp-swap { width: 100%; }
 }
+
+/* R28 PWA 離線資訊、緊急清快取逃生口與整批更新提示條 */
+.pwa-footer-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 8px 12px;
+  font-size: 13px;
+}
+#pwa-meta { margin: 0; color: var(--muted); }
+#pwa-meta.is-offline { color: var(--gold-text, #8a5200); font-weight: 700; }
+.pwa-update-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 14px;
+  transform: translateX(-50%);
+  z-index: 950;
+  width: min(94vw, 640px);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  background: var(--surface, #faf9f5);
+  color: var(--text);
+  border: 2px solid var(--accent);
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, .2);
+  font-size: 14px;
+}
+.pwa-update-bar[hidden] { display: none; }
+.pwa-update-bar span { flex: 1 1 220px; min-width: 0; line-height: 1.45; }
+.pwa-update-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+@media(max-width:560px) {
+  .pwa-update-bar { bottom: 10px; padding: 11px 12px; }
+  .pwa-update-actions { width: 100%; }
+  .pwa-update-actions button { flex: 1 1 auto; min-height: 40px; }
+}

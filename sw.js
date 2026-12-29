@@ -1,0 +1,112 @@
+// R28：整批版本化 Service Worker（禁止無條件 skipWaiting、嚴格不跨版混讀、只清理本專案命名快取）
+const CACHE_PREFIX = 'mabi-guide-v-';
+const APP_VERSION = '20261228-05';
+const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
+
+const VERSIONED_ASSETS = [
+  'styles.css',
+  'runes.js',
+  'data/runes-s0.js',
+  'data/class-guides.js',
+  'data/class-builds.js',
+  'modules/class-builds.js',
+  'data/s1-systems.js',
+  'data/dungeons.js',
+  'data/schedule.js',
+  'data/tools-catalog.js',
+  'data/barter.js',
+  'data/roadmap.js',
+  'modules/armor-stats.js',
+  'modules/rune-reserve.js',
+  'modules/local-builds.js',
+  'modules/build-checker.js',
+  'modules/rune-center.js',
+  'modules/growth-tools.js',
+  'modules/class-guide.js',
+  'modules/dungeon-guide.js',
+  'modules/barter-finder.js',
+  'modules/calculators.js',
+  'modules/roadmap-view.js',
+  'modules/timer-board.js',
+  'modules/site-search.js',
+  'modules/toolbox.js'
+].map(p => `./${p}?v=${APP_VERSION}`);
+
+const REQUIRED_ASSETS = [
+  './',
+  './index.html',
+  './manifest.webmanifest',
+  `./favicon.svg?v=${APP_VERSION}`,
+  `./assets/nekomata-a5-icon.png?v=${APP_VERSION}`,
+  `./assets/nekomata-stretch.png?v=${APP_VERSION}`,
+  './assets/pwa-icon-192.png',
+  './assets/pwa-icon-512.png',
+  ...VERSIONED_ASSETS
+];
+
+self.addEventListener('install', event => {
+  event.waitUntil((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    try {
+      for (const asset of REQUIRED_ASSETS) {
+        const res = await fetch(new Request(asset, { cache: 'reload' }));
+        if (!res.ok || res.status !== 200) {
+          throw new Error(`Precache failed (${res.status}): ${asset}`);
+        }
+        await cache.put(asset, res);
+      }
+    } catch (err) {
+      await caches.delete(CACHE_NAME);
+      throw err;
+    }
+  })());
+});
+
+self.addEventListener('message', event => {
+  const data = event.data;
+  if (!data || typeof data !== 'object') return;
+  if (data.type === 'APPLY_UPDATE') {
+    self.skipWaiting();
+  } else if (data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
+    event.ports[0].postMessage({ version: APP_VERSION, cacheName: CACHE_NAME });
+  }
+});
+
+self.addEventListener('activate', event => {
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(
+      keys
+        .filter(k => k.startsWith(CACHE_PREFIX) && k !== CACHE_NAME)
+        .map(k => caches.delete(k))
+    );
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener('fetch', event => {
+  const req = event.request;
+  if (req.method !== 'GET') return;
+
+  const url = new URL(req.url);
+  if (url.origin !== self.location.origin) return;
+  const scopePath = new URL(self.registration.scope).pathname;
+  if (!url.pathname.startsWith(scopePath)) return;
+
+  if (req.mode === 'navigate') {
+    event.respondWith((async () => {
+      const cache = await caches.open(CACHE_NAME);
+      const cached = (await cache.match('./index.html')) || (await cache.match('./'));
+      if (cached) return cached;
+      return fetch(req);
+    })());
+    return;
+  }
+
+  event.respondWith((async () => {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(req);
+    if (cached) return cached;
+    return fetch(req);
+  })());
+});

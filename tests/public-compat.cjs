@@ -708,6 +708,33 @@ function assertR27CiAndSchema() {
   assert.ok(schema.includes('runes.js') && schema.includes('LocalBuilds') && schema.includes('node tests/public-compat.cjs'));
 }
 
+// 11. R28：PWA manifest、sw.js 版本一致性、全資產覆蓋與無條件 skipWaiting 防呆
+function assertR28PwaIntegrity(htmlText, expectedVersion, swTextOverride = null) {
+  const manifest = JSON.parse(read('manifest.webmanifest'));
+  assert.ok(manifest.name && manifest.start_url === './' && manifest.scope === './' && manifest.display === 'standalone');
+  assert.ok(Array.isArray(manifest.icons) && manifest.icons.length >= 2);
+  for (const icon of manifest.icons) {
+    assert.ok(fs.existsSync(path.join(root, icon.src)), `Missing manifest icon: ${icon.src}`);
+  }
+
+  const swText = swTextOverride === null ? read('sw.js') : swTextOverride;
+  assert.ok(swText.includes("const CACHE_PREFIX = 'mabi-guide-v-'"), 'sw.js CACHE_PREFIX mismatch');
+  const mVer = swText.match(/const APP_VERSION = '(\d{8}-\d{2})'/);
+  assert.ok(mVer && mVer[1] === expectedVersion, `sw.js APP_VERSION (${mVer?.[1]}) != HTML version (${expectedVersion})`);
+  assert.ok(htmlText.includes(`const APP_VERSION = '${expectedVersion}'`), 'index.html inline APP_VERSION mismatch');
+
+  // install handler 內不得無條件 skipWaiting
+  const installMatch = swText.match(/addEventListener\('install'[\s\S]*?\n\}\);/);
+  assert.ok(installMatch && !installMatch[0].includes('skipWaiting('), 'install event must NOT call skipWaiting() unconditionally');
+
+  // index.html 內所有 26 個版號化 JS/CSS 都必須出現在 sw.js
+  const versioned = [...htmlText.matchAll(/(?:src|href)="([^"?]+\.(?:js|css))\?v=/g)].map(m => m[1]);
+  assert.equal(versioned.length, 26);
+  for (const asset of versioned) {
+    assert.ok(swText.includes(`'${asset}'`), `sw.js missing versioned asset: ${asset}`);
+  }
+}
+
 (async () => {
   const ctx = loadDataContext();
   const htmlText = read('index.html');
@@ -721,7 +748,13 @@ function assertR27CiAndSchema() {
   const r25 = assertShortCodeCodec(ctx, center.allJobs);
   assertR26CompareAndHistory(ctx, center.allJobs);
   assertR27CiAndSchema();
-  console.log(`R20/R23/R24/R25/R26/R27 public-compat PASSED (version=${assetInfo.version}, versionedAssets=${assetInfo.count}, negativeMutations=3/3 caught, r25Profiles=${r25.count}, r25AvgSaving=${r25.avgSavingPct}%)`);
+  assertR28PwaIntegrity(htmlText, assetInfo.version);
+  // 第 4 個負向突變：sw.js 版號不一致必須被攔截
+  assert.throws(
+    () => assertR28PwaIntegrity(htmlText, assetInfo.version, read('sw.js').replace(assetInfo.version, '19990101-99')),
+    /APP_VERSION/
+  );
+  console.log(`R20/R23/R24/R25/R26/R27/R28 public-compat PASSED (version=${assetInfo.version}, versionedAssets=${assetInfo.count}, negativeMutations=4/4 caught, r25Profiles=${r25.count}, r25AvgSaving=${r25.avgSavingPct}%)`);
 })().catch(err => {
   console.error('R20 public-compat FAILED:', err);
   process.exitCode = 1;
