@@ -1,6 +1,6 @@
 // R28：整批版本化 Service Worker（禁止無條件 skipWaiting、嚴格不跨版混讀、只清理本專案命名快取）
 const CACHE_PREFIX = 'mabi-guide-v-';
-const APP_VERSION = '20261229-03';
+const APP_VERSION = '20261229-04';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
 const VERSIONED_ASSETS = [
