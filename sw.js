@@ -1,6 +1,6 @@
 // R28：整批版本化 Service Worker（禁止無條件 skipWaiting、嚴格不跨版混讀、只清理本專案命名快取）
 const CACHE_PREFIX = 'mabi-guide-v-';
-const APP_VERSION = '20261228-05';
+const APP_VERSION = '20261229-01';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
 const VERSIONED_ASSETS = [
@@ -52,6 +52,17 @@ self.addEventListener('install', event => {
         const res = await fetch(new Request(asset, { cache: 'reload' }));
         if (!res.ok || res.status !== 200) {
           throw new Error(`Precache failed (${res.status}): ${asset}`);
+        }
+        // Pages 發布時首頁與 worker 可能在不同時間生效。
+        if (asset === './' || asset === './index.html') {
+          const html = await res.clone().text();
+          if (!html.includes(`const APP_VERSION = '${APP_VERSION}'`) ||
+              !VERSIONED_ASSETS.every(url => html.includes('"' + url.slice(2) + '"'))) {
+            throw new Error('Precache HTML version mismatch');
+          }
+        }
+        if (/\.js\?/.test(asset) && !/javascript|ecmascript/i.test(res.headers.get('content-type') || '')) {
+          throw new Error('Precache script type mismatch');
         }
         await cache.put(asset, res);
       }

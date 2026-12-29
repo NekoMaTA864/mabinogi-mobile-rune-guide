@@ -70,11 +70,14 @@ const ROADMAP_MILESTONES = [
     krRef: "韓服 2025/10/16（開季 +3 週）",
     title: "新轉職：暗黑術士（治癒師系列第 4 職）＆熟練連結／寵物裝備實裝",
     highlights: [
-      "台服已於 2026/12/16 正式實裝暗黑術士（歸屬治癒師系列，使用儀式短劍靠侵蝕／附身打出高風險純暗輸出），並同步開放熟練連結（副武器）、寵物裝備與深淵排名。",
+      "台服 2026/12/16 實裝暗黑術士（治癒師系列，使用儀式短劍，靠侵蝕與附身輸出），同步開放熟練連結、副武器與寵物裝備。",
+      "巴里深淵首期排名另於 2026/12/21 06:00 開跑，至 2027/1/18 06:00 截止（台灣時間）。地下大空洞、混沌神殿、復活祭壇的地獄 1～5 納入排名。各職業前 10 名的排名椅自 1/19 07:00 起陸續寄至信箱。",
       "全 8 顆 8★ 飾品（束縛+、墮落+、狂氣+、地獄+、祭司長+、深淵+、榨取+、節制+）已完成台服實機圖鑑核對；主流分流為「束縛+＋墮落+＋狂氣+（常駐附身）」與「束縛+＋地獄+＋祭司長+／狂氣+（開荒順手）」。重做版節制+（1 技）搭毀滅的預言可作純單王 T1 替換，對群／開荒優先用束縛+。"
     ],
     links: [
       { label: "台服官方｜S1 暗黑術士專頁 ↗", url: "https://tw.nexon.com/mabinogimobile/20261125s1/" },
+      { label: "台服官方｜12/16 更新日誌與深淵排名 ↗", url: "https://tw.nexon.com/mabinogimobile/home/news/update/3605271" },
+      { label: "台服維護紀錄｜首期排名與發獎時間 ↗", url: "https://mabinogimobile.nipponhashi.com/patches/" },
       { label: "首發技能機制（Ggyu 1:31）↗", url: "https://www.youtube.com/watch?v=bwX8tcvy01U&t=91s" },
       { label: "滿層絕招示範（Ggyu 8:26）↗", url: "https://www.youtube.com/watch?v=bwX8tcvy01U&t=506s" },
       { label: "韓服 10/27 技能實測模板 ↗", url: "https://mabinogimobile.nexon.com/Community/Tip/3199019" }
