@@ -80,12 +80,16 @@ window.LocalBuilds = (() => {
     return partsOut.join(' · ') || '內容相同';
   }
 
+  function shortNamePrefix(name, limit) {
+    return name.slice(0, limit).replace(/[\uD800-\uDBFF]$/, '');
+  }
+
   function uniqueCopyName(baseName, usedSet) {
     let i = 2;
     let candidate;
     do {
       const suffix = ' (' + (i++) + ')';
-      candidate = baseName.slice(0, 36 - suffix.length) + suffix;
+      candidate = shortNamePrefix(baseName, 36 - suffix.length) + suffix;
     } while (usedSet.has(candidate));
     return candidate;
   }
@@ -373,7 +377,7 @@ window.LocalBuilds = (() => {
           validate({ version: 2, records: [checkRec] });
           const used = new Set(records.map(r => r.name));
           const targetName = used.has(checkRec.name)
-            ? uniqueCopyName(checkRec.name.slice(0, 30) + ' 舊版', used)
+            ? uniqueCopyName(shortNamePrefix(checkRec.name, 30) + ' 舊版', used)
             : checkRec.name;
           const restored = { ...checkRec, name: targetName, time: Date.now() };
           persist(
@@ -651,6 +655,10 @@ window.LocalBuilds = (() => {
 
     function computeMergedPreview(planItems) {
       const used = new Set(records.map(r => r.name));
+      // 匯入驗證已保證檔內名稱唯一。先保留新增項目原名，再替副本編號。
+      for (const item of planItems) {
+        if (item.action === 'add') used.add(item.incoming.name);
+      }
       const overwriteMap = new Map();
       const addedList = [];
       let skipCount = 0, addCount = 0, copyCount = 0, overwriteCount = 0;
@@ -671,18 +679,9 @@ window.LocalBuilds = (() => {
           addedNames.push(newName);
           addedList.push({ ...JSON.parse(JSON.stringify(item.incoming)), name: newName });
         } else if (act === 'add') {
-          if (used.has(item.incoming.name)) {
-            copyCount++;
-            const newName = uniqueCopyName(item.incoming.name, used);
-            used.add(newName);
-            addedNames.push(newName);
-            addedList.push({ ...JSON.parse(JSON.stringify(item.incoming)), name: newName });
-          } else {
-            addCount++;
-            used.add(item.incoming.name);
-            addedNames.push(item.incoming.name);
-            addedList.push(JSON.parse(JSON.stringify(item.incoming)));
-          }
+          addCount++;
+          addedNames.push(item.incoming.name);
+          addedList.push(JSON.parse(JSON.stringify(item.incoming)));
         }
       }
 
