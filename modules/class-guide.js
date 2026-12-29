@@ -260,7 +260,10 @@ window.ClassGuide = (() => {
     }
     section.append(table);
     if (sheet.note && (mainSheet || build === primary)) section.append(el('p', 'panel-meta', sheet.note));
-    section.append(makeSourceLinks(mainSheet ? [sheet.source] : CLASS_GROWTH_GUIDES[build.job].skillSpec.sources));
+    const references = CLASS_GROWTH_GUIDES[build.job].skillSpec.sources;
+    section.append(makeSourceLinks(mainSheet
+      ? [sheet.source, ...references.filter(s => s.showOnLoadout && s.url !== sheet.source.url)]
+      : references));
     return section;
   }
 

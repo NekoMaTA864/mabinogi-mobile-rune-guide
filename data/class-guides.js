@@ -674,7 +674,7 @@ const CLASS_GROWTH_GUIDES = {
       usage: "有彈起手｜先打 4 → 2 → 4，再接 3 → 4 → 2 → 1。4 狂風弩箭接 2 技空尖射擊（裂隙+），觸發額外行動才追加爆炸箭。\n缺彈補救｜3 技滑步（反轉+）往前滑並補兩匣。前方危險或 3 冷卻就用 1。裂隙會取消裝填，不能靠 2 補彈。\n長戰調整｜2 還沒轉好可用 4 → 1，留彈等 2 亮再接 4 → 2。別為照抄起手把彈匣打空。\n電弩替代｜改帶觸電，先 2 上觸電、提高暴擊率，再用 4。4 暴擊才會放連鎖閃電。\n清怪替代｜改帶散彈，怪聚好再按 5 累積絕招量條，5 進冷卻就回 4。\n火傷替代｜改帶火藥，先 1 再接火焰傷害。4 是電氣屬性，沒有火傷來源優先選其他組。",
       sources: [
         { label: "台服 S1 飾品效果（星月酒館）", url: "https://starmoon.game-db.tw/game-data/runes/s1/" },
-        { label: "弩手 S1 三件組與特化對照", url: "https://mabinogimobile.nipponhashi.com/meta/crossbow/" },
+        { label: "弩手 S1 三件組與特化對照", url: "https://mabinogimobile.nipponhashi.com/meta/crossbow/", showOnLoadout: true },
         { label: "韓服 S1 連鎖／反轉／裂隙手順", url: "https://theqoo.net/mabinogi/4087115736" },
       ]
     },
@@ -1517,7 +1517,7 @@ const CLASS_GROWTH_GUIDES = {
         { label: "韓服 S1 全符文實測與連段（Ggyu 10/16）", url: "https://www.youtube.com/watch?v=C-Ou55c8jD4" },
         { label: "韓服 S1 召喚物攻速 3 技流（Ggyu 10/19）", url: "https://www.youtube.com/watch?v=rTPi3WK0gZE" },
         { label: "韓服 10/27 技能實測模板", url: "https://mabinogimobile.nexon.com/Community/Tip/3199019" },
-        { label: "台服 12/16 暗黑術士當主職討論", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=4003" },
+        { label: "台服 12/16 暗黑術士當主職討論", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=4003", showOnLoadout: true },
         { label: "Raymond S1 暗黑術士終極懶人包（12/10）", url: "https://www.youtube.com/watch?v=eC4A3RwyRZA" },
       ]
     },
@@ -1835,7 +1835,7 @@ const CLASS_GROWTH_GUIDES = {
       sources: [
         { label: "台服 S1 飾品效果（星月酒館）", url: "https://starmoon.game-db.tw/game-data/runes/s1/" },
         { label: "韓服 S1 調律／速奏／終章手順", url: "https://theqoo.net/mabinogi/4087117159" },
-        { label: "台服情緒值與終章實測", url: "https://forum.gamer.com.tw/G2.php?bsn=32564&sn=76" },
+        { label: "台服情緒值與終章機制（8/18 原帖）", url: "https://forum.gamer.com.tw/Co.php?bsn=32564&sn=7052", showOnLoadout: true },
         { label: "台服終章半自動示範", url: "https://forum.gamer.com.tw/Co.php?bsn=32564&sn=11010" },
         { label: "韓服 S1 145 木樁示範（高配參考）", url: "https://www.bilibili.com/zh-Hant/video/BV1qRBnBSEbc/" },
         { label: "韓服 S1 塔巴勒塔斯實戰參考", url: "https://www.bilibili.com/zh-Hant/video/BV1B9BnBnEVd/" },
@@ -2135,7 +2135,7 @@ const CLASS_GROWTH_GUIDES = {
         { label: "台服 S1 飾品效果（星月酒館）", url: "https://starmoon.game-db.tw/game-data/runes/s1/" },
         { label: "台服格鬥家接技", url: "https://forum.gamer.com.tw/C.php?bsn=32564&snA=2473" },
         { label: "韓服 S1 空翻踢手順", url: "https://theqoo.net/mabinogi/4087117159" },
-        { label: "台服 Lv.85 S1 格鬥家手動實戰（阿凡）", url: "https://www.youtube.com/watch?v=czmY_PLVKxY" },
+        { label: "台服 Lv.85 S1 格鬥家手動實戰（阿凡）", url: "https://www.youtube.com/watch?v=czmY_PLVKxY", showOnLoadout: true },
       ]
     },
     communityNotes: [
