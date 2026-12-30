@@ -1,6 +1,6 @@
 // R28：整批版本化 Service Worker（禁止無條件 skipWaiting、嚴格不跨版混讀、只清理本專案命名快取）
 const CACHE_PREFIX = 'mabi-guide-v-';
-const APP_VERSION = '20261230-05';
+const APP_VERSION = '20261230-06';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
 const VERSIONED_ASSETS = [
@@ -88,7 +88,15 @@ self.addEventListener('message', event => {
   if (data.type === 'APPLY_UPDATE') {
     self.skipWaiting();
   } else if (data.type === 'GET_VERSION' && event.ports && event.ports[0]) {
-    event.ports[0].postMessage({ version: APP_VERSION, cacheName: CACHE_NAME });
+    event.waitUntil((async () => {
+      let complete = null;
+      try {
+        const cache = await caches.open(CACHE_NAME);
+        const urls = new Set((await cache.keys()).map(req => req.url));
+        complete = REQUIRED_ASSETS.every(path => urls.has(new URL(path, self.location.href).href));
+      } catch (_) { /* 無法檢查時保留未知狀態 */ }
+      event.ports[0].postMessage({ version: APP_VERSION, cacheName: CACHE_NAME, complete });
+    })());
   }
 });
 

@@ -691,10 +691,13 @@ window.TimerBoard = (() => {
     eventMinute = minute;
     const box = document.querySelector('#season-events');
     if (!box) return;
-    const events = activeEvents(now);
+    const events = activeEvents(now).sort((a,b) => Date.parse(a.end) - Date.parse(b.end));
     box.hidden = !events.length;
     if (!events.length) return;
-    box.querySelector('summary').textContent = '限時｜' + events.map(e => e.name).join('、');
+    const headline = events.length > 2
+      ? events[0].name + ' 等 ' + events.length + ' 項（依截止時間排序）'
+      : events.map(e => e.name).join('、');
+    box.querySelector('summary').textContent = '限時｜' + headline;
     box.querySelector('ul').replaceChildren(...events.map(e => {
       const end = e.end.slice(5,16).replace('-', '/').replace('T',' ');
       return app.el('li', '', e.name + '（' + end + ' 截止）' + e.note);
