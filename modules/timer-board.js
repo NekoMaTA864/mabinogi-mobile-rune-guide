@@ -113,13 +113,20 @@ window.TimerBoard = (() => {
   function saveAnchor(ms, isCustom) {
     phAnchorMs = ms;
     phIsCustom = isCustom;
+    let saved = true;
     try {
       if (isCustom) localStorage.setItem(PH_STORAGE_KEY, new Date(ms).toISOString());
       else localStorage.removeItem(PH_STORAGE_KEY);
-    } catch (_) {}
+    } catch (_) { saved = false; }
+    refreshAnchor(false);
+    if (!saved) app.showToast('紫洞時間只套用到本頁，瀏覽器無法保存，其他分頁未同步。');
+    return saved;
+  }
+
+  function refreshAnchor(keepDraft) {
     lastPhSlotKey = null;
-    if (phInputEl) phInputEl.value = toDatetimeLocalValue(phAnchorMs);
-    renderTick();
+    if (phInputEl && !keepDraft) phInputEl.value = toDatetimeLocalValue(phAnchorMs);
+    if (timerId) renderTick();
     checkAlertsAndTitle();
   }
 
@@ -154,12 +161,20 @@ window.TimerBoard = (() => {
     alertPrefs = clean;
     try {
       localStorage.setItem(ALERT_PREFS_KEY, JSON.stringify(clean));
-    } catch (_) {}
+    } catch (_) {
+      app?.showToast?.('提醒設定只套用到本頁，瀏覽器無法保存。');
+    }
     return clean;
   }
 
+  // 寫入失敗時仍要記得本頁剛送過的提醒。
+  const sentHere = new Map();
   function readFiredMap(nowMs = Date.now()) {
     const clean = {};
+    for (const [key, ts] of sentHere) {
+      if (nowMs - ts > FIRED_TTL_MS) sentHere.delete(key);
+      else clean[key] = ts;
+    }
     try {
       const raw = localStorage.getItem(ALERT_FIRED_KEY);
       if (raw) {
@@ -354,6 +369,7 @@ window.TimerBoard = (() => {
       const latestFired = readFiredMap(nowMs);
       for (const item of result.due) {
         if (latestFired[item.key]) continue;
+        sentHere.set(item.key, nowMs);
         latestFired[item.key] = nowMs;
         writeFiredMap(latestFired);
         deliverAlert(item, false);
@@ -856,7 +872,14 @@ window.TimerBoard = (() => {
     }
     if (typeof window !== 'undefined' && window.addEventListener) {
       window.addEventListener('storage', e => {
-        if (e.key === ALERT_PREFS_KEY) {
+        if (e.storageArea !== localStorage) return;
+        if (e.key === PH_STORAGE_KEY || e.key === null) {
+          const editing = phInputEl.value !== toDatetimeLocalValue(phAnchorMs);
+          loadSavedAnchor();
+          refreshAnchor(editing);
+          if (editing) app.showToast('其他分頁已更新紫洞時間。保留你的輸入，按套用才會改用草稿。');
+        }
+        if (e.key === ALERT_PREFS_KEY || e.key === null) {
           alertPrefs = loadAlertPrefs();
           syncAlertInputsFromPrefs();
           syncBgTimer();
@@ -876,19 +899,19 @@ window.TimerBoard = (() => {
         app.showToast('請填已實際開洞的時間，不能使用未來時間');
         return;
       }
-      saveAnchor(parsed, true);
+      if (!saveAnchor(parsed, true)) return;
       app.showToast(`已更新愛麗莎紫洞基準：${formatTaipeiShort(parsed)}`);
     };
 
     phNowBtn.onclick = () => {
       const now = Date.now();
-      saveAnchor(now, true);
+      if (!saveAnchor(now, true)) return;
       app.showToast(`已將愛麗莎紫洞基準設為現在（${formatTaipeiShort(now)}）`);
     };
 
     phResetBtn.onclick = () => {
       const defMs = Date.parse(SCHEDULE_CONFIG.purpleHole.defaultAnchorIso);
-      saveAnchor(defMs, false);
+      if (!saveAnchor(defMs, false)) return;
       app.showToast('已恢復內建愛麗莎紫洞基準時間');
     };
 
