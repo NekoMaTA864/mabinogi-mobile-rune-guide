@@ -397,15 +397,7 @@ window.TimerBoard = (() => {
     const phDurMs = cfg.purpleHole.durationMins * 60 * 1000;
     const endWindowMs = nowMs + days * 24 * 3600 * 1000;
     const dtStamp = formatIcsUtc(nowMs);
-    const lines = [
-      'BEGIN:VCALENDAR',
-      'VERSION:2.0',
-      'PRODID:-//Mabinogi Mobile Guide//TW Schedule//ZH',
-      'CALSCALE:GREGORIAN',
-      'METHOD:PUBLISH',
-      'X-WR-CALNAME:瑪奇 Mobile 排程提醒',
-      'X-WR-TIMEZONE:Asia/Taipei'
-    ];
+    const lines = [];
 
     const k0 = Math.floor((nowMs - anchorMs) / cycleMs);
     for (let ts = anchorMs + k0 * cycleMs; ts <= endWindowMs; ts += cycleMs) {
@@ -453,7 +445,42 @@ window.TimerBoard = (() => {
       }
     }
 
-    lines.push('END:VCALENDAR', '');
+    return calendarText(lines);
+  }
+
+  function deadlineGroups(now) {
+    const groups = new Map();
+    for (const event of activeEvents(now).sort((a,b) => Date.parse(a.end) - Date.parse(b.end))) {
+      const {year, month, date} = getTaipeiParts(Date.parse(event.end));
+      const at = taipeiToUtcMs(year, month, date - 1, 20, 0, 0);
+      if (at <= now) continue;
+      if (!groups.has(at)) groups.set(at, []);
+      groups.get(at).push(event);
+    }
+    return groups;
+  }
+
+  function buildDeadlineIcs(now = Date.now()) {
+    const groups = deadlineGroups(now);
+    if (!groups.size) return null;
+    const lines = [];
+    const escapeText = s => s.replace(/[\\;,]/g, '\\$&').replace(/\r\n?|\n/g, '\\n');
+    for (const [at, events] of groups) {
+      const summary = '瑪奇 Mobile｜明日截止：' + events.map(e => e.name).join('、');
+      const details = events.map(e => e.end.slice(11,16) + '（台灣）' + e.name + '：' + e.note).join('\n');
+      lines.push('BEGIN:VEVENT', `UID:deadline-${at}@mabi-guide`, 'DTSTAMP:' + formatIcsUtc(now),
+        'DTSTART:' + formatIcsUtc(at), 'DTEND:' + formatIcsUtc(at + 600000),
+        'SUMMARY:' + escapeText(summary), 'DESCRIPTION:' + escapeText(details),
+        'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' + escapeText(summary),
+        'TRIGGER:PT0S', 'END:VALARM', 'END:VEVENT');
+    }
+    return calendarText(lines);
+  }
+
+  function calendarText(events) {
+    const lines = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Mabinogi Mobile Guide//TW Schedule//ZH',
+      'CALSCALE:GREGORIAN', 'METHOD:PUBLISH', 'X-WR-CALNAME:瑪奇 Mobile 排程提醒',
+      'X-WR-TIMEZONE:Asia/Taipei', ...events, 'END:VCALENDAR', ''];
     // RFC 5545 §3.1：每行 75 個 UTF-8 位元組，續行空格也計入。
     const encoder = new TextEncoder();
     return lines.map(line => {
@@ -706,6 +733,8 @@ window.TimerBoard = (() => {
     const minute = Math.floor(now / 60000);
     if (eventMinute === minute) return;
     eventMinute = minute;
+    const deadlines = document.querySelector('#event-export-ics');
+    if (deadlines) deadlines.hidden = !deadlineGroups(now).size;
     const box = document.querySelector('#season-events');
     if (!box) return;
     const events = activeEvents(now).sort((a,b) => Date.parse(a.end) - Date.parse(b.end));
@@ -851,6 +880,12 @@ window.TimerBoard = (() => {
       };
     }
 
+    document.querySelector('#event-export-ics')?.addEventListener('click', () => {
+      const ics = buildDeadlineIcs();
+      if (!ics) return app.showToast('目前沒有待提醒的活動');
+      downloadIcs('mabi-deadlines.ics', ics);
+      setAlertStatus('僅含已開始、尚未到提醒時間的活動。同晚合併，匯入後不會自動更新。');
+    });
     if (phExportIcsBtn) {
       phExportIcsBtn.onclick = () => {
         const ics = buildUpcomingIcs({ nowMs: Date.now(), anchorMs: phAnchorMs, includeBoss: false, days: 7 });
@@ -950,6 +985,7 @@ window.TimerBoard = (() => {
     activeEvents,
     evaluateAlerts,
     buildUpcomingIcs,
+    buildDeadlineIcs,
     loadAlertPrefs,
     saveAlertPrefs,
     checkAlertsAndTitle,
