@@ -135,13 +135,17 @@ const ROADMAP_MILESTONES = [
     status: "kr-only",
     statusLabel: "韓服公告",
     twDate: "未公布",
-    krRef: "韓服 2026/12/17 預定更新",
+    krRef: "韓服 2026/12/17 已實裝",
     title: "韓服 Season 3「龍之血」",
     highlights: [
-      "12/03 開放韓服事前登錄，更新日為 12/17。",
-      "此項是韓服最新進度。台服仍處 S1，台服時程以台服公告為準。"
+      "韓服 S3 符文上限維持 10★，新增古代符文與原型符文（暫譯）。台服 S1 目前最高 8★，S3 日期未公布。",
+      "原型符文可強化韓服 S2 符文。查韓服配裝時，先確認攻略的賽季與星級，再對照台服圖鑑。",
+      "主線推進至「女神降臨」第 6 章，開放新區域 글란。"
     ],
-    links: [{ label: "韓服官方｜S3 事前登錄與更新日 ↗", url: "https://mabinogimobile.nexon.com/events2026/1203/PreReservation_Season3" }]
+    links: [
+      { label: "繁中｜台韓符文星級與賽季對照 ↗", url: "https://mabinogimobile.nipponhashi.com/guides/kr-rune-10star/" },
+      { label: "韓服官方｜S3 龍之血更新 ↗", url: "https://mabinogimobile.nexon.com/events2026/1217/Update_Season3" }
+    ]
   }
 ];
 

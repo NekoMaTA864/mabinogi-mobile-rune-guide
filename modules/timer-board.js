@@ -701,6 +701,7 @@ window.TimerBoard = (() => {
   function activeEvents(now) {
     return SCHEDULE_CONFIG.events.filter(e => Date.parse(e.start) <= now && now < Date.parse(e.end));
   }
+  let lastEventList = null;
   function renderSeasonEvents(now) {
     const minute = Math.floor(now / 60000);
     if (eventMinute === minute) return;
@@ -708,6 +709,9 @@ window.TimerBoard = (() => {
     const box = document.querySelector('#season-events');
     if (!box) return;
     const events = activeEvents(now).sort((a,b) => Date.parse(a.end) - Date.parse(b.end));
+    const signature = JSON.stringify(events.map(e => e.name));
+    if (signature === lastEventList) return;
+    lastEventList = signature;
     box.hidden = !events.length;
     if (!events.length) return;
     const headline = events.length > 2
@@ -716,7 +720,9 @@ window.TimerBoard = (() => {
     box.querySelector('summary').textContent = '限時｜' + headline;
     box.querySelector('ul').replaceChildren(...events.map(e => {
       const end = e.end.slice(5,16).replace('-', '/').replace('T',' ');
-      return app.el('li', '', e.name + '（' + end + ' 截止）' + e.note);
+      const item = app.el('li', '', e.name + '（' + end + ' 截止）' + e.note);
+      item.dataset.event = e.name;
+      return item;
     }));
   }
 

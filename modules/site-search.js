@@ -121,7 +121,7 @@ const SiteSearch = (() => {
     } catch {}
   }
 
-  function index() {
+  function index(events = []) {
     const rows = [];
     const seenIds = new Set();
     function add(id, group, label, params, info = '') {
@@ -144,6 +144,9 @@ const SiteSearch = (() => {
       });
     }
     add('schedule:main', '排程', '紫洞與週幾地下城', { tab: 'schedule' }, '黑色坑洞 紫洞 黑洞 野外首領');
+    for (const e of events) {
+      add('event:' + e.start + ':' + e.name, '限時活動', e.name, {tab: 'schedule', event: e.name}, e.note);
+    }
     for (const [id, label, sub, tool] of [
       ['econ:shop', '每週必買', 'shop', null],
       ['econ:barter', '以物易物', 'barter', null],
@@ -200,9 +203,13 @@ const SiteSearch = (() => {
     let navigated = false;
     let noticeMsg = '';
 
+    let indexedEvents = '';
     function ensureIndex() {
-      if (!rows) {
-        rows = index();
+      const events = window.TimerBoardHelpers.activeEvents(Date.now());
+      const key = events.map(e => e.name).join('|');
+      if (!rows || indexedEvents !== key) {
+        rows = index(events);
+        indexedEvents = key;
         idMap = new Map(rows.map(r => [r.id, r]));
       }
     }
@@ -413,10 +420,17 @@ const SiteSearch = (() => {
     });
   }
 
-  function locate(params) {
+  function locate(params, showToast) {
     const tab = params.get('tab');
     let target;
-    if (tab === 'runes' && params.get('goal') === '1') {
+    if (tab === 'schedule' && params.has('event')) {
+      const panel = document.getElementById('season-events');
+      if (!panel.hidden) {
+        target = [...panel.querySelectorAll('li')].find(item=>item.dataset.event === params.get('event'));
+        if (target) panel.open = true;
+      }
+      if (!target) showToast?.('目前不在活動期間，請查看最新排程。');
+    } else if (tab === 'runes' && params.get('goal') === '1') {
       target = document.getElementById('goal-panel');
       target.open = true;
     } else if (tab === 'toolbox' && params.has('entry')) {

@@ -467,6 +467,11 @@ function assertSiteSearchLogic(ctx, center) {
   };
   const SiteSearch = vm.runInNewContext(read('modules/site-search.js') + '\nSiteSearch', ssSandbox, { filename: 'modules/site-search.js' });
   const rows = SiteSearch._test.index();
+  const sample = { start: '2026-12-31', name: '跨年煙火', note: '測試活動備註' };
+  const withEvent = SiteSearch._test.index([sample]);
+  assert.equal(withEvent.length, rows.length + 1);
+  assert.equal(SiteSearch._test.matchRows(withEvent, sample.note)[0].id, 'event:' + sample.start + ':' + sample.name);
+  assert.equal(SiteSearch._test.matchRows(rows, sample.note).length, 0);
   assert.ok(rows.length >= 400, `Unexpected search index size: ${rows.length}`);
   assert.equal(new Set(rows.map(r => r.id)).size, rows.length, 'Search row IDs must be unique');
   assert.ok(rows.every(r => !r.id.includes('#') && !r.id.includes('?')), 'Public search IDs must not embed raw URLs');
