@@ -1,6 +1,6 @@
 // R28：整批版本化 Service Worker（禁止無條件 skipWaiting、嚴格不跨版混讀、只清理本專案命名快取）
 const CACHE_PREFIX = 'mabi-guide-v-';
-const APP_VERSION = '20261230-06';
+const APP_VERSION = '20261230-07';
 const CACHE_NAME = CACHE_PREFIX + APP_VERSION;
 
 const VERSIONED_ASSETS = [
@@ -44,9 +44,9 @@ const REQUIRED_ASSETS = [
   ...VERSIONED_ASSETS
 ];
 
-self.addEventListener('install', event => {
-  event.waitUntil((async () => {
+async function fillCache() {
     const cache = await caches.open(CACHE_NAME);
+    const wasEmpty = !(await cache.keys()).length;
     try {
       for (const asset of REQUIRED_ASSETS) {
         const res = await fetch(new Request(asset, { cache: 'reload' }));
@@ -76,12 +76,16 @@ self.addEventListener('install', event => {
         await cache.put(asset, res);
       }
     } catch (err) {
-      await caches.delete(CACHE_NAME);
+      if (wasEmpty) await caches.delete(CACHE_NAME);
       throw err;
     }
-  })());
+}
+
+self.addEventListener('install', event => {
+  event.waitUntil(fillCache());
 });
 
+let repairing = null;
 self.addEventListener('message', event => {
   const data = event.data;
   if (!data || typeof data !== 'object') return;
@@ -91,8 +95,15 @@ self.addEventListener('message', event => {
     event.waitUntil((async () => {
       let complete = null;
       try {
-        const cache = await caches.open(CACHE_NAME);
-        const urls = new Set((await cache.keys()).map(req => req.url));
+        const readKeys = async () => (await caches.open(CACHE_NAME)).keys();
+        let keys = await readKeys();
+        // 只在同版網頁連線且整批消失時恢復，多分頁共用一次下載。
+        if (data.repairEmpty === APP_VERSION && (!keys.length || repairing)) {
+          repairing ??= fillCache().finally(() => { repairing = null; });
+          await repairing.catch(() => {});
+          keys = await readKeys();
+        }
+        const urls = new Set(keys.map(req => req.url));
         complete = REQUIRED_ASSETS.every(path => urls.has(new URL(path, self.location.href).href));
       } catch (_) { /* 無法檢查時保留未知狀態 */ }
       event.ports[0].postMessage({ version: APP_VERSION, cacheName: CACHE_NAME, complete });
